@@ -75,9 +75,9 @@ def volumes():
     # A lug overlaps the wall by what it reaches into it past the sand.
     lug = (s.LUG_IN + s.LUG_OVER - (s.LUG_IN - s.LUG_OUT)) * 2 * s.LUG_OVER * s.LUG_THICKNESS
     pins = len(s.PINS)
-    radius = s.BORE_RADIUS * k
+    radius = (s.BORE_RADIUS - s.CORE_RADIAL_GAP) * k  # the box makes the core
     side = radius + s.BOX_WALL
-    long = s.PRINT_END * k
+    long = s.PRINT_END * k - s.CORE_END_GAP
     core_box = 2 * (long + s.BOX_WALL) * 2 * side * side - cylinder(radius, 2 * long) / 2
     return {
         "Casting": casting,
@@ -106,7 +106,7 @@ def points():
         ("Casting", (cx, cy + wall, 0), True, "the pipe has a wall"),
         ("Core box", (bx, by, -0.01), False, "the core cavity is open at the top"),
         ("Core box", (bx, by, -s.BORE_RADIUS), False, "the core cavity is deep enough"),
-        ("Core box", (bx + s.PRINT_END * s.SHRINK + s.BOX_WALL / 2, by, -0.1), True, "the box has an end"),
+        ("Core box", (bx + s.core_size()[1] / 2 + s.BOX_WALL / 2, by, -0.1), True, "the box has an end"),
         ("Core", (0, 0, 0), True, "the core is in the closed mold"),
     ]
     for half, up in (("Drag", -1), ("Cope", 1)):
@@ -147,6 +147,11 @@ def main():
     committed = json.loads((ROOT / "tools/parts/navy-pipe-spool.json").read_text())["commands"]
     if committed != spool.commands():
         wrong.append("tools/parts/navy-pipe-spool.json is not what tools/make_navy_pipe_spool.py writes")
+    # Two half cores pasted together must be the core. (The box is set aside by a later step.)
+    steps = {c["params"].get("name"): c["params"] for c in committed}
+    core, cavity = ({key: steps[step][key] for key in ("radius", "height", "base", "axis")} for step in ("Core", "Core cavity"))
+    if core != cavity:
+        wrong.append(f"the core box does not make the core: its cavity is {cavity}, the core {core}")
     asked, (measured, overlap, *classes) = read_back(cli)
 
     expected = volumes()

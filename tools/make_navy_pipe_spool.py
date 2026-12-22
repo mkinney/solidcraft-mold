@@ -142,15 +142,20 @@ def pattern():
     ]
 
 
+def core_size():
+    """The core's radius and length: what is in the closed mold, and what the core box makes."""
+    return (BORE_RADIUS - CORE_RADIAL_GAP) * SHRINK, 2 * (PRINT_END * SHRINK - CORE_END_GAP)
+
+
 def sand_and_core():
     x, y, z = MOLD_X, MOLD_Y, MOLD_Z
-    core_length = 2 * (PRINT_END * SHRINK - CORE_END_GAP)
+    radius, length = core_size()
     return [
         box("Drag sand", (-x, -y, -z), (x, y, z)),
         command("solid.combine", target="Drag sand", tools=["Drag pattern"], operation="cut", keep_tools=True, name="Pattern drawn"),
         split_at_parting("Drag sand", (x - 0.2, y - 0.2, -1), "Cope sand", "Parting of the sand"),
         split_at_parting("Drag pattern", (0, 0, -1), "Cope pattern", "Parting of the pattern"),
-        cylinder("Core", (BORE_RADIUS - CORE_RADIAL_GAP) * SHRINK, core_length, -core_length / 2),
+        cylinder("Core", radius, length, -length / 2),
     ]
 
 
@@ -173,12 +178,12 @@ def flasks():
 
 def core_box():
     """Half a dump box: it makes half a core, and two halves are pasted together (course, p. 367)."""
-    half_length = PRINT_END * SHRINK
-    radius = BORE_RADIUS * SHRINK
+    radius, length = core_size()
+    half_length = length / 2
     side = radius + BOX_WALL
     return [
         box("Core box", (-half_length - BOX_WALL, -side, -side), (half_length + BOX_WALL, side, 0)),
-        cylinder("Core box", radius, 2 * half_length, -half_length, "cut", "Core cavity"),
+        cylinder("Core box", radius, length, -half_length, "cut", "Core cavity"),
     ]
 
 

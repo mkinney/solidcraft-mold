@@ -38,7 +38,7 @@ The volumes are those of the bodies SolidCraft makes.
 | Drag pattern | The lower half of the shape that is rammed into the sand. | 1132.9 cm3 |
 | Cope pattern | The upper half of it. | 1132.9 cm3 |
 | Core | The sand bar that makes the bore. It rests in the hollows the pattern's ends (the core prints) leave. | 987.8 cm3 |
-| Core box | What the core is rammed in. It makes half a core; two halves are pasted together (course, p. 367). | 1311.6 cm3 |
+| Core box | What the core is rammed in. It makes half a core; two halves are pasted together (course, p. 367). | 1305.7 cm3 |
 | Drag sand | The sand in the lower flask. | 11937.5 cm3 |
 | Cope sand | The sand in the upper flask. | 11937.5 cm3 |
 | Drag flask | The lower frame that holds the sand, with three pins. | 3529.7 cm3 |
