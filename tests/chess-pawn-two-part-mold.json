@@ -1,0 +1,9 @@
+{
+  "entry": "casting-mold",
+  "design": "chess-pawn.sc",
+  "params": {"pull": "Y"},
+  "expect": {
+    "reply": {"result": {"block_mm": [54, 54, 69], "keys": 3, "bolt_holes": 4, "vents": 2, "undercuts": []}},
+    "model": {"body_count": 3, "total": {"volume_mm3": 197834.83}}
+  }
+}

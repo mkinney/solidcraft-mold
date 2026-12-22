@@ -1,0 +1,8 @@
+{"commands":[
+ {"command":"sketch.create","params":{"name":"Profile","plane":{"x_dir":[1,0,0],"y_dir":[0,0,1]}}},
+ {"command":"sketch.line","params":{"points":[[0,0],[7.5,0],[7.5,1.5],[6.6,2.8],[3.3667879,16.3034152]]}},
+ {"command":"sketch.arc.three_point","params":{"start":[3.3667879,16.3034152],"through":[5,20],"end":[0,25]}},
+ {"command":"sketch.line","params":{"points":[[0,25],[0,0]]}},
+ {"command":"sketch.finish"},
+ {"command":"solid.revolve","params":{"sketch":"Profile","axis":"y","body_name":"Game pawn"}}
+]}

@@ -1,0 +1,9 @@
+{
+  "entry": "casting-mold",
+  "design": "checkers-piece.sc",
+  "params": {"spout": false, "vents": 0, "keys": false, "bolts": false, "lay_out": true},
+  "expect": {
+    "reply": {"result": {"block_mm": [56, 56, 31], "undercuts": []}},
+    "model": {"body_count": 3, "total": {"volume_mm3": 97216}}
+  }
+}

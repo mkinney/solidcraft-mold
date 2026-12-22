@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"name":"Profile","plane":{"x_dir":[1,0,0],"y_dir":[0,0,1]}}},
+ {"command":"sketch.line","params":{"points":[[0,0],[16,0],[15,7],[13,7],[12.6,5.6],[9.6,5.6],[9.2,7],[8,7],[7.6,5.6],[0,5.6]],"closed":true}},
+ {"command":"sketch.finish"},
+ {"command":"solid.revolve","params":{"sketch":"Profile","axis":"y","body_name":"Checkers piece"}}
+]}
