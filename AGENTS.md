@@ -55,6 +55,7 @@ scripts/build.sh                                       # builds dist/solidcraft-
 solidcraft-cli plugin check dist/solidcraft-mold       # manifest and component
 python3 tools/dialog_check.py plugin.json              # every dialog drawable in the app
 solidcraft-cli plugin test dist/solidcraft-mold --require-cases
+python3 tools/check_navy_pipe_spool.py                 # the pipe spool example's bodies, read back
 ```
 
 `plugin test` runs every case in `tests/` inside SolidCraft's real plugin sandbox, on the test

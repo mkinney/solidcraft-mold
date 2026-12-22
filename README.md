@@ -116,6 +116,18 @@ design; the inserts keep their own steps.
   two** so the box comes off the cured silicone.
 - The result says how much silicone to mix, in ml and grams.
 
+## Example: a sand casting set
+
+The cast iron pipe spool of the US Navy course *Patternmaker 3 & 2*, NAVTRA 10578-C (1973),
+figure 14-2, pages 368-369: casting, split pattern, core, core box, sand and flask, as named
+bodies in one design. **It is not ready to pour**: sprue, runner, gates, risers and vents are
+missing.
+
+![The mold opened, with the casting, both pattern halves and the core box beside it](docs/navy-pipe-spool.png)
+
+The order of work: ram the drag, turn it over, ram the cope, draw the pattern, set the core,
+close. [The pieces, numbers and sources](docs/navy-pipe-spool.md).
+
 ## Use it
 
 Install the latest release from **Preferences › Plugins › Install from URL…** with

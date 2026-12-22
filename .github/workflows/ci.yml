@@ -65,6 +65,10 @@ jobs:
       - name: Test
         run: ./solidcraft-cli plugin test "dist/$PLUGIN_ID" --require-cases
 
+      # The pipe spool example, built from its script and its bodies read back.
+      - name: Check the example
+        run: python3 tools/check_navy_pipe_spool.py ./solidcraft-cli
+
 
       - uses: actions/upload-artifact@v4
         with:
