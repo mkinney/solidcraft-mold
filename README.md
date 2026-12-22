@@ -116,6 +116,11 @@ design; the inserts keep their own steps.
   two** so the box comes off the cured silicone.
 - The result says how much silicone to mix, in ml and grams.
 
+## Color and mold release
+
+[Adding color, and mold release](docs/color-and-release.md): mica, dye and metal powder, how much,
+and which release for which job.
+
 ## Use it
 
 Install the latest release from **Preferences › Plugins › Install from URL…** with

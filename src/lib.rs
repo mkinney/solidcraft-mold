@@ -25,6 +25,9 @@ wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
 
 mod base;
 mod casting;
+// Tested ahead of the job sheet that will call it.
+#[cfg_attr(not(test), allow(dead_code))]
+mod color;
 mod features;
 mod host;
 mod injection;
