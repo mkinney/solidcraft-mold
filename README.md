@@ -126,7 +126,7 @@ in `tests/`. Nothing has been poured from these molds yet.
 |---|---|---|
 | Checkers piece (`checkers-piece`), 32 mm across, 7 mm high | **Casting mold** with the pour spout, keys and bolt holes off, air vents 0, *Lay out for printing* on | A one-piece open mold: print *Mold top*, its cavity facing up, and pour into it. *Mold bottom* is a flat plate you don't need |
 | Board game pawn (`game-pawn`), 15 mm across, 25 mm high | **Silicone box** as it comes (the pawn on the floor) | A one-piece flexible mold, poured through the foot, from about 45 ml of silicone (10% spare). The 10 mm ball has to come out through the 6.7 mm neck, a stretch of about half; the tool doesn't check this |
-| Chess pawn (`chess-pawn`), 30 mm across, 45 mm high | **Casting mold**, *Opens along* Y | A two-part mold split through the axis, with keys, a spout into the ball and 2 vents. The vents start about 13 mm up, above the collar, so none reaches the collar or the foot rim |
+| Chess pawn (`chess-pawn`), 30 mm across, 45 mm high | **Casting mold**, *Opens along* Y | A two-part mold split through the axis, with keys, a spout into the ball and 2 vents. Both vents start about 13 mm up and run up through the collar's rim; neither reaches the foot rim |
 
 ## Use it
 
