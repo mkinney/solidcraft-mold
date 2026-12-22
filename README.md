@@ -116,6 +116,12 @@ design; the inserts keep their own steps.
   two** so the box comes off the cured silicone.
 - The result says how much silicone to mix, in ml and grams.
 
+## Sand cores
+
+Bonding a sand core with sodium silicate? [Which binder, and how much to
+weigh](docs/sand-core-binder.md): common water glass does not set with CO2. MoldCraft does not
+make cores yet.
+
 ## Use it
 
 Install the latest release from **Preferences › Plugins › Install from URL…** with
