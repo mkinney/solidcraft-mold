@@ -34,7 +34,9 @@ Three different things are sold as "gold" or "bronze" powder, so ask this first.
   upside down, that is the top of the piece.
 - For swirls, use one cup per color, then pour them together [1].
 - Only use colors made for your resin.
-- Mix enough for the whole set at once, so that all pieces match.
+- **Mix no more at once than the resin's maker allows.** Curing resin makes heat: one casting
+  urethane passes 100 °C [6, p. 2], and one epoxy sheet warns that mix left standing in its cup
+  can heat up [2, p. 2]. For a set made in several batches, use the same share of color in each.
 - Wear a dust mask with fine powders, and read the safety sheet.
 
 ## The metal look
@@ -132,11 +134,14 @@ a test piece first.
 
 A resin print can spoil the silicone's cure. From [11]:
 
+**Do not use an opaque resin** for a print you will mold. Print it in clear or translucent resin,
+so that UV light can cure it right through.
+
 1. Clean the print.
 2. Dry it.
 3. Post-cure it fully: **at least 6 hours, all sides**.
-4. Seal it with XTC-3D.
-5. Put on Ease Release 200.
+4. Seal it with XTC-3D. **Let the sealer dry fully** before the release goes on.
+5. Put on Ease Release 200. **Let the release dry fully** before pouring silicone.
 
 That chart marks **Ease Release 200 alone, with no sealer, as not recommended** for Mold Star 15,
 16, 19T and 31T, Dragon Skin 10, 20 and 30, EcoFlex 00-20 and 00-30, Smooth-Sil 960, and

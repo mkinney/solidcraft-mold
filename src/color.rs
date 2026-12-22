@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn the_uv_print_steps_name_no_sealer_with_exceptions() {
         assert!(!HELP.contains("Krylon"));
-        assert!(HELP.contains("4. Seal it with XTC-3D."));
+        assert!(HELP.contains("4. Seal it with XTC-3D. "));
     }
 
     /// Not every Body Double needs a cream (SILK releases itself), so the page makes no blanket
@@ -78,6 +78,21 @@ mod tests {
     #[test]
     fn no_blanket_cream_release_advice() {
         assert!(!HELP.contains("cream"));
+    }
+
+    /// Curing resin makes heat, so the page never says to mix a whole set in one batch.
+    #[test]
+    fn batches_are_limited_for_heat() {
+        assert!(!HELP.contains("whole set at once"));
+        assert!(HELP.contains("Mix no more at once than the resin's maker allows"));
+    }
+
+    /// The maker's UV resin tips rule out opaque resin and want the sealer and the release dry.
+    #[test]
+    fn the_uv_print_steps_keep_the_makers_precautions() {
+        assert!(HELP.contains("Do not use an opaque resin"));
+        assert!(HELP.contains("Let the sealer dry fully"));
+        assert!(HELP.contains("Let the release dry fully"));
     }
 
     #[test]
