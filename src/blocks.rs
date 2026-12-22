@@ -119,26 +119,25 @@ pub fn plan(kit: &Kit, lay: &Layout, cx: f64, cy: f64, z0: f64) -> Vec<Piece> {
                 max: [x + c, y + c, up],
             });
         }
-        // The straight blocks: the long ones first, then the short ones, each side's own, centred
-        // in the side's run. North and south run along x, east and west along y.
-        for (kind, width, per_side) in [
-            ("Long", kit.two_inch, [sx_two, sx_two, sy_two, sy_two]),
-            ("Short", kit.one_inch, [sx_one, sx_one, sy_one, sy_one]),
-        ] {
-            let mut next = 1;
-            for (side, taken) in per_side.into_iter().enumerate() {
-                if taken == 0 {
-                    continue;
-                }
-                let (along0, along1, across0, across1) = match side {
-                    0 => (cx - hx, cx + hx, cy + hy, cy + hy + d),
-                    1 => (cx - hx, cx + hx, cy - hy - d, cy - hy),
-                    2 => (cy - hy, cy + hy, cx + hx, cx + hx + d),
-                    _ => (cy - hy, cy + hy, cx - hx - d, cx - hx),
-                };
-                let start = (along0 + along1) / 2.0 - taken as f64 * width / 2.0;
-                for j in 0..taken {
-                    let a0 = start + j as f64 * width;
+        // The straight blocks: each side is one run of its long blocks then its short blocks,
+        // laid end to end and centred in the side as a whole. North and south run along x,
+        // east and west along y.
+        let (mut next_two, mut next_one) = (1, 1);
+        for side in 0..4 {
+            let (along0, along1, across0, across1) = match side {
+                0 => (cx - hx, cx + hx, cy + hy, cy + hy + d),
+                1 => (cx - hx, cx + hx, cy - hy - d, cy - hy),
+                2 => (cy - hy, cy + hy, cx + hx, cx + hx + d),
+                _ => (cy - hy, cy + hy, cx - hx - d, cx - hx),
+            };
+            let (two, one) = if side < 2 { (sx_two, sx_one) } else { (sy_two, sy_one) };
+            let run = two as f64 * kit.two_inch + one as f64 * kit.one_inch;
+            let mut a0 = (along0 + along1) / 2.0 - run / 2.0;
+            for (kind, width, taken, next) in [
+                ("Long", kit.two_inch, two, &mut next_two),
+                ("Short", kit.one_inch, one, &mut next_one),
+            ] {
+                for _ in 0..taken {
                     let (min, max) = if side < 2 {
                         ([a0, across0, z], [a0 + width, across1, up])
                     } else {
@@ -149,7 +148,8 @@ pub fn plan(kit: &Kit, lay: &Layout, cx: f64, cy: f64, z0: f64) -> Vec<Piece> {
                         min,
                         max,
                     });
-                    next += 1;
+                    *next += 1;
+                    a0 += width;
                 }
             }
         }
@@ -317,6 +317,32 @@ mod tests {
                 p.name
             );
         }
+    }
+
+    #[test]
+    fn a_mixed_side_lays_its_blocks_end_to_end() {
+        // The plate's box (126.7 x 50.8 inside, 1 layer) has a long and a short block on each
+        // x side: the side is one run of the two blocks end to end, centred as a whole, so no
+        // piece lies inside another and the pieces are still the walls' volume.
+        let kit = kit();
+        let lay = layout(&kit, 110.0, 48.0, 12.0).unwrap();
+        let pieces = plan(&kit, &lay, 0.0, 0.0, 0.0);
+        assert_eq!((lay.two_inch_blocks, lay.one_inch_blocks), (2, 2));
+        // No two pieces overlap ...
+        for (i, a) in pieces.iter().enumerate() {
+            for b in &pieces[i + 1..] {
+                let overlap = (0..3).all(|k| a.min[k] < b.max[k] && b.min[k] < a.max[k]);
+                assert!(!overlap, "{} overlaps {}", a.name, b.name);
+            }
+        }
+        // ... and the pieces' volume is the walls' volume: every corner and every block, once
+        // each, at its measured size.
+        let h = kit.layer_height;
+        let sum: f64 = pieces.iter().map(Piece::volume).sum();
+        let expected = lay.corners as f64 * kit.corner * kit.corner * h
+            + lay.two_inch_blocks as f64 * kit.two_inch * kit.depth * h
+            + lay.one_inch_blocks as f64 * kit.one_inch * kit.depth * h;
+        assert!((sum - expected).abs() < 1e-6, "{sum} is not {expected}");
     }
 
     #[test]
