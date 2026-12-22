@@ -1,0 +1,18 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60.9375,"width":162.0938,"height":16.7578,"corner":[-8.125,-81.0469,-16.7578],"operation":"new","body_name":"Core box A","name":"Core box A"}},
+ {"command":"solid.box","params":{"length":60.9375,"width":162.0938,"height":16.7578,"corner":[-8.125,-81.0469,0],"operation":"new","body_name":"Core box B","name":"Core box B"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Core box A cavity profile"}},
+ {"command":"sketch.line","params":{"points":[[38.5938,0.0],[38.4547,0.8617],[38.04,1.7086],[37.3568,2.5263],[36.4167,3.3008],[35.2357,4.0188],[33.8342,4.668],[32.2361,5.2374],[30.4688,5.7171],[28.5624,6.099],[26.5496,6.3766],[24.4648,6.5451],[22.3438,6.6016],[20.2227,6.5451],[18.1379,6.3766],[16.1251,6.099],[14.2188,5.7171],[12.4514,5.2374],[10.8533,4.668],[9.4518,4.0188],[8.2708,3.3008],[7.3307,2.5263],[6.6475,1.7086],[6.2328,0.8617],[6.0938,0.0],[6.2328,-0.8617],[6.6475,-1.7086],[7.3307,-2.5263],[8.2708,-3.3008],[9.4518,-4.0188],[10.8533,-4.668],[12.4514,-5.2374],[14.2187,-5.7171],[16.1251,-6.099],[18.1379,-6.3766],[20.2227,-6.5451],[22.3437,-6.6016],[24.4648,-6.5451],[26.5496,-6.3766],[28.5624,-6.099],[30.4688,-5.7171],[32.2361,-5.2374],[33.8342,-4.668],[35.2357,-4.0188],[36.4167,-3.3008],[37.3568,-2.5263],[38.04,-1.7086],[38.4547,-0.8617]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":202.7188,"direction":"symmetric","operation":"cut","name":"Core box A cavity","targets":["Core box A"]}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Core box B cavity profile"}},
+ {"command":"sketch.line","params":{"points":[[38.5938,0.0],[38.4547,0.8617],[38.04,1.7086],[37.3568,2.5263],[36.4167,3.3008],[35.2357,4.0188],[33.8342,4.668],[32.2361,5.2374],[30.4688,5.7171],[28.5624,6.099],[26.5496,6.3766],[24.4648,6.5451],[22.3438,6.6016],[20.2227,6.5451],[18.1379,6.3766],[16.1251,6.099],[14.2188,5.7171],[12.4514,5.2374],[10.8533,4.668],[9.4518,4.0188],[8.2708,3.3008],[7.3307,2.5263],[6.6475,1.7086],[6.2328,0.8617],[6.0938,0.0],[6.2328,-0.8617],[6.6475,-1.7086],[7.3307,-2.5263],[8.2708,-3.3008],[9.4518,-4.0188],[10.8533,-4.668],[12.4514,-5.2374],[14.2187,-5.7171],[16.1251,-6.099],[18.1379,-6.3766],[20.2227,-6.5451],[22.3437,-6.6016],[24.4648,-6.5451],[26.5496,-6.3766],[28.5624,-6.099],[30.4688,-5.7171],[32.2361,-5.2374],[33.8342,-4.668],[35.2357,-4.0188],[36.4167,-3.3008],[37.3568,-2.5263],[38.04,-1.7086],[38.4547,-0.8617]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":202.7188,"direction":"symmetric","operation":"cut","name":"Core box B cavity","targets":["Core box B"]}},
+ {"command":"solid.cylinder","params":{"radius":3.0,"height":5,"base":[-1.0156,-55.8594,-1],"axis":"Z","operation":"join","targets":["Core box A"],"name":"Box pin 1"}},
+ {"command":"solid.cylinder","params":{"radius":3.15,"height":5.1,"base":[-1.0156,-55.8594,-0.5],"axis":"Z","operation":"cut","targets":["Core box B"],"name":"Box pin hole 1"}},
+ {"command":"solid.cylinder","params":{"radius":3.0,"height":5,"base":[45.7031,-55.8594,-1],"axis":"Z","operation":"join","targets":["Core box A"],"name":"Box pin 2"}},
+ {"command":"solid.cylinder","params":{"radius":3.15,"height":5.1,"base":[45.7031,-55.8594,-0.5],"axis":"Z","operation":"cut","targets":["Core box B"],"name":"Box pin hole 2"}},
+ {"command":"solid.cylinder","params":{"radius":3.0,"height":5,"base":[-1.0156,48.75,-1],"axis":"Z","operation":"join","targets":["Core box A"],"name":"Box pin 3"}},
+ {"command":"solid.cylinder","params":{"radius":3.15,"height":5.1,"base":[-1.0156,48.75,-0.5],"axis":"Z","operation":"cut","targets":["Core box B"],"name":"Box pin hole 3"}}
+]}

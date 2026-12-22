@@ -1,0 +1,40 @@
+{
+  "entry": "casting-mold",
+  "design": "axe-head.sc",
+  "params": {
+    "pull": "Y",
+    "keys": false,
+    "spout": false,
+    "vents": 0,
+    "bolts": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "halves": {
+          "top": "Mold top",
+          "bottom": "Mold bottom"
+        },
+        "block_mm": [
+          142,
+          112,
+          48
+        ],
+        "parting_plane": {
+          "normal": [
+            0,
+            1,
+            0
+          ]
+        },
+        "undercuts": []
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 763392
+      }
+    }
+  }
+}

@@ -127,6 +127,11 @@ From an agent or a script, the entries are `solidcraft-mold.casting-mold`,
 `solidcraft-mold.injection-mold` and `solidcraft-mold.silicone-box`; their fields are in
 `plugin.json`.
 
+## Example
+
+[A cored axe head for sand casting](docs/axe-head-core.md): pattern halves, core box and core as
+command scripts. Not cast yet, and made by hand rather than by the plugin.
+
 ## Limits
 
 - Several cavities are copies of one part (or one each of up to 4 parts), gated on their -v sides
