@@ -90,7 +90,7 @@ mold become one block that has to be cut apart [4].
 
 | Job | Release |
 |---|---|
-| The second half of a silicone mold, poured against the first | **Always.** Ease Release 200 is named for new silicone against cured silicone [5]. See below for silicones it does not suit |
+| The second half of a silicone mold, poured against the first | **Always.** Ease Release 200 is named for new silicone against cured silicone [5]. See also [other releases](#other-releases) |
 | Silicone over a 3D print or another master (**not** a UV resin print: see below) | Usually not needed, but it makes demolding easier [5] |
 | Resin into a silicone mold | Usually not needed. It makes the mold last longer [6] |
 | Wax or plaster into a silicone mold | Not needed [7] |
@@ -114,7 +114,7 @@ From [6]:
   This is our advice, not a maker's.
 - Spray with fresh air, and **away from flames and hot heaters**.
 
-### Silicones that do not work with Ease Release 200
+### Other releases
 
 **Ease Release 2831** is the other choice. Its maker describes a wax-based release with no
 silicone, for urethane foam and for sealing porous surfaces [10].
@@ -124,8 +124,6 @@ a test piece first.
 
 - 2831 works well between silicone pour layers.
 - It can also be put on a shiny surface that still needs a release, and buffed.
-- Body Double and silicones on the 00 hardness scale need a cream release. Body Double has its own
-  cream, made only for Body Double.
 - Ease Release 200 alone does not seal well enough to stop things passing between an unsealed
   master and the silicone. This matters most for unsealed resin prints and for anything that
   touches skin.
@@ -137,7 +135,7 @@ A resin print can spoil the silicone's cure. From [11]:
 1. Clean the print.
 2. Dry it.
 3. Post-cure it fully: **at least 6 hours, all sides**.
-4. Seal it, with XTC-3D or Krylon Crystal Clear acrylic.
+4. Seal it with XTC-3D.
 5. Put on Ease Release 200.
 
 That chart marks **Ease Release 200 alone, with no sealer, as not recommended** for Mold Star 15,

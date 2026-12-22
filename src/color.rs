@@ -63,6 +63,23 @@ mod tests {
         assert!(near(m.resin_g, 4.107) && near(m.metal_g, 8.214), "{m:?}");
     }
 
+    const HELP: &str = include_str!("../docs/color-and-release.md");
+
+    /// The maker's UV resin chart does not recommend an acrylic sealer with Ease Release 200 for
+    /// every silicone, so the help page offers only the sealer that is good for all it lists.
+    #[test]
+    fn the_uv_print_steps_name_no_sealer_with_exceptions() {
+        assert!(!HELP.contains("Krylon"));
+        assert!(HELP.contains("4. Seal it with XTC-3D."));
+    }
+
+    /// Not every Body Double needs a cream (SILK releases itself), so the page makes no blanket
+    /// claim.
+    #[test]
+    fn no_blanket_cream_release_advice() {
+        assert!(!HELP.contains("cream"));
+    }
+
     #[test]
     fn what_cannot_work_is_refused_with_the_fix() {
         for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
