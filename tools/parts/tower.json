@@ -1,0 +1,14 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 150,
+    "width": 150,
+    "height": 900,
+    "corner": [0, 0, 0],
+    "body_name": "Tower"
+   }
+  }
+ ]
+}

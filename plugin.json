@@ -1025,6 +1025,13 @@
               "unit": "mm",
               "x-solidcraft-section": "Box"
             },
+            "blocks": {
+              "type": "boolean",
+              "title": "Show the blocks",
+              "description": "Draws the walls as the kit's pieces: every corner and block a plain rectangle at its measured size, measured, not a duplicate.",
+              "default": false,
+              "x-solidcraft-section": "Box"
+            },
             "density": {
               "type": "number",
               "title": "Silicone density (g/ml)",
