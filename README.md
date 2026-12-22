@@ -136,6 +136,10 @@ can be added beside it).
   silicone the box holds round the part; when the box is more than an inch longer than the part
   and its gap need in a direction, it hints to fill the empty side with a block to save
   silicone.
+- **Show the blocks** (off by default) draws the walls as the kit's pieces — every corner and
+  every straight block of the parts list, each a plain rectangle at its measured size, measured
+  not a duplicate — and a box needing more pieces than one run can draw falls back to plain walls
+  and says so.
 
 The kit is the BBDINO Adjustable & Stackable Mold Housing Kit Mold Box. MoldCraft is **not
 affiliated with BBDINO**; the maker's page:

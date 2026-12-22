@@ -22,6 +22,9 @@ No host calls, unit tested natively:
   sizes, the smallest box in each direction and the layers for the fill height, and the silicone
   volume (all pure, unit tested); its `make` then builds the walls and the silicone block with
   the part cut out by host calls.
+- `src/blocks.rs`: the modular box's walls drawn as the kit's pieces ("Show the blocks"): where
+  each corner and block of the parts list goes and its size (pure, unit tested), and the run's
+  host-call budget that falls back to the plain walls when the pieces do not fit.
 - `src/base.rs`: the mold base's plates and pins.
 
 Ribbon icons: `assets/icons/*.svg`, drawn by `tools/make_icons.py` in the app's icon subset and

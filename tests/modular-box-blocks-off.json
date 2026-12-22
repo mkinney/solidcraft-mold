@@ -1,0 +1,66 @@
+{
+ "entry": "modular-box",
+ "design": "cup.sc",
+ "params": {
+  "blocks": false
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "kit": "BBDINO adjustable mold housing kit",
+    "inside_mm": [
+     101.3,
+     101.3,
+     127
+    ],
+    "fill_to": 82.7,
+    "layers": 2,
+    "pieces": {
+     "corners": 8,
+     "two_inch_blocks": 8,
+     "one_inch_blocks": 0,
+     "kits": 2
+    },
+    "silicone_ml": 754.8,
+    "silicone_g": 815,
+    "summary": "Made a 101.3 x 101.3 mm box, 2 layers (127 mm high), round Cup: 8 corners, 8 two-inch blocks, 0 one-inch blocks, 2 kits; mix 831 ml (10 % extra) of silicone",
+    "notes": [
+     "754.8 ml in the box (about 815 g); mix 831 ml, about 897 g (10 % extra), and pour it to 12.7 mm above the part",
+     "the box holds 754.8 ml of silicone round a 93.8 ml part",
+     "the box has no bottom: set it on tape, film or a board, sealed well, before you pour",
+     "if you degas the silicone in the box, the maker's leaflet asks for a box twice the height of the silicone: 165.4 mm, so 3 layers (this box is 2 layers, 127 mm high)"
+    ]
+   }
+  },
+  "model": {
+   "body_count": 3,
+   "bodies": [
+    {
+     "name": "Cup"
+    },
+    {
+     "name": "Mold box"
+    },
+    {
+     "name": "Silicone",
+     "volume_mm3": 754818.97,
+     "bbox": {
+      "min": [
+       -50.65,
+       -50.65,
+       0.0
+      ],
+      "max": [
+       50.65,
+       50.65,
+       82.7
+      ]
+     }
+    }
+   ],
+   "total": {
+    "volume_mm3": 1946500.883
+   }
+  }
+ }
+}

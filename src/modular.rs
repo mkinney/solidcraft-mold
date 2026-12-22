@@ -6,7 +6,8 @@
 //! the pieces, the layers, the kits and how much silicone to mix. The layout is worked out from
 //! numbers alone ([`layout`]) and unit tested natively.
 
-use crate::casting::{num, positive};
+use crate::blocks;
+use crate::casting::{flag, num, positive};
 use crate::craft::plugin::types::PluginError;
 use crate::host::{self, run, step};
 use crate::plan;
@@ -171,6 +172,7 @@ pub struct Options {
     pub body: Vec<String>,
     pub gap: f64,
     pub density: f64,
+    pub blocks: bool,
 }
 
 impl Options {
@@ -179,6 +181,7 @@ impl Options {
             body: host::picked_bodies(p, "body")?,
             gap: positive(p, "gap", 12.7)?,
             density: num(p, "density", 1.08).clamp(0.5, 3.0),
+            blocks: flag(p, "blocks", false),
         })
     }
 }
@@ -202,18 +205,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let top = z0 + lay.box_height;
 
     step(0.3, "Making the box walls")?;
-    // The walls as plain bodies: a ring of the kit's depth, open at the top and the bottom.
-    let walls = host::block(
-        [cx - hx - kit.depth, cy - hy - kit.depth, z0],
-        [cx + hx + kit.depth, cy + hy + kit.depth, top],
-        "Mold box",
-    )?;
-    let inside = host::block(
-        [cx - hx, cy - hy, z0 - 1.0],
-        [cx + hx, cy + hy, top + 1.0],
-        "Mold box inside",
-    )?;
-    host::cut(&walls, &[&inside])?;
+    let mut walls = blocks::make_walls(kit, o.blocks, &lay, cx, cy, z0, top)?;
 
     step(0.6, "Making the silicone")?;
     // The silicone from the part's base (the base plate) to the fill height, with the part cut
@@ -290,10 +282,10 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         silicone = host::rename(&silicone, "Silicone")?;
     }
 
-    host::colour(&walls, "#9aa5b1")?;
+    blocks::colour(&walls, "#9aa5b1")?;
     host::colour(&silicone, "#b9ddf8")?;
     step(1.0, "Done")?;
-    host::reveal(&[&walls, &silicone])?;
+    blocks::reveal(&walls, &silicone)?;
 
     let r = plan::round;
     let ml = (silicone_ml(lay.inside_x, lay.inside_y, fill, part_volume) - removed_ml).max(0.0);
@@ -321,6 +313,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             r(removed_ml)
         ));
     }
+    notes.extend(std::mem::take(&mut walls.note));
     let degas = degas_layers(kit, fill);
     if degas > lay.layers {
         notes.push(format!(
@@ -341,7 +334,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "part": part,
         "kit": kit.name,
         "host_calls": host::calls(),
-        "bodies": {"walls": walls, "silicone": silicone},
+        "bodies": {"walls": walls.value(), "silicone": silicone},
         "inside_mm": [r(lay.inside_x), r(lay.inside_y), r(lay.box_height)],
         "fill_to": r(fill),
         "layers": lay.layers,

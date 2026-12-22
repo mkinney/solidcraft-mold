@@ -25,6 +25,7 @@
 wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
 
 mod base;
+mod blocks;
 mod casting;
 mod features;
 mod host;
