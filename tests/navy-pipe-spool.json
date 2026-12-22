@@ -1,0 +1,13 @@
+{
+  "entry": "casting-mold",
+  "design": "navy-pipe-spool.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "`Casting`, `Drag pattern`",
+    "model": {
+      "body_count": 9,
+      "total": {"volume_mm3": 36458225.196}
+    }
+  }
+}
