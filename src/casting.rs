@@ -27,8 +27,8 @@ const POUR_GRID: usize = 20;
 /// How far below a high point the spout and vents start, so they open into the cavity.
 const OVERLAP: f64 = 0.2;
 const MAX_PARTS: usize = 8;
-const TOP_COLOUR: &str = "#5b8def";
-const BOTTOM_COLOUR: &str = "#e8a33d";
+pub const TOP_COLOUR: &str = "#5b8def";
+pub const BOTTOM_COLOUR: &str = "#e8a33d";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Pour {
@@ -209,11 +209,11 @@ pub fn flat_height(o_parting: Parting, face: &Option<(String, [f64; 3])>, f: Fra
     plan::parting_height(o_parting, bounds, &heights, &survey.counts(&heights), |h| survey.base_under(h), |h| survey.top_over(h)).map_err(|e| invalid("parting_height", e))
 }
 
-/// Refuses a casting mold's parting plane that only touches the part, at a spot or an edge (the
+/// Refuses a flat parting plane that only touches the part, at a spot or an edge (the
 /// lowest point of a tilted base, say): the cavity would be closed inside one half, and the
 /// casting could never come out (#27). The plane has to cut through the part somewhere (a narrow
 /// neck will do), or lie on a flat face of it: one that a good share of the outline stands on.
-fn check_parting_opens(survey: &Survey, h: f64) -> Result<(), PluginError> {
+pub fn check_parting_opens(survey: &Survey, h: f64) -> Result<(), PluginError> {
     let tol = plan::LEVEL;
     let through = survey.runs.iter().flatten().any(|&(a, b)| a < h - tol && b > h + tol);
     let on_face = survey.runs.iter().filter(|r| r.iter().any(|&(a, b)| (a - h).abs() <= tol || (b - h).abs() <= tol)).count();

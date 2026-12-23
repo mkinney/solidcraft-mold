@@ -1,6 +1,6 @@
 # MoldCraft
 
-A SolidCraft plugin that makes molds around a part. Pick the part and one of three tools on the
+A SolidCraft plugin that makes molds around a part. Pick the part and one of the tools on the
 **Mold** ribbon tab:
 
 - **Casting mold**: a two-part mold to 3D print and pour resin, plaster or wax into.
@@ -11,6 +11,8 @@ A SolidCraft plugin that makes molds around a part. Pick the part and one of thr
 - **Silicone mold**: a rigid mother mold that hugs the part with a thin layer of silicone
   between them, in two halves with doors for undercuts, so it takes a fraction of the silicone
   a box does.
+- **Small-press mold**: two plain blocks for a hand or bench injection press, checked against the
+  limits of your press.
 
 ![The two halves of a casting mold laid out for printing](docs/halves.png)
 
@@ -217,6 +219,34 @@ than a pour box (for a 60 x 60 x 35 mm part, about 30 ml against hundreds).
   filling the picked face itself), so they also inherit whatever makes the offset refuse the part.
   Doors are straight boxes pulled one way with a gap; there is no draft or chamfer on them yet.
 
+## Small-press mold
+
+![The bottom block of a small-press mold, the top one see-through](docs/small-press.png)
+
+A first version, for one solid part: two plain blocks, split flat, to cut on a CNC.
+
+- **The parting** is at the part's *widest* section, *halfway up* or *at a height*, square to
+  **opens along** (X, Y or Z). The cavity is bigger by the **shrink** you type.
+- **The feed** lies on the parting, half in each block: a round **sprue** in from the end of the
+  blocks and a round **runner**. One **gate**, cut in one block, goes into the **gate side** you choose
+  at the part's middle. One shallow **vent** goes out opposite it.
+- **Two pins** on the bottom block and holes in the top one, at opposite corners but not evenly: turned
+  half round with their sides level, the blocks don't close. **Two pry slots** are at the other corners.
+- **Your press**: type the largest blocks it takes (along the sprue, across it, and closed) and its
+  shot volume, from its manual or measured. The reply compares the blocks and the shot (part, runner,
+  gate and sprue) with them and says when one does not fit. A limit left at 0 is not checked, and the reply
+  says so. There is no list of presses.
+- **Checks**: the part's **draft**, and the finished blocks are read back before the reply: each one
+  closed solid of the right volume, no overlap, and nothing that catches as they open.
+- **It refuses** what it can't make, with the fix: a part with undercuts (it makes no slides), a gate
+  or vent with no part behind it, and pins, slots or a sprue the metal round the part has no room for.
+
+**The sizes it starts with are our starting values, not from a manual**: 12 mm of metal round the part,
+sprue 6 x 12 mm, runner 3 x 8 mm, gate 1 x 1 x 1 mm, vent 1.5 x 0.02 mm, pins 5 x 5 mm with 0.05 mm
+clearance, pry slots 12 x 3 x 1.5 mm, and 1° as the least draft. Change them to suit your plastic, cutters and
+press. The shrink starts at 0. The tool says nothing about pressure, clamp force or safety: follow
+your press's manual.
+
 ## Use it
 
 Install the latest release from **Preferences › Plugins › Install from URL…** with
@@ -226,8 +256,8 @@ tab (or **Plugins › MoldCraft**).
 
 From an agent or a script, the entries are `solidcraft-mold.casting-mold`,
 `solidcraft-mold.injection-mold`, `solidcraft-mold.silicone-box`,
-`solidcraft-mold.silicone-mold` and `solidcraft-mold.mold-ports`; their fields are in
-`plugin.json`.
+`solidcraft-mold.silicone-mold`, `solidcraft-mold.mold-ports` and
+`solidcraft-mold.small-press-mold`; their fields are in `plugin.json`.
 
 **Your first mold?** [What we wish we had known](docs/first-mold.md): short tips from real tries with silicone,
 sand casting and small injection molds.
@@ -254,6 +284,9 @@ sand casting and small injection molds.
 - A run may make at most 256 steps in SolidCraft, so big combinations (many cavities, a mold base
   and side actions with a parting that follows the outline) can be refused: the message says
   what to drop (a flat parting is the cheapest).
+
+- The small-press mold makes one cavity with a flat parting: no slides, ejectors or cooling. Undercuts
+  under 0.3 mm (or 1% of the part's height), or narrower than its 48 by 48 lines through the part, can be missed.
 
 ## Build and test
 

@@ -1,0 +1,33 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "press_length": 70,
+    "press_width": 50,
+    "press_thickness": 40,
+    "press_shot": 6
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "press": {
+          "fits": false,
+          "length": {
+            "fits": true
+          },
+          "shot": {
+            "mold": 6.397,
+            "press": 6,
+            "fits": false
+          }
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 93714.438598
+      }
+    }
+  }
+}

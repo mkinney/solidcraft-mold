@@ -1,10 +1,11 @@
 //! MoldCraft: makes molds around a part in the open design.
 //!
-//! A command plugin with five entries: a two-part casting mold ([`casting::make`]), an
+//! A command plugin with six entries: a two-part casting mold ([`casting::make`]), an
 //! injection mold's core and cavity inserts ([`injection::make`]), a silicone pour box
 //! ([`silicone::make`]), a rigid mother mold with a tight silicone layer
-//! ([`silicone_mold::make`]) and a stand-alone pour-hole and vent cutter
-//! ([`ports::make_manual`]). Everything is built with SolidCraft's own commands (box, combine,
+//! ([`silicone_mold::make`]), a stand-alone pour-hole and vent cutter
+//! ([`ports::make_manual`]) and two plain blocks for a small press
+//! ([`small_press::make`]). Everything is built with SolidCraft's own commands (box, combine,
 //! split, loft, cylinder, ...), so the mold is ordinary bodies in the design, and one run is one
 //! undo step. The casting mold's steps:
 //!
@@ -39,6 +40,7 @@ mod ports;
 mod silicone;
 mod silicone_mold;
 mod slots;
+mod small_press;
 mod survey;
 
 use craft::plugin::types::{FieldFailure, PluginError};
@@ -57,6 +59,7 @@ impl Guest for Plugin {
             "silicone-box" => Ok(silicone::make(&silicone::Options::read(&params)?)?.to_string()),
             "silicone-mold" => Ok(silicone_mold::make(&silicone_mold::Options::read(&params)?)?.to_string()),
             "mold-ports" => Ok(ports::make_manual(&ports::ManualOptions::read(&params)?)?.to_string()),
+            "small-press-mold" => Ok(small_press::make(&small_press::Options::read(&params)?)?.to_string()),
             _ => Err(invalid("entry", format!("no entry `{entry}`"))),
         }
     }
@@ -80,7 +83,7 @@ mod tests {
     fn the_defaults_in_the_code_are_the_ones_in_the_schema() {
         let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).unwrap();
         let entries = manifest["runtime"]["entries"].as_array().unwrap();
-        assert_eq!(entries.len(), 5);
+        assert_eq!(entries.len(), 6);
         for entry in entries {
             let name = entry["name"].as_str().unwrap();
             let defaults: serde_json::Map<String, Value> = entry["input_schema"]["properties"]
@@ -96,6 +99,7 @@ mod tests {
                 "silicone-box" => format!("{:?}", silicone::Options::read(p)),
                 "silicone-mold" => format!("{:?}", silicone_mold::Options::read(p)),
                 "mold-ports" => format!("{:?}", ports::ManualOptions::read(p)),
+                "small-press-mold" => format!("{:?}", small_press::Options::read(p)),
                 other => panic!("no entry `{other}` in the test"),
             };
             assert_eq!(read(&bare), read(&full), "`{name}` reads different defaults than its schema declares");

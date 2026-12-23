@@ -1,0 +1,73 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "press_length": 63,
+    "press_width": 50,
+    "press_thickness": 40,
+    "press_shot": 10
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "blocks": {
+          "top": "Press block top",
+          "bottom": "Press block bottom"
+        },
+        "blocks_mm": {
+          "along_sprue": 63,
+          "across": 44,
+          "closed": 34,
+          "top": 17,
+          "bottom": 17
+        },
+        "parting_plane": {
+          "origin": [
+            10.5,
+            10,
+            5
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        },
+        "shot_cm3": {
+          "total": 6.397,
+          "part": 6.0,
+          "feed": 0.397
+        },
+        "press": {
+          "fits": true
+        },
+        "undercuts": [],
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        },
+        "feed": {
+          "sprue_at": [
+            -21,
+            10,
+            5
+          ],
+          "gate_at": [
+            0,
+            10,
+            5
+          ],
+          "gate_in": "top"
+        },
+        "host_calls": 39
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 93714.438598
+      }
+    }
+  }
+}

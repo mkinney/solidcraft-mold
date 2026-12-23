@@ -1,0 +1,37 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "press_length": 60,
+    "press_width": 50,
+    "press_thickness": 40,
+    "press_shot": 10
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "press": {
+          "fits": false,
+          "length": {
+            "mold": 63,
+            "press": 60,
+            "fits": false
+          },
+          "width": {
+            "fits": true
+          },
+          "shot": {
+            "fits": true
+          }
+        },
+        "summary": "Made Press block top and Press block bottom for Block: 63 x 44 x 34 mm closed, opening along Z, 6.397 cm³ a shot. It DOES NOT FIT the press you gave: see the notes."
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 93714.438598
+      }
+    }
+  }
+}

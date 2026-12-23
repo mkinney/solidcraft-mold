@@ -1,0 +1,43 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "pull": "Y",
+    "gate_side": "+X",
+    "shrink": 2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "blocks_mm": {
+          "along_sprue": 63.6,
+          "across": 34.2,
+          "closed": 44.4
+        },
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        },
+        "shot_cm3": {
+          "total": 6.764,
+          "part": 6.367,
+          "feed": 0.397
+        },
+        "feed": {
+          "sprue_at": [
+            51.3,
+            10,
+            5
+          ]
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 95674.518598
+      }
+    }
+  }
+}

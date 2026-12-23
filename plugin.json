@@ -2,7 +2,7 @@
   "id": "solidcraft-mold",
   "name": "MoldCraft",
   "version": "0.8.1",
-  "description": "Molds round a part: injection mold inserts, a casting mold, a silicone pour box, a rigid mother mold with a tight silicone layer, and pour and vent holes cut after the fact.",
+  "description": "Molds round a part: injection mold inserts, a casting mold, a silicone pour box, a rigid mother mold with a tight silicone layer, pour and vent holes cut after the fact, and two plain blocks for a small injection press.",
   "min_host_version": "0.68.0",
   "updates": {
     "github": "Cyber-Tec-3D/solidcraft-mold"
@@ -20,6 +20,7 @@
       "component.list",
       "inspect.classify_points",
       "inspect.draft",
+      "inspect.interference",
       "inspect.measure",
       "model.faces",
       "model.mesh",
@@ -2117,6 +2118,325 @@
             "kind": "ribbon",
             "name": "Mold",
             "label": "Pour & Vents"
+          }
+        ]
+      },
+      {
+        "name": "small-press-mold",
+        "effect": "edit",
+        "input_schema": {
+          "x-solidcraft-icon": "assets/icons/small-press-mold.svg",
+          "type": "object",
+          "description": "Two plain blocks for a hand or bench press: the part cut out, a sprue and runner half in each block, one gate, a vent, two pins and two pry slots. Compares the blocks and the shot with the limits you type. It says nothing about pressure, clamp force or safety: follow your press's manual.",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Make Blocks",
+          "properties": {
+            "body": {
+              "type": "array",
+              "title": "Part",
+              "description": "The solid part to mold. Left empty, the design's only body.",
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-section": "Part"
+            },
+            "pull": {
+              "type": "string",
+              "title": "Opens along",
+              "description": "The direction the two blocks pull apart. The parting is flat and square to it.",
+              "default": "Z",
+              "oneOf": [
+                {
+                  "const": "Z",
+                  "title": "Z (top and bottom)"
+                },
+                {
+                  "const": "Y",
+                  "title": "Y (front and back)"
+                },
+                {
+                  "const": "X",
+                  "title": "X (left and right)"
+                }
+              ]
+            },
+            "parting": {
+              "type": "string",
+              "title": "Parting plane",
+              "description": "Where the blocks split. Widest finds the height where the part is widest across; for a part with a flat base that is the base itself.",
+              "default": "widest",
+              "oneOf": [
+                {
+                  "const": "widest",
+                  "title": "At the widest section"
+                },
+                {
+                  "const": "middle",
+                  "title": "Halfway up the part"
+                },
+                {
+                  "const": "height",
+                  "title": "At a height I give"
+                }
+              ]
+            },
+            "parting_height": {
+              "type": "number",
+              "title": "Height from the part's base",
+              "description": "Our starting value, not from a manual.",
+              "default": 10,
+              "minimum": 0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "parting",
+                "eq": "height"
+              }
+            },
+            "shrink": {
+              "type": "number",
+              "title": "Shrink allowance (%)",
+              "description": "Makes the cavity this much bigger, so the part comes out at size after it shrinks. Take it from your plastic's data sheet; 0 leaves the part as drawn.",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 10
+            },
+            "press_length": {
+              "type": "number",
+              "title": "Longest blocks, along the sprue",
+              "description": "The most your press takes in the direction the plastic goes in, from its manual or measured. 0 if you don't know: then it is not checked.",
+              "default": 0,
+              "minimum": 0,
+              "unit": "mm",
+              "x-solidcraft-section": "Your press"
+            },
+            "press_width": {
+              "type": "number",
+              "title": "Widest blocks, across the sprue",
+              "description": "The most your press takes across the sprue, along the parting. 0 if you don't know: then it is not checked.",
+              "default": 0,
+              "minimum": 0,
+              "unit": "mm"
+            },
+            "press_thickness": {
+              "type": "number",
+              "title": "Thickest blocks, closed",
+              "description": "The most both blocks together may measure along Opens along. 0 if you don't know: then it is not checked.",
+              "default": 0,
+              "minimum": 0,
+              "unit": "mm"
+            },
+            "press_shot": {
+              "type": "number",
+              "title": "Shot volume (cm³)",
+              "description": "The most plastic your press gives in one shot. The part, runner, gate and sprue are compared with it. 0 if you don't know: then it is not checked.",
+              "default": 0,
+              "minimum": 0
+            },
+            "wall": {
+              "type": "number",
+              "title": "Metal round the part",
+              "description": "How much of the blocks is left round the part, and over and under it. The pins and pry slots sit in it. Our starting value, not from a manual.",
+              "default": 12,
+              "minimum": 3,
+              "unit": "mm",
+              "x-solidcraft-section": "Blocks"
+            },
+            "gate_side": {
+              "type": "string",
+              "title": "Gate side",
+              "description": "The side the sprue, runner and gate come in from, across Opens along. The vent goes opposite.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Automatic (-X opening along Z)"
+                },
+                {
+                  "const": "-X",
+                  "title": "-X"
+                },
+                {
+                  "const": "+X",
+                  "title": "+X"
+                },
+                {
+                  "const": "-Y",
+                  "title": "-Y"
+                },
+                {
+                  "const": "+Y",
+                  "title": "+Y"
+                },
+                {
+                  "const": "-Z",
+                  "title": "-Z"
+                },
+                {
+                  "const": "+Z",
+                  "title": "+Z"
+                }
+              ],
+              "x-solidcraft-section": "Feed"
+            },
+            "sprue_diameter": {
+              "type": "number",
+              "title": "Sprue diameter",
+              "description": "A straight round hole in from the end of the blocks, half in each. Our starting value, not from a manual.",
+              "default": 6,
+              "minimum": 1,
+              "unit": "mm"
+            },
+            "sprue_length": {
+              "type": "number",
+              "title": "Sprue length",
+              "description": "It comes out longer where the metal round the part needs it. Our starting value, not from a manual.",
+              "default": 12,
+              "minimum": 1,
+              "unit": "mm"
+            },
+            "runner_diameter": {
+              "type": "number",
+              "title": "Runner diameter",
+              "description": "Round, half in each block, from the sprue to the gate. Our starting value, not from a manual.",
+              "default": 3,
+              "minimum": 0.5,
+              "unit": "mm"
+            },
+            "runner_length": {
+              "type": "number",
+              "title": "Runner length",
+              "description": "Our starting value, not from a manual.",
+              "default": 8,
+              "minimum": 1,
+              "unit": "mm"
+            },
+            "gate_width": {
+              "type": "number",
+              "title": "Gate width",
+              "description": "Our starting value, not from a manual.",
+              "default": 1,
+              "minimum": 0.2,
+              "unit": "mm"
+            },
+            "gate_depth": {
+              "type": "number",
+              "title": "Gate depth",
+              "description": "Cut in one block only, from the parting. Our starting value, not from a manual.",
+              "default": 1,
+              "minimum": 0.2,
+              "unit": "mm"
+            },
+            "gate_length": {
+              "type": "number",
+              "title": "Gate length",
+              "description": "From the runner to the part. Our starting value, not from a manual.",
+              "default": 1,
+              "minimum": 0.2,
+              "unit": "mm"
+            },
+            "vent_width": {
+              "type": "number",
+              "title": "Vent width",
+              "description": "One shallow channel to the outside, opposite the gate, in one block. Our starting value, not from a manual.",
+              "default": 1.5,
+              "minimum": 0.2,
+              "unit": "mm",
+              "x-solidcraft-section": "Vent"
+            },
+            "vent_depth": {
+              "type": "number",
+              "title": "Vent depth",
+              "description": "If it is too deep, plastic runs into it: see your plastic's data sheet. Our starting value, not from a manual.",
+              "default": 0.02,
+              "minimum": 0.005,
+              "maximum": 0.5,
+              "unit": "mm"
+            },
+            "pin_diameter": {
+              "type": "number",
+              "title": "Pin diameter",
+              "description": "Two pins on the bottom block and holes in the top one, placed unevenly, so that with their sides level the blocks close one way only. Our starting value, not from a manual.",
+              "default": 5,
+              "minimum": 1,
+              "unit": "mm",
+              "x-solidcraft-section": "Pins and pry slots"
+            },
+            "pin_length": {
+              "type": "number",
+              "title": "Pin length",
+              "description": "How far the pins stand out of the parting. Our starting value, not from a manual.",
+              "default": 5,
+              "minimum": 1,
+              "unit": "mm"
+            },
+            "pin_clearance": {
+              "type": "number",
+              "title": "Pin clearance",
+              "description": "Gap all round a pin in its hole. Our starting value, not from a manual.",
+              "default": 0.05,
+              "minimum": 0.01,
+              "maximum": 1,
+              "unit": "mm"
+            },
+            "pry_width": {
+              "type": "number",
+              "title": "Pry slot width",
+              "description": "Two slots at the parting for a screwdriver, at the corners without pins. Our starting value, not from a manual.",
+              "default": 12,
+              "minimum": 1,
+              "unit": "mm"
+            },
+            "pry_depth": {
+              "type": "number",
+              "title": "Pry slot depth",
+              "description": "How far in from the side. Our starting value, not from a manual.",
+              "default": 3,
+              "minimum": 0.5,
+              "unit": "mm"
+            },
+            "pry_height": {
+              "type": "number",
+              "title": "Pry slot height",
+              "description": "Half in each block. Our starting value, not from a manual.",
+              "default": 1.5,
+              "minimum": 0.2,
+              "unit": "mm"
+            },
+            "draft_angle": {
+              "type": "number",
+              "title": "Least draft",
+              "description": "Faces sloping less than this to the opening direction are counted in the draft check. Our starting value, not from a manual.",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 30,
+              "unit": "deg",
+              "x-solidcraft-section": "Checks"
+            },
+            "show_draft": {
+              "type": "boolean",
+              "title": "Show draft",
+              "description": "Colours the part by draft along the opening direction (Inspect › Draft).",
+              "default": false
+            },
+            "hide_part": {
+              "type": "boolean",
+              "title": "Hide the part",
+              "description": "The part stays in the design, hidden, so you can see into the blocks.",
+              "default": true,
+              "x-solidcraft-section": "Result"
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Mold",
+            "label": "Small-Press Mold"
           }
         ]
       }

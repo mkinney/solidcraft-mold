@@ -1,0 +1,11 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "gate_side": "+Z"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "across the opening direction"
+  }
+}

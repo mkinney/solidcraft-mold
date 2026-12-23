@@ -152,10 +152,27 @@ def mold_ports():
     return i
 
 
+def small_press():
+    # Two plain blocks closed on a flat parting, the nozzle coming down on the round sprue between
+    # them, and the part (blue) in the front one.
+    i = Icon("Small-press mold", 2.7, 32, 26)
+    i.box(0, 0, -9, 13, 5, 9)
+    i.box(0, 5, -9, 13, 5, 9)
+    part = [(3.5, 10, -7), (9.5, 10, -7), (9.5, 10, -3), (3.5, 10, -3)]
+    i.poly(part, A2)
+    i.outline(part)
+    nx, ny = i.p(6.5, 5, 0)
+    nozzle = [(nx - 6, ny - 19), (nx + 6, ny - 19), (nx + 6, ny - 9), (nx + 2, ny), (nx - 2, ny), (nx - 6, ny - 9)]
+    i.path(nozzle, 'fill="%s"' % A3)
+    i.path(nozzle, STROKE % INK)
+    return i
+
+
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "icons")
     os.makedirs(out, exist_ok=True)
-    for name, make in (("injection-mold", injection), ("casting-mold", casting), ("silicone-box", silicone), ("mold-ports", mold_ports)):
+    for name, make in (("injection-mold", injection), ("casting-mold", casting), ("silicone-box", silicone), ("mold-ports", mold_ports),
+                       ("small-press-mold", small_press)):
         with open(os.path.join(out, name + ".svg"), "w") as f:
             f.write(make().svg())
 
