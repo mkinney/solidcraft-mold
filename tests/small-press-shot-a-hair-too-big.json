@@ -1,0 +1,12 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "sprue_length": 12.01,
+    "press_shot": 6.397
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "is 6.398 cm³, more than the 6.397 cm³ you gave"
+  }
+}

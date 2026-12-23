@@ -1,0 +1,9 @@
+{
+  "entry": "small-press-mold",
+  "design": "block-thin-rib.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "the part reaches out beside the gate"
+  }
+}

@@ -239,8 +239,8 @@ A first version, for one solid part: two plain blocks, split flat, to cut on a C
 - **Checks**: the part's **draft**, and the finished blocks are read back before the reply: each one
   closed solid of the right volume, no overlap, and nothing that catches as they open.
 - **It refuses** what it can't make, with the fix: a part with undercuts (it makes no slides), a gate
-  or vent with no part behind it, pins, slots or a sprue the metal round the part has no room for, and
-  pins so short that the turned blocks would close with them in the pry slots or the sprue.
+  or vent with no part behind it, a part that reaches out in the way of the feed, pins, slots or a sprue
+  the metal round the part has no room for, and pins so short that the turned blocks would close with them in the pry slots or the sprue.
 
 **The sizes it starts with are our starting values, not from a manual**: 12 mm of metal round the part,
 sprue 6 x 12 mm, runner 3 x 8 mm, gate 1 x 1 x 1 mm, vent 1.5 x 0.02 mm, pins 5 x 5 mm with 0.05 mm

@@ -39,6 +39,8 @@ const INTO: f64 = 0.5;
 const PAST: f64 = 1.0;
 /// From a block's corner to its pry slot.
 const CORNER: f64 = 3.0;
+/// How far off level the blocks' sides can stand without being noticed.
+const OFF_LEVEL: f64 = 0.5;
 /// The room left past a pin's end in its hole.
 const PIN_END: f64 = 0.5;
 
@@ -190,6 +192,57 @@ fn seat(columns: &Columns, t: f64, h: f64, width: f64, depth: f64, end: bool, pr
     })
 }
 
+/// The piece of a flat polygon where `x[axis] * sign <= limit`.
+fn clip(shape: &[[f64; 3]], axis: usize, sign: f64, limit: f64) -> Vec<[f64; 3]> {
+    let past = |p: &[f64; 3]| p[axis] * sign - limit;
+    let mut out = Vec::new();
+    for (k, p) in shape.iter().enumerate() {
+        let q = &shape[(k + 1) % shape.len()];
+        let (a, b) = (past(p), past(q));
+        if a <= 0.0 {
+            out.push(*p);
+        }
+        if (a < 0.0 && b > 0.0) || (a > 0.0 && b < 0.0) {
+            out.push([0, 1, 2].map(|i| p[i] + (q[i] - p[i]) * a / (a - b)));
+        }
+    }
+    out
+}
+
+/// How near a flat polygon comes to the line `x = y = 0`.
+fn off_axis(shape: &[[f64; 3]]) -> f64 {
+    let (mut near, mut left, mut right) = (f64::INFINITY, false, false);
+    for (k, p) in shape.iter().enumerate() {
+        let q = shape[(k + 1) % shape.len()];
+        let (dx, dy) = (q[0] - p[0], q[1] - p[1]);
+        let along = (-(p[0] * dx + p[1] * dy) / (dx * dx + dy * dy).max(1e-18)).clamp(0.0, 1.0);
+        near = near.min((p[0] + along * dx).hypot(p[1] + along * dy));
+        let side = p[0] * q[1] - p[1] * q[0];
+        (left, right) = (left || side > 0.0, right || side < 0.0);
+    }
+    // The line goes through it when every edge passes on the same side.
+    if left != right { 0.0 } else { near }
+}
+
+/// Whether the part (every triangle of it, from [`lines`]) is in the way of the feed: within
+/// [`MIN_MATERIAL`] of the sprue or the runner, or in the gate before the skin it is meant for.
+fn blocked(part: &Mesh, z: &Sizes, l: &Layout, gate: Seat) -> bool {
+    let rods = [(z.runner.0, l.runner_end + z.gate[2] / 2.0), (z.sprue.0, l.sprue_end + MIN_MATERIAL)];
+    let up = if gate.top { 1.0 } else { -1.0 };
+    let sides = [(2, 1.0, gate.near - LEVEL), (0, 1.0, z.gate[0] / 2.0), (0, -1.0, z.gate[0] / 2.0), (1, up, z.gate[1]), (1, -up, 0.0)];
+    part.triangles.iter().any(|x| {
+        let shape = x.map(|i| [part.points[i][0] - l.t, part.points[i][1] - l.h, part.points[i][2]]);
+        rods.iter().any(|&(d, until)| off_axis(&clip(&shape, 2, 1.0, until)) < d / 2.0 + MIN_MATERIAL)
+            || !sides.iter().fold(shape.to_vec(), |s, &(axis, sign, limit)| clip(&s, axis, sign, limit)).is_empty()
+    })
+}
+
+/// Rounded up, for a size that has to be enough, or a number that is over a limit: rounded to the
+/// nearest, it could read the same as the limit.
+fn up(x: f64) -> f64 {
+    (x * 1000.0 - 1e-3).ceil() / 1000.0
+}
+
 #[derive(Clone, Debug, PartialEq)]
 struct Layout {
     blocks: Rect,
@@ -228,7 +281,7 @@ fn layout(z: &Sizes, part: Rect, w: (f64, f64), h: f64, t: f64, gate: Seat, vent
         (z.pry[2] / 2.0 + MIN_MATERIAL, "the pry slots' height"),
     ] {
         if z.wall + 1e-9 < need {
-            return Err(("wall", format!("{} mm of metal round the part is too thin for {what}: make it at least {} mm, or make them smaller", r(z.wall), r(need))));
+            return Err(("wall", format!("{} mm of metal round the part is too thin for {what}: make it at least {} mm, or make them smaller", r(z.wall), up(need))));
         }
     }
     let runner_end = gate.near - z.gate[2];
@@ -271,24 +324,26 @@ fn layout(z: &Sizes, part: Rect, w: (f64, f64), h: f64, t: f64, gate: Seat, vent
     if let Some((deg, slot)) = closes_turned(&out, z) {
         let turned = |what: &str| format!("turned {deg}° the pins would go in {what}, so the blocks could close the wrong way");
         return Err(match slot {
-            None => ("pin_diameter", format!("{}: make the pins thinner", turned("their holes"))),
-            Some((what, depth)) => ("pin_length", format!("{}: make the pins at least {} mm long", turned(what), r(depth + MIN_MATERIAL))),
+            // Half a turn leaves each pin two diameters from a hole.
+            None => ("pin_diameter", format!("{}: make the pins at least {} mm thick, or their clearance smaller", turned("their holes"), up((clearance + OFF_LEVEL) / 2.0))),
+            Some((what, depth)) => ("pin_length", format!("{}: make the pins at least {} mm long", turned(what), up(depth + MIN_MATERIAL))),
         });
     }
     Ok(out)
 }
 
-/// An opening in the top block's parting face, and how deep it goes.
+/// An opening in the top block's parting face, and how deep a pin goes in it.
 type Opening = (&'static str, f64);
 
 /// The turn about the pull (degrees) at which the blocks would close wrongly with their sides
-/// level, or stand open too little to notice: no pin meets flat metal, each one at least touching
-/// a hole, or a pry slot or the sprue nearly as deep as the pin is long (the one given back). The
-/// part is a whole wall in, out of the pins' reach, and the vent is far too shallow for a pin.
+/// level (within [`OFF_LEVEL`]), or stand open too little to notice: each pin goes all the way
+/// into a hole, or into a pry slot, the sprue or the runner nearly as deep as the pin is long (the
+/// one given back). A pin only partly over an opening is stopped by the metal beside it. The part
+/// is a whole wall in, out of the pins' reach, and the vent is far too shallow for a pin.
 fn closes_turned(l: &Layout, z: &Sizes) -> Option<(u32, Option<Opening>)> {
     let [pin, pin_length, clearance] = z.pin;
     let c = ((l.blocks.s.0 + l.blocks.s.1) / 2.0, (l.blocks.t.0 + l.blocks.t.1) / 2.0);
-    let square = ((l.blocks.s.1 - l.blocks.s.0) - (l.blocks.t.1 - l.blocks.t.0)).abs() < 0.5;
+    let square = ((l.blocks.s.1 - l.blocks.s.0) - (l.blocks.t.1 - l.blocks.t.0)).abs() < OFF_LEVEL;
     let turn = |deg: u32, p: (f64, f64)| {
         let (x, y) = (p.0 - c.0, p.1 - c.1);
         let (x, y) = match deg {
@@ -298,21 +353,30 @@ fn closes_turned(l: &Layout, z: &Sizes) -> Option<(u32, Option<Opening>)> {
         };
         (c.0 + x, c.1 + y)
     };
-    let radius = z.sprue.0 / 2.0;
-    let feed = Rect { s: (l.blocks.s.0, l.runner_end), t: (l.t - radius, l.t + radius) };
-    let pry = ("the pry slots", z.pry[2] / 2.0);
-    let openings = [(l.pry[0], pry), (l.pry[1], pry), (feed, ("the sprue", radius))];
+    let radius = pin / 2.0;
+    // Each is open at the blocks' outside, so a pin can stand out over that end.
+    let slot = |q: (f64, f64)| {
+        let inside = |x: f64, (a, b): (f64, f64)| x - radius >= a - OFF_LEVEL && x + radius <= b + OFF_LEVEL;
+        let open = [(l.pry[0].t.0, f64::INFINITY), (f64::NEG_INFINITY, l.pry[1].t.1)];
+        l.pry.iter().zip(open).any(|(x, t)| inside(q.0, x.s) && inside(q.1, t)).then_some(z.pry[2] / 2.0)
+    };
+    // Half a round rod: a pin goes in until its edge meets the curve.
+    let groove = |q: (f64, f64), d: f64, end: f64| {
+        let edge = ((q.1 - l.t).abs() - OFF_LEVEL).max(0.0) + radius;
+        (q.0 + radius <= end + OFF_LEVEL && edge < d / 2.0).then(|| (d * d / 4.0 - edge * edge).sqrt())
+    };
     // None: the pin meets metal. Some(None): it goes in a hole.
     let enters = |q: (f64, f64)| -> Option<Option<Opening>> {
-        if l.pins.iter().any(|&o| (q.0 - o.0).hypot(q.1 - o.1) < pin + 2.0 * clearance) {
+        if l.pins.iter().any(|&o| (q.0 - o.0).hypot(q.1 - o.1) < clearance + OFF_LEVEL - 1e-9) {
             return Some(None);
         }
-        let over = |x: &&(Rect, Opening)| Rect::round(q, 0.0).gap(&x.0) < pin / 2.0 && pin_length - x.1.1 < MIN_MATERIAL - 1e-9;
-        openings.iter().find(over).map(|x| Some(x.1))
+        let openings = [("the pry slots", slot(q)), ("the sprue", groove(q, z.sprue.0, l.sprue_end)), ("the runner", groove(q, z.runner.0, l.runner_end))];
+        openings.into_iter().filter_map(|(what, depth)| Some((what, depth?))).find(|x| pin_length - x.1 < MIN_MATERIAL - 1e-9).map(Some)
     };
     [90, 180, 270].into_iter().filter(|d| square || *d == 180).find_map(|d| {
         let (a, b) = (enters(turn(d, l.pins[0]))?, enters(turn(d, l.pins[1]))?);
-        Some((d, a.or(b)))
+        // The shallower one says how long the pins must be: one stopped pin is enough.
+        Some((d, a.into_iter().chain(b).min_by(|x, y| x.1.total_cmp(&y.1))))
     })
 }
 
@@ -334,7 +398,7 @@ fn fit(sizes: [f64; 3], shot_cm3: f64, press: [f64; 4]) -> Result<(Value, Vec<St
         if !given {
             missing.push(key);
         } else if mold > limit + 1e-6 {
-            bad.push((field, format!("{what} is {} {unit}, more than the {} {unit} you gave (try {fix})", r(mold), r(limit))));
+            bad.push((field, format!("{what} is {} {unit}, more than the {} {unit} you gave (try {fix})", up(mold), limit)));
         }
         out.insert(key.into(), json!({"mold": r(mold), "press": given.then_some(limit), "unit": unit, "fits": given.then_some(true)}));
     }
@@ -481,12 +545,8 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         .map(|v| level(v, part.s.1))
         .ok_or_else(|| invalid("vent_width", "opposite the gate the part is not there behind all of the vent at the parting: make the vent narrower or shallower, or choose another gate side"))?;
     let l = layout(z, part, (bounds.min[2], bounds.max[2]), h, t, gate, vent).map_err(|(field, e)| invalid(field, e))?;
-    let blocked = |d: f64, until: f64| {
-        let five = [-1.0, -0.5, 0.0, 0.5, 1.0];
-        five.iter().any(|a| five.iter().any(|b| columns.runs(t + a * (d / 2.0 + MIN_MATERIAL), h + b * d / 2.0).first().is_some_and(|r| r.0 < until)))
-    };
-    if blocked(z.runner.0, l.runner_end + z.gate[2] / 2.0) || blocked(z.sprue.0, l.sprue_end + MIN_MATERIAL) {
-        return Err(invalid("gate_side", "the part reaches out beside the gate, where the runner or the sprue would cut into it: choose another gate side"));
+    if blocked(&turned, z, &l, gate) {
+        return Err(invalid("gate_side", "the part reaches out beside the gate, where the gate, the runner or the sprue would run into it or leave too little metal: choose another gate side"));
     }
 
     step(0.4, "Cutting the part and the feed")?;
@@ -633,17 +693,65 @@ mod tests {
         // Without the shift the pins would meet the holes after half a turn.
         l.pins[1].0 = -15.0;
         assert_eq!(closes_turned(&l, &z), Some((180, None)));
-        // Half a turn puts both of these over the sprue, 3 mm deep: only longer pins are stopped.
-        l.pins = [(26.0, 10.0), (36.0, 10.0)];
+        // Half a turn puts both of these over the sprue. A 3.6 mm pin goes 2.4 mm into its 3 mm
+        // radius: only longer pins are stopped.
+        l.pins = [(33.0, 10.0), (38.0, 10.0)];
         assert_eq!(closes_turned(&l, &z), None);
-        z.pin[1] = 3.5;
-        assert_eq!(closes_turned(&l, &z), Some((180, Some(("the sprue", 3.0)))));
+        (z.pin[0], z.pin[1]) = (3.6, 3.8);
+        let (deg, opening) = closes_turned(&l, &z).unwrap();
+        assert!(deg == 180 && opening.is_some_and(|x| x.0 == "the sprue" && (x.1 - 2.4).abs() < 1e-9));
+        z.pin[1] = 3.9;
+        assert_eq!(closes_turned(&l, &z), None);
+        // Beside the middle by more than the play, or over the thinner runner, they meet metal.
+        z.pin[1] = 3.8;
+        l.pins = [(33.0, 12.0), (38.0, 12.0)];
+        assert_eq!(closes_turned(&l, &z), None);
+        l.pins = [(24.0, 10.0), (27.0, 10.0)];
+        assert_eq!(closes_turned(&l, &z), None);
         // On a square mold a quarter turn counts too.
         l.blocks = Rect { s: (0.0, 40.0), t: (0.0, 40.0) };
         l.pins = [(6.0, 6.0), (34.0, 34.0)];
         assert_eq!(closes_turned(&l, &z), Some((180, None)));
         l.pins = [(6.0, 6.0), (14.0, 34.0)];
         assert_eq!(closes_turned(&l, &z), None);
+    }
+
+    #[test]
+    fn a_turned_pin_partly_over_a_hole_is_stopped() {
+        // Half a turn leaves these 2 mm from the holes, with 0.51 mm of play.
+        let mut z = options().sizes;
+        z.pin = [1.0, 5.0, 0.51];
+        assert!(planned(&z).is_ok());
+        // 0.8 mm away, with 0.4 + 0.5 mm of play, they could go in; the size asked for is enough.
+        z.pin = [0.4, 5.0, 0.4];
+        let (field, e) = planned(&z).unwrap_err();
+        assert!(field == "pin_diameter" && e.contains("in their holes") && e.contains("at least 0.45 mm thick"), "{e}");
+        z.pin[0] = 0.45;
+        assert!(planned(&z).is_ok());
+    }
+
+    #[test]
+    fn a_thin_rib_in_the_way_of_the_feed_is_found() {
+        let z = options().sizes;
+        let gate = Seat { near: 0.0, far: 0.0, stop: 0.5, top: true };
+        let with = |z: &Sizes, a: [f64; 3], b: [f64; 3]| {
+            let mut m = cuboid([0.0; 3], [30.0, 20.0, 10.0]);
+            let (rib, n) = (cuboid(a, b), m.points.len());
+            m.points.extend(rib.points);
+            m.triangles.extend(rib.triangles.iter().map(|x| x.map(|i| i + n)));
+            blocked(&lines(&m, X), z, &planned(z).unwrap(), gate)
+        };
+        // The 3 mm runner needs 1.5 + 1.5 mm beside its middle, at y = 10 and z = 5.
+        assert!(with(&z, [-6.0, 10.65, 2.0], [1.0, 11.35, 8.0]));
+        assert!(with(&z, [-6.0, 12.9, 2.0], [1.0, 13.6, 8.0]));
+        assert!(!with(&z, [-6.0, 13.1, 2.0], [1.0, 13.8, 8.0]));
+        // A needle right in the runner, away from its outside.
+        assert!(with(&z, [-6.0, 9.9, 4.8], [1.0, 10.2, 5.1]));
+        // Past the runner, in a 10 mm gate: only what is in the gate itself.
+        let mut z = z;
+        z.gate[2] = 10.0;
+        assert!(with(&z, [-3.0, 10.1, 5.2], [1.0, 10.3, 5.6]));
+        assert!(!with(&z, [-3.0, 10.6, 5.2], [1.0, 10.8, 5.6]));
     }
 
     #[test]
@@ -716,6 +824,10 @@ mod tests {
         assert_eq!(field, "press_length");
         assert!(e.contains("63 mm, more than the 60 mm") && e.contains("6.4 cm³, more than the 5 cm³") && !e.contains("width"), "{e}");
         assert_eq!(fit([63.0, 44.0, 34.0], 6.4, [0.0, 0.0, 30.0, 0.0]).unwrap_err().0, "press_thickness");
+        // Over by less than the reply's rounding: the number given is over the limit, and enough.
+        let e = fit([63.0, 44.0, 34.0], 6.397123, [63.0, 50.0, 40.0, 6.397]).unwrap_err().1;
+        assert!(e.contains("6.398 cm³, more than the 6.397 cm³"), "{e}");
+        assert!(fit([63.0, 44.0, 34.0], 6.397123, [63.0, 50.0, 40.0, 6.398]).is_ok());
         // One limit missing: no claim that it fits.
         let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [63.0, 50.0, 0.0, 10.0]).unwrap();
         assert!(v["fits"].is_null() && notes[0].ends_with("thickness"));
