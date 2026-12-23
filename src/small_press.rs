@@ -465,9 +465,10 @@ fn locked(body: &str, f: Frame, survey: &Survey, h: f64) -> Result<Vec<Locked>, 
 }
 
 /// The undercuts on a line through the middle of each triangle that is not upright, those on the
-/// biggest triangles first and [`CONFIRM`] at most: a bead, groove or hole that falls between the
-/// survey's lines has triangles of its own. `height` is the part's; the least size is the one
-/// [`Survey::undercuts`] uses.
+/// triangles biggest seen along the pull first and [`CONFIRM`] at most: a bead, groove or hole that
+/// falls between the survey's lines has triangles of its own, and the thousands of almost upright
+/// slivers of a round wall with a hole in it must not crowd them out. `height` is the part's; the
+/// least size is the one [`Survey::undercuts`] uses.
 fn on_triangles(local: &Mesh, height: f64, h: f64) -> Vec<Locked> {
     let (tol, least) = (1e-3 * height.max(1.0), (0.01 * height).max(0.3));
     let columns = Columns::new(local);
@@ -485,7 +486,7 @@ fn on_triangles(local: &Mesh, height: f64, h: f64) -> Vec<Locked> {
         let (top, bottom) = parting::undercut(&runs, h, tol);
         for (gap, top) in [(top, true), (bottom, false)] {
             if gap > least {
-                out.push((size, Locked { at, runs: runs.clone(), top }));
+                out.push((n[2].abs(), Locked { at, runs: runs.clone(), top }));
             }
         }
     }
