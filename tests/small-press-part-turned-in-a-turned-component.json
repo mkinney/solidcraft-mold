@@ -1,0 +1,32 @@
+{
+  "entry": "small-press-mold",
+  "design": "post-slab-turned-in-a-turned-component.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "blocks_mm": {
+          "along_sprue": 73,
+          "across": 64,
+          "closed": 59
+        },
+        "shot_cm3": {
+          "total": 17.997,
+          "part": 17.6,
+          "feed": 0.397
+        },
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 275114.438598
+      }
+    }
+  }
+}

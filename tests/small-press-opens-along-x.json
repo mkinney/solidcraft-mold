@@ -1,0 +1,44 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "pull": "X"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "blocks_mm": {
+          "along_sprue": 53,
+          "across": 34,
+          "closed": 54
+        },
+        "press": {
+          "fits": null
+        },
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        },
+        "parting_plane": {
+          "origin": [
+            15,
+            5.5,
+            5
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 96774.438598
+      }
+    }
+  }
+}

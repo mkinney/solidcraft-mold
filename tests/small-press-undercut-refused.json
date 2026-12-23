@@ -1,0 +1,9 @@
+{
+  "entry": "small-press-mold",
+  "design": "lid-side-hole.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "this tool makes no slides"
+  }
+}

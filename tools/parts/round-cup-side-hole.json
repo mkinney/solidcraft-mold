@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"diameter":80,"height":48,"body_name":"Cup"}},
+ {"command":"solid.cylinder","params":{"diameter":76,"height":46,"operation":"cut","targets":["Cup"]}},
+ {"command":"solid.cylinder","params":{"diameter":1.2,"height":80,"base":[0,13.4,35],"axis":[1,0,0],"operation":"cut","targets":["Cup"]}}
+]}

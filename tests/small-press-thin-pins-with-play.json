@@ -1,0 +1,29 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "pin_diameter": 1,
+    "pin_clearance": 0.51
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pins": {
+          "diameter": 1,
+          "hole": 2.02
+        },
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 93715.401182
+      }
+    }
+  }
+}

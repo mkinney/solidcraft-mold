@@ -1,0 +1,32 @@
+{
+  "entry": "small-press-mold",
+  "design": "cup.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "blocks_mm": {
+          "along_sprue": 73,
+          "across": 64,
+          "closed": 54,
+          "top": 12,
+          "bottom": 42
+        },
+        "feed": {
+          "gate_in": "bottom"
+        },
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        }
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 251754.436374
+      }
+    }
+  }
+}

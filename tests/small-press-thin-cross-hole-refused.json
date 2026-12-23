@@ -1,0 +1,11 @@
+{
+  "entry": "small-press-mold",
+  "design": "bar-thin-cross-hole.sc",
+  "params": {
+    "parting": "middle"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "this tool makes no slides"
+  }
+}

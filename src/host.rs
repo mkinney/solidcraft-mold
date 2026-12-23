@@ -180,6 +180,12 @@ fn placement(component: u64) -> Result<[[f64; 4]; 3], PluginError> {
 /// A refused command ends a plugin's run, so the mesh's fineness is chosen up front, by how many
 /// faces the part has, to stay under the transfer limit (16384 triangles).
 pub fn part_mesh(part: &str, min: [f64; 3], max: [f64; 3]) -> Result<Mesh, PluginError> {
+    mesh_no_finer(part, min, max, 0.0)
+}
+
+/// [`part_mesh`], but never finer than `least` mm: for a finished block, whose cut faces can take
+/// far more triangles than the part's own.
+pub fn mesh_no_finer(part: &str, min: [f64; 3], max: [f64; 3], least: f64) -> Result<Mesh, PluginError> {
     let measured = run("inspect.measure", json!({"bodies": [part], "summary": true}))?;
     let faces = measured["bodies"][0]["faces"].as_u64().unwrap_or(0);
     // SolidCraft hands a plugin at most 16,384 triangles of a body and a body has at least one per
@@ -191,12 +197,13 @@ pub fn part_mesh(part: &str, min: [f64; 3], max: [f64; 3]) -> Result<Mesh, Plugi
         )));
     }
     let size = (0..3).map(|i| max[i] - min[i]).fold(0.0f64, f64::max);
-    let tolerance = (match faces {
+    let tolerance = ((match faces {
         0..=60 => 0.05,
         61..=250 => 0.12,
         251..=800 => 0.3,
         _ => 0.6,
-    }) * (size / 50.0).clamp(1.0, 4.0);
+    }) * (size / 50.0).clamp(1.0, 4.0))
+    .max(least);
     let m = run("model.mesh", json!({"body": part, "tolerance": tolerance}))?;
     let mut mesh = Mesh::from_reply(&m).ok_or_else(|| PluginError::Trap(format!("model.mesh gave no triangles for `{part}`")))?;
     match m["component"].as_u64() {

@@ -1,0 +1,11 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "wall": 6
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "at least 8.1 mm"
+  }
+}

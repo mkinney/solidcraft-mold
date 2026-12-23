@@ -1,0 +1,9 @@
+{
+  "entry": "small-press-mold",
+  "design": "lid-outside-snap-bead.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "this tool makes no slides"
+  }
+}

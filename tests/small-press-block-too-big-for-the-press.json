@@ -1,0 +1,14 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "press_length": 60,
+    "press_width": 50,
+    "press_thickness": 40,
+    "press_shot": 10
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "length along the sprue is 63 mm, more than the 60 mm you gave"
+  }
+}

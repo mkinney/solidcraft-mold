@@ -1,0 +1,23 @@
+{
+  "entry": "small-press-mold",
+  "design": "game-pawn.sc",
+  "params": {
+    "pull": "Y",
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "read_back": {
+          "one_closed_shell_each": true,
+          "overlap": false,
+          "opens_along_the_pull": true
+        },
+        "undercuts": []
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}
