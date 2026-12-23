@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":20,"height":6,"body_name":"Bar"}},
+ {"command":"solid.cylinder","params":{"diameter":1.5,"height":22,"base":[31.1,-1,4.5],"axis":[0,1,0],"operation":"cut","targets":["Bar"]}}
+]}

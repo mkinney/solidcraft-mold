@@ -287,7 +287,7 @@ sand casting and small injection molds.
   what to drop (a flat parting is the cheapest).
 
 - The small-press mold makes one cavity with a flat parting: no slides, ejectors or cooling. Undercuts
-  under 0.3 mm (or 1% of the part's height), or narrower than its 48 by 48 lines through the part, can be missed.
+  under 0.3 mm (or 1% of the part's height) can be missed.
 
 ## Build and test
 

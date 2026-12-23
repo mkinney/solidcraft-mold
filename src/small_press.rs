@@ -21,7 +21,8 @@ use crate::host::{self, run, step};
 use crate::invalid;
 use crate::layout::Way;
 use crate::mesh::{Columns, Mesh};
-use crate::plan::{self, Bounds, Frame, MIN_MATERIAL, Parting, Undercut};
+use crate::parting;
+use crate::plan::{self, Bounds, Frame, MIN_MATERIAL, Parting};
 use crate::survey::Survey;
 use serde_json::{Value, json};
 use std::f64::consts::PI;
@@ -445,21 +446,64 @@ fn one_shell(body: &Value, what: &str) -> Result<(f64, [f64; 3], [f64; 3]), Plug
     }
 }
 
-/// The undercuts of a body against the height `h`, each confirmed on the body itself: seen on
-/// triangles alone, a line that grazes a steep wall can show a gap that is not there.
-fn locked(body: &str, f: Frame, survey: &Survey, h: f64) -> Result<Vec<Undercut>, PluginError> {
+/// A line along the pull that meets an undercut: where it is, the part's material along it, and
+/// whether the undercut is in the top half (else the bottom).
+struct Locked {
+    at: (f64, f64),
+    runs: Vec<(f64, f64)>,
+    top: bool,
+}
+
+/// The most undercuts to confirm at once: two points each, and 256 a call.
+const CONFIRM: usize = 128;
+
+/// The undercuts of a body against the height `h` on the survey's lines, each confirmed.
+fn locked(body: &str, f: Frame, survey: &Survey, h: f64) -> Result<Vec<Locked>, PluginError> {
     let found = survey.undercuts(|_, _| h);
-    // Two points each, and 256 a call.
-    let some: Vec<Undercut> = found.iter().copied().step_by(found.len().div_ceil(128).max(1)).collect();
+    let some = found.iter().step_by(found.len().div_ceil(CONFIRM).max(1));
+    confirmed(body, f, h, some.map(|x| Locked { at: survey.grid.column(x.column), runs: survey.runs[x.column].clone(), top: x.top }).collect())
+}
+
+/// The undercuts on a line through the middle of each triangle that is not upright, those on the
+/// biggest triangles first and [`CONFIRM`] at most: a bead, groove or hole that falls between the
+/// survey's lines has triangles of its own. `height` is the part's; the least size is the one
+/// [`Survey::undercuts`] uses.
+fn on_triangles(local: &Mesh, height: f64, h: f64) -> Vec<Locked> {
+    let (tol, least) = (1e-3 * height.max(1.0), (0.01 * height).max(0.3));
+    let columns = Columns::new(local);
+    let mut out = Vec::new();
+    for t in &local.triangles {
+        let [a, b, c] = t.map(|i| local.points[i]);
+        let (p, q) = ([0, 1, 2].map(|i| b[i] - a[i]), [0, 1, 2].map(|i| c[i] - a[i]));
+        let n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+        let size = n.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if n[2].abs() <= 1e-6 * size {
+            continue;
+        }
+        let at = ((a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0);
+        let runs = columns.runs(at.0, at.1);
+        let (top, bottom) = parting::undercut(&runs, h, tol);
+        for (gap, top) in [(top, true), (bottom, false)] {
+            if gap > least {
+                out.push((size, Locked { at, runs: runs.clone(), top }));
+            }
+        }
+    }
+    out.sort_by(|x, y| y.0.total_cmp(&x.0));
+    out.into_iter().take(CONFIRM).map(|x| x.1).collect()
+}
+
+/// Those of the undercuts that are on the body itself: seen on triangles alone, a line that grazes
+/// a steep wall can show a gap that is not there.
+fn confirmed(body: &str, f: Frame, h: f64, some: Vec<Locked>) -> Result<Vec<Locked>, PluginError> {
     if some.is_empty() {
         return Ok(some);
     }
     let points: Vec<[f64; 3]> = some.iter().flat_map(|x| {
-        let runs = &survey.runs[x.column];
-        let (u, v) = survey.grid.column(x.column);
-        let (lo, hi) = Survey::gap(runs, h, x.top);
+        let (u, v) = x.at;
+        let (lo, hi) = Survey::gap(&x.runs, h, x.top);
         // The material past the gap, that the block would catch on.
-        let beyond = runs.iter().find(|r| if x.top { r.0 == hi } else { r.1 == lo }).map_or(h, |r| (r.0 + r.1) / 2.0);
+        let beyond = x.runs.iter().find(|r| if x.top { r.0 == hi } else { r.1 == lo }).map_or(h, |r| (r.0 + r.1) / 2.0);
         [f.world(u, v, (lo + hi) / 2.0), f.world(u, v, beyond)]
     }).collect();
     let reply = run("inspect.classify_points", json!({"body": body, "points": points}))?;
@@ -467,10 +511,14 @@ fn locked(body: &str, f: Frame, survey: &Survey, h: f64) -> Result<Vec<Undercut>
     Ok(some.into_iter().enumerate().filter(|(k, _)| class(2 * k) == "outside" && class(2 * k + 1) != "outside").map(|x| x.1).collect())
 }
 
-/// Where the undercuts are, for a message.
-fn places(survey: &Survey, f: Frame, undercuts: &[Undercut]) -> String {
-    let (report, _) = features::undercut_report(&survey.grid, f, undercuts);
-    report.iter().map(|x| format!("{} block near {}", x["half"].as_str().unwrap_or(""), x["near"])).collect::<Vec<_>>().join("; ")
+/// Where the undercuts are, for a message: the first in each block.
+fn places(f: Frame, h: f64, undercuts: &[Locked]) -> String {
+    let near = |x: &Locked| json!(f.world(x.at.0, x.at.1, h).map(plan::round));
+    [("bottom", false), ("top", true)]
+        .into_iter()
+        .filter_map(|(half, top)| Some(format!("{half} block near {}", near(undercuts.iter().find(|x| x.top == top)?))))
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 /// Reads the finished blocks back: each one closed shell, their volume the one the layout gives
@@ -521,11 +569,14 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let survey = Survey::new(&local, bounds, GRID);
     let h = casting::flat_height(o.parting, &None, f, &survey)?;
     casting::check_parting_opens(&survey, h)?;
-    let undercuts = locked(&p.cavity, f, &survey, h)?;
+    let mut undercuts = locked(&p.cavity, f, &survey, h)?;
+    if undercuts.is_empty() {
+        undercuts = confirmed(&p.cavity, f, h, on_triangles(&local, survey.grid.bounds.size(2), h))?;
+    }
     if !undercuts.is_empty() {
         return Err(invalid("pull", format!(
             "the part has undercuts ({}): the blocks could not come off it, and this tool makes no slides. Try another Opens along or parting, change the part, or use Injection mold with side actions",
-            places(&survey, f, &undercuts)
+            places(f, h, &undercuts)
         )));
     }
 
@@ -772,6 +823,30 @@ mod tests {
         assert!(plan(&z).is_err());
         z.pin[1] = 3.0;
         assert_eq!(plan(&z).unwrap().blocks, Rect { s: (-22.0, 32.0), t: (-12.0, 42.0) });
+    }
+
+    #[test]
+    fn an_undercut_between_the_surveys_lines_is_found_on_its_own_triangles() {
+        // A 100 x 20 x 6 mm bar with a slot 1 mm wide right across it, `gap` mm high from 4 mm up.
+        let bar = |gap: f64| {
+            Mesh::merged(&[
+                cuboid([0.0; 3], [49.5, 20.0, 6.0]),
+                cuboid([50.5, 0.0, 0.0], [100.0, 20.0, 6.0]),
+                cuboid([49.5, 0.0, 0.0], [50.5, 20.0, 4.0]),
+                cuboid([49.5, 0.0, 4.0 + gap], [50.5, 20.0, 6.0]),
+            ])
+        };
+        let slot = bar(1.0);
+        let survey = Survey::new(&slot, Bounds { min: [0.0; 3], max: [100.0, 20.0, 6.0] }, GRID);
+        assert!(survey.undercuts(|_, _| 3.0).is_empty());
+        let found = on_triangles(&slot, 6.0, 3.0);
+        assert!(!found.is_empty() && found.iter().all(|x| x.top && x.at.0 > 49.5 && x.at.0 < 50.5));
+        // Parted above the slot, the bottom block is the one that locks.
+        let found = on_triangles(&slot, 6.0, 5.5);
+        assert!(!found.is_empty() && found.iter().all(|x| !x.top));
+        // Under the least size, or with no slot, nothing does.
+        assert!(on_triangles(&bar(0.29), 6.0, 3.0).is_empty());
+        assert!(on_triangles(&cuboid([0.0; 3], [100.0, 20.0, 6.0]), 6.0, 3.0).is_empty());
     }
 
     #[test]
