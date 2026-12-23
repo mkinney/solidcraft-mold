@@ -2127,7 +2127,7 @@
         "input_schema": {
           "x-solidcraft-icon": "assets/icons/small-press-mold.svg",
           "type": "object",
-          "description": "Two plain blocks for a hand or bench press: the part cut out, a sprue and runner half in each block, one gate, a vent, two pins and two pry slots. Compares the blocks and the shot with the limits you type. It says nothing about pressure, clamp force or safety: follow your press's manual.",
+          "description": "Two plain blocks for a hand or bench press: the part cut out, a sprue and runner half in each block, one gate, a vent, two pins and two pry slots. Refuses blocks or a shot too big for the limits you type. It says nothing about pressure, clamp force or safety: follow your press's manual.",
           "x-solidcraft-field-order": "declared",
           "x-solidcraft-sections": "collapsible",
           "x-solidcraft-submit-label": "Make Blocks",

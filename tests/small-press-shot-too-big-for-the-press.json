@@ -8,26 +8,7 @@
     "press_shot": 6
   },
   "expect": {
-    "reply": {
-      "result": {
-        "press": {
-          "fits": false,
-          "length": {
-            "fits": true
-          },
-          "shot": {
-            "mold": 6.397,
-            "press": 6,
-            "fits": false
-          }
-        }
-      }
-    },
-    "model": {
-      "body_count": 3,
-      "total": {
-        "volume_mm3": 93714.438598
-      }
-    }
+    "error": "invalid_input",
+    "message": "the shot (part, runner, gate and sprue) is 6.397 cm³, more than the 6 cm³ you gave"
   }
 }

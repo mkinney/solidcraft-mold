@@ -7,8 +7,9 @@
 //!    the blocks, a round runner and one gate, all on the parting; a vent opposite; two pins and
 //!    two pry slots;
 //! 3. join the feed to the cavity, so its volume is the shot, and cut that from one block;
+//!    Before that cut, blocks or a shot too big for the press are refused ([`fit`]);
 //! 4. split it, then cut the vent, slots and holes and add the pins;
-//! 5. read the finished blocks back ([`read_back`]) and compare them with the press.
+//! 5. read the finished blocks back ([`read_back`]).
 //!
 //! In the layout `s` runs from the gate's side into the part, `t` across it (both on the parting)
 //! and `w` along the pull.
@@ -267,15 +268,25 @@ fn layout(z: &Sizes, part: Rect, w: (f64, f64), h: f64, t: f64, gate: Seat, vent
     if let Some((a, b, _)) = pairs.iter().find(|x| x.2 < MIN_MATERIAL - 1e-9) {
         return Err(("wall", format!("the {a} would come within {MIN_MATERIAL} mm of {}{b}: put more metal round the part, or make the {a} smaller", if *b == "each other" { "" } else { "the " })));
     }
-    if let Some(x) = closes_turned(&out, hole) {
-        return Err(("pin_diameter", format!("turned {x}° the pins would still go in their holes: make the pins thinner")));
+    if let Some((deg, slot)) = closes_turned(&out, z) {
+        let turned = |what: &str| format!("turned {deg}° the pins would go in {what}, so the blocks could close the wrong way");
+        return Err(match slot {
+            None => ("pin_diameter", format!("{}: make the pins thinner", turned("their holes"))),
+            Some((what, depth)) => ("pin_length", format!("{}: make the pins at least {} mm long", turned(what), r(depth + MIN_MATERIAL))),
+        });
     }
     Ok(out)
 }
 
+/// An opening in the top block's parting face, and how deep it goes.
+type Opening = (&'static str, f64);
+
 /// The turn about the pull (degrees) at which the blocks would close wrongly with their sides
-/// level: each pin at least touching a hole.
-fn closes_turned(l: &Layout, hole: f64) -> Option<u32> {
+/// level, or stand open too little to notice: no pin meets flat metal, each one at least touching
+/// a hole, or a pry slot or the sprue nearly as deep as the pin is long (the one given back). The
+/// part is a whole wall in, out of the pins' reach, and the vent is far too shallow for a pin.
+fn closes_turned(l: &Layout, z: &Sizes) -> Option<(u32, Option<Opening>)> {
+    let [pin, pin_length, clearance] = z.pin;
     let c = ((l.blocks.s.0 + l.blocks.s.1) / 2.0, (l.blocks.t.0 + l.blocks.t.1) / 2.0);
     let square = ((l.blocks.s.1 - l.blocks.s.0) - (l.blocks.t.1 - l.blocks.t.0)).abs() < 0.5;
     let turn = |deg: u32, p: (f64, f64)| {
@@ -287,41 +298,53 @@ fn closes_turned(l: &Layout, hole: f64) -> Option<u32> {
         };
         (c.0 + x, c.1 + y)
     };
-    [90, 180, 270].into_iter().filter(|d| square || *d == 180).find(|&d| {
-        l.pins.iter().all(|&p| {
-            let q = turn(d, p);
-            l.pins.iter().any(|&o| (q.0 - o.0).hypot(q.1 - o.1) < hole)
-        })
+    let radius = z.sprue.0 / 2.0;
+    let feed = Rect { s: (l.blocks.s.0, l.runner_end), t: (l.t - radius, l.t + radius) };
+    let pry = ("the pry slots", z.pry[2] / 2.0);
+    let openings = [(l.pry[0], pry), (l.pry[1], pry), (feed, ("the sprue", radius))];
+    // None: the pin meets metal. Some(None): it goes in a hole.
+    let enters = |q: (f64, f64)| -> Option<Option<Opening>> {
+        if l.pins.iter().any(|&o| (q.0 - o.0).hypot(q.1 - o.1) < pin + 2.0 * clearance) {
+            return Some(None);
+        }
+        let over = |x: &&(Rect, Opening)| Rect::round(q, 0.0).gap(&x.0) < pin / 2.0 && pin_length - x.1.1 < MIN_MATERIAL - 1e-9;
+        openings.iter().find(over).map(|x| Some(x.1))
+    };
+    [90, 180, 270].into_iter().filter(|d| square || *d == 180).find_map(|d| {
+        let (a, b) = (enters(turn(d, l.pins[0]))?, enters(turn(d, l.pins[1]))?);
+        Some((d, a.or(b)))
     })
 }
 
 /// The mold against the press the user typed: each size with its limit, whether all fit (`null`
-/// when something was not given), and what to tell the user.
-fn fit(sizes: [f64; 3], shot_cm3: f64, press: [f64; 4]) -> (Value, Vec<String>) {
+/// when something was not given), and a note of what was not given. What does not fit is refused,
+/// with every number that is too big and what to change.
+fn fit(sizes: [f64; 3], shot_cm3: f64, press: [f64; 4]) -> Result<(Value, Vec<String>), (&'static str, String)> {
     let r = plan::round;
     let rows = [
-        ("length", "the blocks' length along the sprue", sizes[0], "mm"),
-        ("width", "the blocks' width across the sprue", sizes[1], "mm"),
-        ("thickness", "the closed blocks' thickness along the pull", sizes[2], "mm"),
-        ("shot", "the shot (part, runner, gate and sprue)", shot_cm3, "cm³"),
+        ("length", "press_length", "the blocks' length along the sprue", sizes[0], "mm", "a shorter sprue or runner, less metal round the part, or another gate side"),
+        ("width", "press_width", "the blocks' width across the sprue", sizes[1], "mm", "less metal round the part, or another gate side"),
+        ("thickness", "press_thickness", "the closed blocks' thickness along the pull", sizes[2], "mm", "less metal round the part, or another Opens along"),
+        ("shot", "press_shot", "the shot (part, runner, gate and sprue)", shot_cm3, "cm³", "a shorter or thinner sprue and runner"),
     ];
     let mut out = serde_json::Map::new();
     let (mut bad, mut missing) = (Vec::new(), Vec::new());
-    for ((key, what, mold, unit), &limit) in rows.into_iter().zip(&press) {
-        let fits = (limit > 0.0).then_some(mold <= limit + 1e-6);
-        match fits {
-            Some(false) => bad.push(format!("DOES NOT FIT THE PRESS: {what} is {} {unit}, more than the {} {unit} you gave", r(mold), r(limit))),
-            None => missing.push(key),
-            _ => {}
+    for ((key, field, what, mold, unit, fix), &limit) in rows.into_iter().zip(&press) {
+        let given = limit > 0.0;
+        if !given {
+            missing.push(key);
+        } else if mold > limit + 1e-6 {
+            bad.push((field, format!("{what} is {} {unit}, more than the {} {unit} you gave (try {fix})", r(mold), r(limit))));
         }
-        out.insert(key.into(), json!({"mold": r(mold), "press": if limit > 0.0 { json!(limit) } else { Value::Null }, "unit": unit, "fits": fits}));
+        out.insert(key.into(), json!({"mold": r(mold), "press": given.then_some(limit), "unit": unit, "fits": given.then_some(true)}));
     }
-    let all = if !bad.is_empty() { json!(false) } else if missing.is_empty() { json!(true) } else { Value::Null };
-    out.insert("fits".into(), all);
-    if !missing.is_empty() {
-        bad.push(format!("not checked against your press, because no limit was given: {}", missing.join(", ")));
+    if let Some(&(field, _)) = bad.first() {
+        let all: Vec<_> = bad.into_iter().map(|x| x.1).collect();
+        return Err((field, format!("the mold does not fit your press, so nothing was made: {}. If that is not enough, it needs a bigger press or a smaller part", all.join("; "))));
     }
-    (Value::Object(out), bad)
+    out.insert("fits".into(), json!(missing.is_empty().then_some(true)));
+    let notes = if missing.is_empty() { Vec::new() } else { vec![format!("not checked against your press, because no limit was given: {}", missing.join(", "))] };
+    Ok((Value::Object(out), notes))
 }
 
 /// A box over `r` on the parting, from `w0` to `w1`, as a `solid.box` command.
@@ -475,6 +498,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     rod(shot, f, way, &l, z.sprue.0, l.blocks.s.0 - PAST, l.sprue_end)?;
     let measured = run("inspect.measure", json!({"bodies": [shot]}))?;
     let shot_mm3 = one_shell(&measured["bodies"][0], "the part with its feed")?.0 - PI * z.sprue.0.powi(2) / 4.0 * PAST;
+    let shot_cm3 = shot_mm3 / 1000.0;
+    let sizes = [l.blocks.s.1 - l.blocks.s.0, l.blocks.t.1 - l.blocks.t.0, l.w.1 - l.w.0];
+    let (press, mut notes) = fit(sizes, shot_cm3, o.press).map_err(|(field, e)| invalid(field, e))?;
     let (a, b) = world_box(f, way, l.blocks, l.w.0, l.w.1);
     let mold = host::block(a, b, "Mold blocks")?;
     host::cut(&mold, &[shot])?;
@@ -508,7 +534,6 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
 
     step(0.8, "Reading the blocks back")?;
-    let sizes = [l.blocks.s.1 - l.blocks.s.0, l.blocks.t.1 - l.blocks.t.0, l.w.1 - l.w.0];
     let box_mm3: f64 = sizes.iter().product();
     // The vent starts at the part's skin, which a round part has at more than one depth.
     let vent_mm3 = |from: f64| z.vent.0 * z.vent.1 * (l.blocks.s.1 - from);
@@ -528,12 +553,10 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     host::reveal(&[&top, &bottom])?;
 
     let r = plan::round;
-    let shot_cm3 = shot_mm3 / 1000.0;
-    let (press, mut notes) = fit(sizes, shot_cm3, o.press);
-    let verdict = match press["fits"].as_bool() {
-        Some(true) => "Blocks and shot are within the limits you gave.",
-        Some(false) => "It DOES NOT FIT the press you gave: see the notes.",
-        None => "Not every press limit was given, so the fit is not fully checked.",
+    let verdict = if press["fits"] == true {
+        "Blocks and shot are within the limits you gave."
+    } else {
+        "Not every press limit was given, so the fit is not fully checked."
     };
     let (draft, draft_note) = features::draft_report(&p.mesh, f, o.draft);
     notes.extend(draft_note);
@@ -604,17 +627,43 @@ mod tests {
 
     #[test]
     fn the_blocks_close_one_way_only() {
-        let mut l = planned(&options().sizes).unwrap();
-        assert_eq!(closes_turned(&l, 5.1), None);
+        let mut z = options().sizes;
+        let mut l = planned(&z).unwrap();
+        assert_eq!(closes_turned(&l, &z), None);
         // Without the shift the pins would meet the holes after half a turn.
         l.pins[1].0 = -15.0;
-        assert_eq!(closes_turned(&l, 5.1), Some(180));
+        assert_eq!(closes_turned(&l, &z), Some((180, None)));
+        // Half a turn puts both of these over the sprue, 3 mm deep: only longer pins are stopped.
+        l.pins = [(26.0, 10.0), (36.0, 10.0)];
+        assert_eq!(closes_turned(&l, &z), None);
+        z.pin[1] = 3.5;
+        assert_eq!(closes_turned(&l, &z), Some((180, Some(("the sprue", 3.0)))));
         // On a square mold a quarter turn counts too.
         l.blocks = Rect { s: (0.0, 40.0), t: (0.0, 40.0) };
         l.pins = [(6.0, 6.0), (34.0, 34.0)];
-        assert_eq!(closes_turned(&l, 5.1), Some(180));
+        assert_eq!(closes_turned(&l, &z), Some((180, None)));
         l.pins = [(6.0, 6.0), (14.0, 34.0)];
-        assert_eq!(closes_turned(&l, 5.1), None);
+        assert_eq!(closes_turned(&l, &z), None);
+    }
+
+    #[test]
+    fn short_pins_do_not_go_in_the_pry_slots_a_quarter_turn_round() {
+        // Gated from -Y, a 13 mm sprue makes the test block's mold 54 x 54 mm. A quarter turn takes
+        // the pins to (26, 36) and (-16, -3), each over a pry slot 10 mm deep.
+        let mut z = options().sizes;
+        (z.sprue.1, z.pin, z.pry) = (13.0, [1.5, 1.0, 0.05], [12.0, 10.0, 3.0]);
+        let plan = |z: &Sizes| {
+            let seat = |near: f64, stop: f64| Seat { near, far: near, stop, top: true };
+            layout(z, Rect { s: (0.0, 20.0), t: (0.0, 30.0) }, (0.0, 10.0), 5.0, 15.0, seat(0.0, 0.5), seat(20.0, 19.5))
+        };
+        let (field, e) = plan(&z).unwrap_err();
+        assert_eq!(field, "pin_length");
+        assert!(e.contains("turned 90° the pins would go in the pry slots") && e.contains("at least 3 mm long"), "{e}");
+        // The length it asks for is enough, and just what is needed.
+        z.pin[1] = 2.9;
+        assert!(plan(&z).is_err());
+        z.pin[1] = 3.0;
+        assert_eq!(plan(&z).unwrap().blocks, Rect { s: (-22.0, 32.0), t: (-12.0, 42.0) });
     }
 
     #[test]
@@ -659,14 +708,16 @@ mod tests {
     }
 
     #[test]
-    fn the_press_check_says_what_does_not_fit_and_what_was_not_given() {
-        let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [63.0, 50.0, 40.0, 10.0]);
+    fn the_press_check_refuses_what_does_not_fit_and_says_what_was_not_given() {
+        let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [63.0, 50.0, 40.0, 10.0]).unwrap();
         assert_eq!((&v["fits"], notes.len()), (&json!(true), 0));
-        let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [60.0, 50.0, 40.0, 5.0]);
-        assert_eq!(v["fits"], json!(false));
-        assert!(notes[0].contains("63 mm, more than the 60 mm") && notes[1].contains("6.4 cm³, more than the 5 cm³"));
+        // Everything too big is named at once, and nothing else.
+        let (field, e) = fit([63.0, 44.0, 34.0], 6.4, [60.0, 50.0, 40.0, 5.0]).unwrap_err();
+        assert_eq!(field, "press_length");
+        assert!(e.contains("63 mm, more than the 60 mm") && e.contains("6.4 cm³, more than the 5 cm³") && !e.contains("width"), "{e}");
+        assert_eq!(fit([63.0, 44.0, 34.0], 6.4, [0.0, 0.0, 30.0, 0.0]).unwrap_err().0, "press_thickness");
         // One limit missing: no claim that it fits.
-        let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [63.0, 50.0, 0.0, 10.0]);
+        let (v, notes) = fit([63.0, 44.0, 34.0], 6.4, [63.0, 50.0, 0.0, 10.0]).unwrap();
         assert!(v["fits"].is_null() && notes[0].ends_with("thickness"));
     }
 }

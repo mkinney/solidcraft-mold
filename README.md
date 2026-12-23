@@ -233,13 +233,14 @@ A first version, for one solid part: two plain blocks, split flat, to cut on a C
 - **Two pins** on the bottom block and holes in the top one, at opposite corners but not evenly: turned
   half round with their sides level, the blocks don't close. **Two pry slots** are at the other corners.
 - **Your press**: type the largest blocks it takes (along the sprue, across it, and closed) and its
-  shot volume, from its manual or measured. The reply compares the blocks and the shot (part, runner,
-  gate and sprue) with them and says when one does not fit. A limit left at 0 is not checked, and the reply
-  says so. There is no list of presses.
+  shot volume, from its manual or measured. Blocks or a shot (part, runner, gate and sprue) too big for
+  them are refused, with the numbers. A limit left at 0 is not checked, and the reply says so. There is
+  no list of presses.
 - **Checks**: the part's **draft**, and the finished blocks are read back before the reply: each one
   closed solid of the right volume, no overlap, and nothing that catches as they open.
 - **It refuses** what it can't make, with the fix: a part with undercuts (it makes no slides), a gate
-  or vent with no part behind it, and pins, slots or a sprue the metal round the part has no room for.
+  or vent with no part behind it, pins, slots or a sprue the metal round the part has no room for, and
+  pins so short that the turned blocks would close with them in the pry slots or the sprue.
 
 **The sizes it starts with are our starting values, not from a manual**: 12 mm of metal round the part,
 sprue 6 x 12 mm, runner 3 x 8 mm, gate 1 x 1 x 1 mm, vent 1.5 x 0.02 mm, pins 5 x 5 mm with 0.05 mm

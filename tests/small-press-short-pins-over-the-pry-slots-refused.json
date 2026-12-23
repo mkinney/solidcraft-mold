@@ -1,0 +1,16 @@
+{
+  "entry": "small-press-mold",
+  "design": "block.sc",
+  "params": {
+    "gate_side": "-Y",
+    "sprue_length": 13,
+    "pin_diameter": 1.5,
+    "pin_length": 1,
+    "pry_depth": 10,
+    "pry_height": 3
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "turned 90° the pins would go in the pry slots, so the blocks could close the wrong way: make the pins at least 3 mm long"
+  }
+}
