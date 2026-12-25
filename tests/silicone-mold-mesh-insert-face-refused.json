@@ -1,0 +1,17 @@
+{
+  "entry": "silicone-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {
+    "insert_faces": [
+      {
+        "type": "face",
+        "body": "Figure",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "is a mesh, which has no faces to pick"
+  }
+}

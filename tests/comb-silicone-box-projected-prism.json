@@ -17,15 +17,18 @@
           66.75,
           18
         ],
+        "inside_area_mm2": 3326.062,
+        "fill_axis": "Y",
         "fill_to": 18,
         "silicone_ml": 51.9,
-        "silicone_g": 57
+        "silicone_g": 57,
+        "prism_grid_mm": 0.25
       }
     },
     "model": {
       "body_count": 2,
       "total": {
-        "volume_mm3": 34044.15625
+        "volume_mm3": 34265.062500000015
       }
     }
   }

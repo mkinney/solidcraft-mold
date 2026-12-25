@@ -1,0 +1,12 @@
+{
+  "entry": "casting-mold",
+  "design": "plate-81-holes.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": []
+      }
+    }
+  }
+}

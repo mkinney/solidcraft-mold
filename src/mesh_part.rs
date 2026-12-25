@@ -1,5 +1,5 @@
 //! Parts that are mesh bodies (an STL, OBJ or 3MF inserted in the design). SolidCraft's booleans
-//! need a solid, so the casting mold makes its *copy* of such a part into one (Convert Mesh);
+//! need a solid, so the casting mold and the silicone mold make their *copy* of such a part into one (Convert Mesh);
 //! the picked mesh stays as it is. A mesh that can't go through is refused, with what gets it ready.
 
 use crate::craft::plugin::types::PluginError;
@@ -78,7 +78,7 @@ fn no_touching_edges(part: &str, mesh: &Mesh) -> Result<(), String> {
     match crowded_edges(mesh) {
         0 => Ok(()),
         n => Err(format!(
-            "`{part}` is a mesh whose parts touch along an edge ({n} of its edges have more than two triangles), so it has no clear inside to cast. Don't use Convert Mesh with Repair on it: that can lose part of its volume. In a mesh editor, make parts that belong together overlap and join them into one; move the others apart, save each as its own file, insert them all and pick each as a part"
+            "`{part}` is a mesh whose parts touch along an edge ({n} of its edges have more than two triangles), so it has no clear inside to cast. Don't use Convert Mesh with Repair on it: that can lose part of its volume. In a mesh editor, make parts that belong together overlap and join them into one; move the others apart and save each as its own file, to insert and pick as a part of its own"
         )),
     }
 }
@@ -160,7 +160,7 @@ pub fn one_piece(part: &str, mesh: &Mesh) -> Result<(), String> {
     match mesh.pieces() {
         0 | 1 => Ok(()),
         n => Err(format!(
-            "`{part}` is a mesh of {n} separate closed surfaces, and this tool molds and feeds a mesh as one piece. In a mesh editor, delete a surface hidden inside another, and join pieces that belong together into one; save pieces that stay apart as a file each, insert them all and pick each as a part"
+            "`{part}` is a mesh of {n} separate closed surfaces, and this tool molds and feeds a mesh as one piece. In a mesh editor, delete a surface hidden inside another, and join pieces that belong together into one; save pieces that stay apart as a file each, to insert and pick as parts of their own"
         )),
     }
 }

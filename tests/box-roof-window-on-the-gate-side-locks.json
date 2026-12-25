@@ -1,0 +1,44 @@
+{
+  "entry": "injection-mold",
+  "design": "box-roof-window.sc",
+  "params": {
+    "walls": "top",
+    "gate_side": "+Y",
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 12
+          }
+        ],
+        "side_actions": [],
+        "notes": [
+          "no side action frees the undercut near [0.0, 14.063, 35.0]: the ways it could pull out are taken by another cavity or the feed, and a lifter is only for undercuts inside the part",
+          "the part has undercuts (bottom half near [-3.125,13.594,39.0]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "80.808% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 12336.0
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 70464.066897
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 253720.400094
+        }
+      ]
+    }
+  }
+}

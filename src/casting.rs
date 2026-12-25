@@ -14,6 +14,7 @@
 //!    and neither half may have a cavity closed inside it: a spout or a vent would hide one;
 //! 6. registration keys: bumps on the bottom half, matching sockets in the top.
 
+use crate::check::{self, Asked, Check, Kind, Own};
 use crate::craft::plugin::types::PluginError;
 use crate::features;
 use crate::host::{self, run, step};
@@ -62,6 +63,8 @@ pub struct Options {
     pub vent_diameter: f64,
     pub bolts: Option<f64>,
     pub draft: f64,
+    /// Ask Moldability about the part (#16).
+    pub check_first: bool,
     pub show_draft: bool,
     pub hide_part: bool,
     pub lay_out: bool,
@@ -148,6 +151,7 @@ impl Options {
             vent_diameter: positive(p, "vent_diameter", 2.0)?,
             bolts: if flag(p, "bolts", true) { Some(positive(p, "bolt_diameter", 3.4)?) } else { None },
             draft: num(p, "draft_angle", 1.0).clamp(0.0, 30.0),
+            check_first: flag(p, "check_first", true),
             show_draft: flag(p, "show_draft", false),
             hide_part: flag(p, "hide_part", true),
             lay_out: flag(p, "lay_out", false),
@@ -426,6 +430,16 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         return Err(closed_inside(&pieces, &alone, &survey, parting));
     }
     let undercuts = survey.undercuts(|_, _| parting);
+    // The parts themselves, with the plane where it is on each: a cavity is grown about its middle.
+    let on = |p: &Prepared| check::on_part(parting, f.local(p.min)[2], f.local(p.max)[2], o.shrink);
+    let asked = prepared.iter().map(|p| (p.part.clone(), on(p))).collect();
+    let mut first = Check::new(o.check_first, Asked { parts: asked, frame: f, kind: Kind::Poured, own: Own::AsAsked, draft: Some(o.draft) }, |k, at, _| {
+        // Among all the cavities: what looks open on one part may be another's cavity.
+        let own = local_bounds(std::slice::from_ref(&prepared[k]), f);
+        check::seen_flat(&local, &own, parting, (f, o.shrink), prepared.len(), at)
+    });
+    // At most what is still to come: a runner or spout and the vents of each part, and the rest.
+    first.run(0.3, prepared.len() * (4 + o.vents) + 70)?;
 
     step(0.4, "Making the block")?;
     let blk = plan::block(&bounds, o.wall);
@@ -612,6 +626,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     if !mesh_reply.is_empty() {
         reply["meshes"] = mesh_reply.into();
     }
+    first.tell(&mut reply, &check::none_taken);
     Ok(reply)
 }
 

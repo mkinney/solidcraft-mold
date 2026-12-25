@@ -1,0 +1,56 @@
+{
+  "entry": "silicone-mold",
+  "design": "cup.sc",
+  "params": {
+    "exposed_face": "-Z",
+    "pour_from": "-Z",
+    "keys": false,
+    "doors": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Cup, with a 5 mm silicone layer (45.679 ml, about 56 g to mix), the part's -Z face exposed.",
+        "exposed_face": "-Z",
+        "floor": null,
+        "pour_from": "-Z",
+        "pour_hole": null,
+        "vents": 0,
+        "notes": [
+          "the silicone was cut into 2 separate pieces (15.5 ml split off): it comes out in 2 pieces",
+          "poured through the exposed -Z face: no pour hole or vents",
+          "part of the mold stands loose inside the part, with only silicone round it: hold it in place for the pour",
+          "the bottom half of the mold is in more than one piece, or may hold a closed hollow: look at it before printing, as a loose piece will not stay in place and a closed hollow stops the part being released"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Cup",
+          "closed": true,
+          "volume_mm3": 11369.424
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 64487.614
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 45678.856
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 98952.482
+        }
+      ],
+      "total": {
+        "volume_mm3": 220488.37610718168
+      }
+    }
+  }
+}

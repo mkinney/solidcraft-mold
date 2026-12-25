@@ -1,0 +1,115 @@
+{
+  "entry": "injection-mold",
+  "design": "block-four-side-holes.sc",
+  "params": {
+    "parting": "middle",
+    "wall": 30,
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "travel_mm": 9.75,
+            "angle_pin": null,
+            "heel": null
+          },
+          {
+            "body": "Side action 2",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "travel_mm": 9.02,
+            "angle_pin": {
+              "diameter": 4.0
+            },
+            "heel": {
+              "from_height": 45.2
+            }
+          },
+          {
+            "body": "Side action 3",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 9.02,
+            "angle_pin": {
+              "diameter": 4.0
+            },
+            "heel": {
+              "from_height": 45.2
+            }
+          },
+          {
+            "body": "Side action 4",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 8.813,
+            "angle_pin": null,
+            "heel": null
+          }
+        ],
+        "notes": [
+          "side action 1 has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own",
+          "side action 1 has no angle pin: 9 mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+          "side action 2's angle pin leaves it once the mold is 21 mm open, with the slide 5.627 mm out, and it is clear of the part only at 8.02 mm: pull it the rest of the way with a cylinder or a spring, or try a steeper angle pin (about 21°)",
+          "side action 4 has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own",
+          "side action 4 has no angle pin: 19.015 mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+          "73.974% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 7,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 314095.221316
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 995255.841565
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 999463.354784
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 4475.332931
+        },
+        {
+          "name": "Side action 2",
+          "volume_mm3": 4562.916681
+        },
+        {
+          "name": "Side action 3",
+          "volume_mm3": 5987.902849
+        },
+        {
+          "name": "Side action 4",
+          "volume_mm3": 4463.284577
+        }
+      ]
+    }
+  }
+}

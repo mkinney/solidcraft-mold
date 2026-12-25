@@ -1,0 +1,60 @@
+{
+  "entry": "injection-mold",
+  "design": "box-opposite-windows.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 12
+          }
+        ],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "travel_mm": 3.513,
+            "angle_pin": null,
+            "heel": null
+          }
+        ],
+        "notes": [
+          "an alignment key is left out: a side action takes its side",
+          "no side action frees the undercut near [-18.844, 0.0, 9.95]: the ways it could pull out are taken by another cavity or the feed, and a lifter is only for undercuts inside the part",
+          "side action 1 has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own",
+          "side action 1 has no angle pin: 4.05 mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+          "the part has undercuts (bottom half near [-19.472,-2.355,35.969]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "80.718% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 12336.0
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 140533.622719
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 174318.088366
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 2101.357213
+        }
+      ]
+    }
+  }
+}

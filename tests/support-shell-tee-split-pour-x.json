@@ -1,0 +1,43 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-tee.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "pour_from": "+X"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Y",
+        "split_plane": {
+          "origin": [
+            30.0,
+            19.91,
+            15.0
+          ]
+        },
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "pull": "-Y",
+            "volume_mm3": 18146.643,
+            "shells": 1
+          },
+          {
+            "name": "Support shell B",
+            "pull": "+Y",
+            "volume_mm3": 18725.478,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

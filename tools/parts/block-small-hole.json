@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":40,"width":40,"height":12,"corner":[0,0,0],"body_name":"Drilled block"}},
+ {"command":"solid.cylinder","params":{"diameter":4,"height":20,"base":[20,20,-2],"axis":[0,0,1],"operation":"cut","targets":["Drilled block"]}}
+]}

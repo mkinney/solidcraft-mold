@@ -1,0 +1,29 @@
+{
+  "entry": "silicone-mold",
+  "design": "drafted-fin.sc",
+  "params": {
+    "shell_method": "outline",
+    "silicone_wall": 4,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Drafted fin, with a 4 mm silicone layer (34.946 ml, about 43 g to mix).",
+        "host_calls": 136,
+        "shell_method": "outline",
+        "outline": {
+          "density": "standard",
+          "slabs": 20,
+          "smooth": false
+        }
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 205834.95658340125
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "entry": "injection-mold",
+  "design": "handle-with-a-grip.sc",
+  "params": {
+    "body": [
+      "Grip"
+    ],
+    "insert": [
+      "Grip"
+    ],
+    "insert_material": "plastic"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "pick the first shot (the substrate) here"
+  }
+}

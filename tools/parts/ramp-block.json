@@ -1,0 +1,17 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":250,"width":135,"height":20,"corner":[0,0,0],"body_name":"Ramp block"}},
+ {"command":"solid.box","params":{"length":100,"width":135,"height":140,"corner":[0,0,0],"operation":"join","targets":["Ramp block"]}},
+ {"command":"solid.box","params":{"length":100,"width":135,"height":140,"corner":[150,0,0],"operation":"join","targets":["Ramp block"]}},
+ {"command":"solid.box","params":{"length":60,"width":135,"height":180,"corner":[-44,20,38],"body_name":"W00"}},
+ {"command":"solid.move","params":{"bodies":["W00"],"axis":[0,1,0],"angle":"8 deg","origin":[16,0,38]}},
+ {"command":"solid.combine","params":{"target":"Ramp block","tools":["W00"],"operation":"cut"}},
+ {"command":"solid.box","params":{"length":60,"width":135,"height":180,"corner":[84,20,38],"body_name":"W01"}},
+ {"command":"solid.move","params":{"bodies":["W01"],"axis":[0,1,0],"angle":"-8 deg","origin":[84,0,38]}},
+ {"command":"solid.combine","params":{"target":"Ramp block","tools":["W01"],"operation":"cut"}},
+ {"command":"solid.box","params":{"length":60,"width":135,"height":180,"corner":[106,20,38],"body_name":"W10"}},
+ {"command":"solid.move","params":{"bodies":["W10"],"axis":[0,1,0],"angle":"8 deg","origin":[166,0,38]}},
+ {"command":"solid.combine","params":{"target":"Ramp block","tools":["W10"],"operation":"cut"}},
+ {"command":"solid.box","params":{"length":60,"width":135,"height":180,"corner":[234,20,38],"body_name":"W11"}},
+ {"command":"solid.move","params":{"bodies":["W11"],"axis":[0,1,0],"angle":"-8 deg","origin":[234,0,38]}},
+ {"command":"solid.combine","params":{"target":"Ramp block","tools":["W11"],"operation":"cut"}}
+]}

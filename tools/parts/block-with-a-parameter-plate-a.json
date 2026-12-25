@@ -1,0 +1,3 @@
+{"commands":[
+  {"command":"parameters.add","params":{"name":"plate_a","expression":"20 mm"}},
+  {"command":"solid.box","params":{"length":40,"width":40,"height":"plate_a","body_name":"Block"}}]}

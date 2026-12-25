@@ -1,0 +1,20 @@
+{
+  "entry": "silicone-mold",
+  "design": "round-ended-slot.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Slotted plate, with a 5 mm silicone layer (44.289 ml, about 54 g to mix).",
+        "host_calls": 147,
+        "shell_method": "outline"
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 249789.16217275022
+      }
+    }
+  }
+}

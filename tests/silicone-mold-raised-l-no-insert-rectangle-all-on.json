@@ -1,0 +1,40 @@
+{
+  "entry": "silicone-mold",
+  "design": "raised-l.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": true,
+    "doors": true,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Raised L",
+        "index": 7
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [],
+        "support": {
+          "footprint": "plate"
+        },
+        "silicone": {
+          "body": "Silicone",
+          "ml": 49.033
+        }
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 369969.02636144107
+      }
+    }
+  }
+}

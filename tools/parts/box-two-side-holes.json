@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":40,"width":30,"height":40,"corner":[-20,-15,0],"body_name":"Box"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,0]],"thickness":2,"body":"Box"}},
+ {"command":"solid.cylinder","params":{"diameter":4,"height":30,"base":[0,10,12],"axis":[0,1,0],"operation":"cut","targets":["Box"]}},
+ {"command":"solid.cylinder","params":{"diameter":4,"height":30,"base":[0,10,30],"axis":[0,1,0],"operation":"cut","targets":["Box"]}}
+]}

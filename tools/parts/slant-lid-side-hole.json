@@ -1,0 +1,9 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":40,"width":30,"height":26,"corner":[-20.0,-15.0,0],"body_name":"Lid"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,0]],"thickness":2,"body":"Lid"}},
+ {"command":"sketch.create","params":{"name":"Slant","plane":"YZ"}},
+ {"command":"sketch.line","params":{"points":[[-16,-1],[16,-1],[16,5]],"closed":true}},
+ {"command":"sketch.finish"},
+ {"command":"solid.extrude","params":{"sketch":"Slant","distance":60,"direction":"symmetric","operation":"cut","targets":["Lid"]}},
+ {"command":"solid.cylinder","params":{"diameter":4,"height":30,"base":[-5,10,18],"axis":[0,1,0],"operation":"cut","targets":["Lid"]}}
+]}

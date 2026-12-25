@@ -1,0 +1,66 @@
+{
+  "entry": "silicone-mold",
+  "design": "covered-face-low-boss.sc",
+  "params": {
+    "shell_method": "outline",
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 0
+      }
+    ],
+    "support_style": "plate",
+    "support_depth": 1.5
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "outline",
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "kind": "support insert",
+            "comes_out": "+Z",
+            "silicone_mm": 4,
+            "pegs": 0
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Block",
+          "closed": true,
+          "volume_mm3": 26016.0
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 113805.04
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 39767.187
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 191.613
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 80325.693
+        }
+      ]
+    }
+  }
+}

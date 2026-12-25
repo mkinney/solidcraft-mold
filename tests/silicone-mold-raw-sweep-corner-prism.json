@@ -10,7 +10,16 @@
         "summary": "Made Mold top and Mold bottom round RawSweepCorner, with a 5 mm silicone layer (95.686 ml, about 116 g to mix).",
         "shell_method": "prism",
         "host_calls": 51,
-        "outline": null
+        "outline": null,
+        "notes": [
+          "simplified prism layer: grown from the part's shadow across the pull, so it keeps the layer thickness at the widest silhouette and uses more silicone where the part narrows or is hollow",
+          "the prism takes about 96 ml of silicone here, and Stacked outlines would take about 45 ml",
+          "nothing frees the undercut near [439.943, 128.056, 4.359]: it cannot go sideways, and the part is in the way along the opening",
+          "nothing frees the undercut near [446.506, 138.368, 20.878]: it cannot go sideways, and the part is in the way along the opening",
+          "nothing frees the undercut near [446.506, 130.868, 13.61]: it cannot go sideways, and the part is in the way along the opening",
+          "nothing frees the undercut near [438.068, 138.368, 13.531]: it cannot go sideways, and the part is in the way along the opening",
+          "the part has undercuts (top half near [432.443,136.493,0.0]): the flexible silicone can pull past them, but the rigid mother mold can lock there: try another Opens along or parting, turn on Doors, or split the part"
+        ]
       }
     },
     "model": {

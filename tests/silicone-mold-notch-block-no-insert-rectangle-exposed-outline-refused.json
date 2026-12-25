@@ -1,0 +1,25 @@
+{
+  "entry": "silicone-mold",
+  "design": "notch-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Notch block",
+        "index": 4
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate",
+    "exposed_face": "-Y",
+    "shell_method": "outline"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "a piece of the mold comes loose, where nothing holds it for the pour: set Reinforcement footprint to Tight"
+  }
+}

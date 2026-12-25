@@ -1,0 +1,7 @@
+{
+  "note": "Issue 16: an open box 30 x 20 x 10 with walls and floor 0.5, thinner than polypropylene fills (Moldability: will fail).",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 30, "width": 20, "height": 10, "corner": [-15, -10, 0], "name": "Box"}},
+    {"command": "solid.box", "params": {"length": 29, "width": 19, "height": 10, "corner": [-14.5, -9.5, 0.5], "operation": "cut", "name": "Pocket"}}
+  ]
+}

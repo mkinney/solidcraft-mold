@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"radius":12,"height":4,"base":[0,0,0],"body_name":"Spool"}},
+ {"command":"solid.cylinder","params":{"radius":6,"height":8,"base":[0,0,4],"operation":"join","targets":["Spool"]}},
+ {"command":"solid.cylinder","params":{"radius":12,"height":4,"base":[0,0,12],"operation":"join","targets":["Spool"]}}
+]}

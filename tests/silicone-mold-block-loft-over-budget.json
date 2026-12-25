@@ -22,6 +22,6 @@
   },
   "expect": {
     "error": "invalid_input",
-    "message": "pick standard density, choose Stacked outlines without smoothing, or use the exact offset"
+    "message": "this mold needs too many commands for one run, more than the 256 it may make: pick standard density, or choose Stacked outlines without smoothing, or use the exact offset; or set fewer vents. Nothing was changed"
   }
 }

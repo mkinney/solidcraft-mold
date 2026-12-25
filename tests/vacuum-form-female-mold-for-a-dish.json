@@ -1,0 +1,33 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Dish"
+    ],
+    "kind": "female"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "female",
+        "mold": "Vacuum form mold",
+        "size_mm": [
+          90.0,
+          70.0,
+          24.95
+        ],
+        "vents": {
+          "count": 11,
+          "diameter_mm": 1.0
+        }
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 287118.606
+      }
+    }
+  }
+}

@@ -149,17 +149,28 @@ impl Outline {
         h.clamp(lo - slack, hi + slack)
     }
 
+    /// [`Outline::height_at`], and the lowest and highest it can be there: it is known on the rays, and
+    /// worked out between them from the four nearest.
+    pub fn range_at(&self, u: f64, v: f64) -> (f64, f64, f64) {
+        let h = self.height_at(u, v);
+        let (du, dv) = (u - self.centre.0, v - self.centre.1);
+        let n = self.sections.len();
+        let k = (dv.atan2(du).rem_euclid(TAU) / TAU * n as f64).floor() as usize % n;
+        let r = (du * du + dv * dv).sqrt();
+        (0..4).map(|j| self.along(&self.sections[(k + n + j - 1) % n], r)).fold((h, h, h), |(h, low, high), w| (h, low.min(w), high.max(w)))
+    }
+
     fn along(&self, s: &Section, r: f64) -> f64 {
-        let mut pts: Vec<(f64, f64)> = s.inside.clone();
-        pts.push((s.reach, s.height));
-        if r <= pts[0].0 {
-            return pts[0].1;
+        let mut last = s.inside[0];
+        if r <= last.0 {
+            return last.1;
         }
-        for w in pts.windows(2) {
-            if r <= w[1].0 {
-                let f = (r - w[0].0) / (w[1].0 - w[0].0).max(1e-12);
-                return w[0].1 + (w[1].1 - w[0].1) * f;
+        for &next in s.inside[1..].iter().chain([&(s.reach, s.height)]) {
+            if r <= next.0 {
+                let f = (r - last.0) / (next.0 - last.0).max(1e-12);
+                return last.1 + (next.1 - last.1) * f;
             }
+            last = next;
         }
         s.height
     }

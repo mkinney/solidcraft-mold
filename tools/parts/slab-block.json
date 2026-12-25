@@ -1,0 +1,9 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":210,"width":100,"height":10,"corner":[0,0,0],"body_name":"Slab block"}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[0,0,10],"operation":"join","targets":["Slab block"]}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[40,0,10],"operation":"join","targets":["Slab block"]}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[80,0,10],"operation":"join","targets":["Slab block"]}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[120,0,10],"operation":"join","targets":["Slab block"]}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[160,0,10],"operation":"join","targets":["Slab block"]}},
+ {"command":"solid.box","params":{"length":10,"width":100,"height":100,"corner":[200,0,10],"operation":"join","targets":["Slab block"]}}
+]}

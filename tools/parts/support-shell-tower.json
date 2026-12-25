@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":12,"width":12,"height":100.05,"corner":[0,0,0],"body_name":"Silicone"}},
+ {"command":"solid.box","params":{"length":4,"width":4,"height":400,"corner":[4,4,0],"operation":"join","targets":["Silicone"]}}
+]}

@@ -1,0 +1,11 @@
+{
+  "entry": "silicone-box",
+  "design": "two-islands.sc",
+  "params": {
+    "shape": "prism"
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "separate outlines"
+  }
+}

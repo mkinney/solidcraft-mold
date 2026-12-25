@@ -1,0 +1,9 @@
+{
+ "entry": "mold-base",
+ "design": "group-mold-base.sc",
+ "params": {},
+ "expect": {
+  "error": "unsupported",
+  "message": "the design already has a parameter group `Mold base`"
+ }
+}

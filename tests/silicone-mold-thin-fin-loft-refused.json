@@ -10,6 +10,6 @@
   },
   "expect": {
     "error": "unsupported",
-    "message": "the smooth / loft layer lofts every slab's outline as one loop, and here the slab outlines cannot be lofted within the layer tolerance"
+    "message": "the smooth / loft layer lofts each outline from slab to slab, and here that can't be done within the layer tolerance"
   }
 }

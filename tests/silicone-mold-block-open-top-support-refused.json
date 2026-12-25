@@ -1,0 +1,18 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "top": "open",
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "supported face 1 is on the open top, where the opening starts 5 mm past the face, inside the 5 mm of silicone over it, so there is no mold to cut a backing insert from: turn Backing insert off, make Change in silicone over supported faces negative, or pick another face"
+  }
+}

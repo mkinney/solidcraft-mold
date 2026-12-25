@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":40,"width":40,"height":20,"corner":[0,0,0],"body_name":"L block"}},
+ {"command":"solid.box","params":{"length":30,"width":30,"height":30,"corner":[15,15,-5],"operation":"cut","targets":["L block"]}}
+]}

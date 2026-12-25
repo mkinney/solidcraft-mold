@@ -1,0 +1,11 @@
+{
+ "entry": "mold-base",
+ "design": "empty.sc",
+ "params": {
+  "size": "Demo 4"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "paste your table of sizes"
+ }
+}

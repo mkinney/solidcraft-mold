@@ -1,0 +1,61 @@
+{
+  "entry": "injection-mold",
+  "design": "box-two-side-holes.sc",
+  "params": {
+    "walls": "bottom",
+    "wall": 30
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 4
+          }
+        ],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 2.99,
+            "heel": {
+              "from_height": 0.35
+            }
+          }
+        ],
+        "notes": [
+          "no side action frees the undercut near [0.0, 13.662, 11.96]: it is right over or under another opening, and only one of the two gets a side action: move one of them to another wall, or free it by hand",
+          "the part has undercuts (bottom half near [-1.884,13.662,39.095]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "80.729% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Box",
+          "volume_mm3": 12381.734518
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 643711.875305
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 333520.829876
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 6410.840456
+        }
+      ]
+    }
+  }
+}

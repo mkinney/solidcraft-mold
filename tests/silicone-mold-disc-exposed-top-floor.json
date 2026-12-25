@@ -1,0 +1,34 @@
+{
+  "entry": "silicone-mold",
+  "design": "disc.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Disc, with a 5 mm silicone layer (11.139 ml, about 14 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "pour_hole": {
+          "at": [
+            6.34,
+            14.25,
+            13.0
+          ],
+          "diameter": 10.0
+        },
+        "vents": 2,
+        "notes": []
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 100295.49407122756
+      }
+    }
+  }
+}

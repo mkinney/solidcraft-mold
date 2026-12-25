@@ -1,0 +1,36 @@
+{
+  "entry": "silicone-mold",
+  "design": "small-cube.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Cube, with a 5 mm silicone layer (1.67 ml, about 3 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "pour_hole": {
+          "at": [
+            2.375,
+            6.75,
+            8.0
+          ],
+          "diameter": 10.0
+        },
+        "vents": 1,
+        "notes": [
+          "1 of 2 vents: no more places far enough apart were found on the silicone beside the part"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 27693.504415702704
+      }
+    }
+  }
+}

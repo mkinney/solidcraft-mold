@@ -1,0 +1,37 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-dip.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "X"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "X",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 106749.184,
+            "shells": 1,
+            "pull": "-X"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 102595.983,
+            "shells": 1,
+            "pull": "+X"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

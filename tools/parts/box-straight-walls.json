@@ -1,0 +1,7 @@
+{
+  "note": "Issue 16: an open box 60 x 40 x 20, walls and floor 2, with straight walls (Moldability: costly, no draft).",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box"}},
+    {"command": "solid.box", "params": {"length": 56, "width": 36, "height": 19, "corner": [-28, -18, 2], "operation": "cut", "name": "Pocket"}}
+  ]
+}

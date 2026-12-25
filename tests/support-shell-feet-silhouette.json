@@ -1,0 +1,28 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-feet.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "silhouette"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "silhouette",
+        "stable_seat": false,
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 32087.792,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

@@ -10,7 +10,7 @@
     "reply": {
       "result": {
         "shell_method": "outline",
-        "host_calls": 198,
+        "host_calls": 211,
         "outline": {
           "density": "high",
           "slabs": 32,
@@ -21,7 +21,7 @@
     "model": {
       "body_count": 4,
       "total": {
-        "volume_mm3": 581388.9301468561
+        "volume_mm3": 581246.7223244869
       }
     }
   }

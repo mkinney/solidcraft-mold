@@ -1,0 +1,27 @@
+{
+  "entry": "silicone-mold",
+  "design": "game-pawn.sc",
+  "params": {
+    "shell_method": "loft"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Game pawn, with a 5 mm silicone layer (15.766 ml, about 20 g to mix).",
+        "shell_method": "loft",
+        "outline": {
+          "density": "standard",
+          "slabs": 20,
+          "smooth": true
+        },
+        "host_calls": 134
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 134618.6588421618
+      }
+    }
+  }
+}

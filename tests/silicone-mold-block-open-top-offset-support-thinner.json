@@ -1,0 +1,70 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "top": "open",
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 0
+      }
+    ],
+    "shell_method": "offset",
+    "support_style": "block",
+    "support_offset": -3,
+    "keys": false,
+    "doors": false,
+    "pegs": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "comes_out": "+Z",
+            "face": 0,
+            "kind": "support insert",
+            "pegs": 0,
+            "silicone_mm": 2.0
+          }
+        ],
+        "vents": 0,
+        "notes": [],
+        "host_calls": 47
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Block",
+          "closed": true,
+          "volume_mm3": 6000.0
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 24126.453
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 12700.368
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 1800.0
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 48882.006
+        }
+      ]
+    }
+  }
+}

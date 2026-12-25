@@ -1,0 +1,43 @@
+{
+  "entry": "injection-mold",
+  "design": "gutter-block-side-slot.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "top",
+            "columns": 28
+          }
+        ],
+        "side_actions": [],
+        "parting": {
+          "rays": 32
+        },
+        "notes": [
+          "no side action frees the undercut near [-1.884, 13.074, 16.02]: the slide must reach down to the parting, or the cavity insert under it would catch it as the mold opens, and the part below the opening is in the way: put the opening at the parting line, or make the outside under it straighter",
+          "the part has undercuts (top half near [-5.653,11.237,12.0]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "55.028% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 30752.0
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 116359.208398
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 144724.765685
+        }
+      ]
+    }
+  }
+}

@@ -10,7 +10,7 @@
   "expect": {
     "reply": {
       "result": {
-        "summary": "Made Mold top and Mold bottom round Cone, with a 5 mm silicone layer (27.172 ml, about 33 g to mix).",
+        "summary": "Made Mold top and Mold bottom round Cone, with a 5 mm silicone layer (28.256 ml, about 35 g to mix).",
         "outline": {
           "density": "standard",
           "slabs": 20,
@@ -22,7 +22,7 @@
     "model": {
       "body_count": 4,
       "total": {
-        "volume_mm3": 228983.59096138857
+        "volume_mm3": 228983.5909613884
       }
     }
   }

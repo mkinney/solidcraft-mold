@@ -1,0 +1,44 @@
+{
+  "entry": "injection-mold",
+  "design": "cup-wide-window.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 26
+          },
+          {
+            "half": "top",
+            "columns": 6
+          }
+        ],
+        "side_actions": [],
+        "notes": [
+          "no side action frees the undercut near [0.0, 17.588, 26.03]: the wall behind it curves or leans by 3.483 mm round the opening, and a slide's straight tip would catch on it: make the opening smaller, or the wall flat there",
+          "the part has undercuts (bottom half near [-9.422,15.703,38.592]; top half near [-4.397,19.472,20.0]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "75.799% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Cup",
+          "volume_mm3": 12267.011637
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 168339.77315
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 206746.712258
+        }
+      ]
+    }
+  }
+}

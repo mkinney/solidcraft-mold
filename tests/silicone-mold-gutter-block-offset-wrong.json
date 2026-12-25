@@ -1,0 +1,11 @@
+{
+  "entry": "silicone-mold",
+  "design": "gutter-block-side-slot.sc",
+  "params": {
+    "shell_method": "offset"
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "SolidCraft's offset of `Block` came out wrong: it leaves 0.012 ml of silicone"
+  }
+}

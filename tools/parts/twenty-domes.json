@@ -1,0 +1,23 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":80,"height":10,"corner":[0,0,0],"body_name":"Domes"}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[12.5,8,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[12.5,24,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[12.5,40,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[12.5,56,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[12.5,72,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[37.5,8,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[37.5,24,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[37.5,40,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[37.5,56,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[37.5,72,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[62.5,8,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[62.5,24,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[62.5,40,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[62.5,56,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[62.5,72,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[87.5,8,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[87.5,24,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[87.5,40,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[87.5,56,10],"operation":"join","targets":["Domes"]}},
+ {"command":"solid.sphere","params":{"diameter":9,"center":[87.5,72,10],"operation":"join","targets":["Domes"]}}
+]}

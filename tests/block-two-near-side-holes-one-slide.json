@@ -1,0 +1,66 @@
+{
+  "entry": "injection-mold",
+  "design": "block-two-near-side-holes.sc",
+  "params": {
+    "parting": "middle",
+    "wall": 36,
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 44
+          }
+        ],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 11.313,
+            "angle_pin": {
+              "diameter": 4.0
+            },
+            "heel": {
+              "from_height": 40.2
+            }
+          }
+        ],
+        "notes": [
+          "side action 1's angle pin leaves it once the mold is 20 mm open, with the slide 5.359 mm out, and it is clear of the part only at 10.313 mm: pull it the rest of the way with a cylinder or a spring",
+          "no side action frees the undercut near [0.0, 9.844, 35.0]: its slide and side action 1 would run into each other: make the opening narrower, or put the openings further apart",
+          "the part has undercuts (bottom half near [-1.875,5.156,40.0]): the part would lock in the mold there. Turn on side actions and lifters, use fewer cavities, try another Opens along or parting, or split the part",
+          "80.146% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 95434.513322
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 900306.949411
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 907820.378003
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 5626.581516
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "entry": "silicone-mold",
+  "design": "l-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "L block",
+        "index": 2
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate",
+    "shell_method": "loft"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "loft",
+        "inserts": [],
+        "support": {
+          "footprint": "plate"
+        },
+        "silicone": {
+          "body": "Silicone",
+          "ml": 39.696
+        }
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 246018.95374996305
+      }
+    }
+  }
+}

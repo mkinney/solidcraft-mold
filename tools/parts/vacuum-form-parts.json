@@ -1,0 +1,132 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 60,
+    "height": 20,
+    "corner": [
+     -40,
+     -30,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Plug"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 8.5,
+    "corner": [
+     -20,
+     -15,
+     12
+    ],
+    "operation": "cut",
+    "targets": [
+     "Plug"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 40,
+    "height": 5,
+    "corner": [
+     100,
+     -20,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Twin towers"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 30,
+    "height": 25,
+    "corner": [
+     120,
+     -15,
+     5
+    ],
+    "operation": "join",
+    "targets": [
+     "Twin towers"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 30,
+    "height": 25,
+    "corner": [
+     134,
+     -15,
+     5
+    ],
+    "operation": "join",
+    "targets": [
+     "Twin towers"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20,
+    "width": 20,
+    "height": 20,
+    "corner": [
+     -10,
+     100,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Mushroom"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 30,
+    "width": 30,
+    "height": 5,
+    "corner": [
+     -15,
+     95,
+     20
+    ],
+    "operation": "join",
+    "targets": [
+     "Mushroom"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 15,
+    "corner": [
+     200,
+     -20,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Dish"
+   }
+  }
+ ]
+}

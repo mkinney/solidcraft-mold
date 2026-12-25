@@ -1,0 +1,74 @@
+{
+  "entry": "injection-mold",
+  "design": "box-opposite-windows.sc",
+  "params": {
+    "wall": 30,
+    "shrink": 0,
+    "gate_side": "+Y"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "travel_mm": 3.5,
+            "angle_pin": null,
+            "heel": null
+          },
+          {
+            "body": "Side action 2",
+            "kind": "slide",
+            "pulls": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "travel_mm": 3.5,
+            "angle_pin": null,
+            "heel": null
+          }
+        ],
+        "notes": [
+          "side action 1 has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own",
+          "side action 1 has no angle pin: 4 mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+          "side action 2 has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own",
+          "side action 2 has no angle pin: 4 mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+          "80.718% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 12336.0
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 476846.527546
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 503830.758704
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 4260.27
+        },
+        {
+          "name": "Side action 2",
+          "volume_mm3": 4260.27
+        }
+      ]
+    }
+  }
+}

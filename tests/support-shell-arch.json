@@ -1,0 +1,26 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-arch.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "form",
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 38505.662,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

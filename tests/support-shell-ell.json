@@ -1,0 +1,27 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-ell.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "form",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 26704.469,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

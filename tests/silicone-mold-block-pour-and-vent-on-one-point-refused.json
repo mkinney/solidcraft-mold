@@ -1,0 +1,26 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "silicone_wall": 5,
+    "keys": false,
+    "pour_at": [
+      [
+        15,
+        10,
+        25
+      ]
+    ],
+    "vents_at": [
+      [
+        15,
+        10,
+        25
+      ]
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the pour point (15, 10, 25) and the vent point (15, 10, 25) would open into one hole: seen from the +Z side their centres must be at least 6.5 mm apart"
+  }
+}

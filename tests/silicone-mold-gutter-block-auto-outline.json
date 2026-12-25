@@ -1,0 +1,26 @@
+{
+  "entry": "silicone-mold",
+  "design": "gutter-block-side-slot.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Block, with a 5 mm silicone layer (51.252 ml, about 63 g to mix).",
+        "host_calls": 164,
+        "shell_method": "outline",
+        "notes": [
+          "a door that closes round an undercut may catch on the flexible silicone as it slides out: ease it free or flex the silicone",
+          "a key left out where a door is",
+          "the part has undercuts (top half near [-5.625,11.203,0.0]): the flexible silicone can pull past them, but the rigid mother mold can lock there: try another Opens along or parting, turn on Doors, or split the part",
+          "SolidCraft's offset of this part came out wrong, so the layer is built from stacked outlines"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 295641.7902977503
+      }
+    }
+  }
+}

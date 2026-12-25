@@ -1,0 +1,40 @@
+{
+  "entry": "silicone-mold",
+  "design": "wide-cup.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 3,
+    "keys": false,
+    "doors": false,
+    "pour_diameter": 16,
+    "shell_wall": 20
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Wide cup, with a 3 mm silicone layer (642.483 ml, about 778 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "shell_method": "offset",
+        "pour_hole": {
+          "at": [
+            14.67,
+            -85.5,
+            153.0
+          ],
+          "diameter": 16.0
+        },
+        "vents": 2,
+        "notes": [
+          "the silicone was cut into 2 separate pieces (303.4 ml split off): the mold as made cannot be poured or released as one piece; open the enclosed space to the outside or add a core; the 303.4 ml piece has no vent: to fill every piece, set Exposed face to Top (+Z) and turn Base / floor over the exposed face off (part of the mold then stands loose inside the part: hold it in place for the pour)"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 8988099.97708244
+      }
+    }
+  }
+}

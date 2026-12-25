@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":60,"height":30,"corner":[0,0,0],"body_name":"Slot block"}},
+ {"command":"solid.box","params":{"length":10,"width":30,"height":20,"corner":[25,15,10],"operation":"cut","targets":["Slot block"]}}
+]}

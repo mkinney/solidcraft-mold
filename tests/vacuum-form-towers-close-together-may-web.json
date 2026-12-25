@@ -1,0 +1,25 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Twin towers"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "webbing": [
+          {
+            "depth_mm": 25.0,
+            "gap_mm": 4.0
+          },
+          {
+            "depth_mm": 25.0,
+            "gap_mm": 4.0
+          }
+        ]
+      }
+    }
+  }
+}

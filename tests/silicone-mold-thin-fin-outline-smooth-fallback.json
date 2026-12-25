@@ -21,14 +21,14 @@
           "smooth": false
         },
         "notes": [
-          "the outline layer could not be lofted smooth (a slab has several loops, a slab's outline is too slender or notched to sample without cutting into the layer, or the outline changes too sharply between slabs): built as steps instead"
+          "the outline layer could not be lofted smooth (a slab's outline is too slender or notched to sample without cutting into the layer, or an outline changes too sharply between slabs): built as steps instead"
         ]
       }
     },
     "model": {
       "body_count": 4,
       "total": {
-        "volume_mm3": 108282.72
+        "volume_mm3": 108282.71999999999
       }
     }
   }

@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":160,"width":100,"height":30,"corner":[-80,-50,0],"body_name":"Lid"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,0]],"thickness":2.5,"body":"Lid"}},
+ {"command":"solid.box","params":{"length":80,"width":1.5,"height":1.5,"corner":[-40,46.5,1],"operation":"join","targets":["Lid"]}}
+]}

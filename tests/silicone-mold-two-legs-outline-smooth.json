@@ -1,0 +1,32 @@
+{
+  "entry": "silicone-mold",
+  "design": "two-legs.sc",
+  "params": {
+    "shell_method": "outline",
+    "outline_smooth": true,
+    "top": "open",
+    "silicone_wall": 4,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Two legs, with a 4 mm silicone layer (15.836 ml, about 20 g to mix).",
+        "shell_method": "outline",
+        "outline": {
+          "density": "standard",
+          "slabs": 20,
+          "smooth": true
+        },
+        "notes": [],
+        "host_calls": 177
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 96340.63999999998
+      }
+    }
+  }
+}

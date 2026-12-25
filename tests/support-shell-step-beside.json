@@ -1,0 +1,38 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-step-beside.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "Z",
+    "bolt_ears": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Z",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 26595.018,
+            "shells": 1,
+            "pull": "-Z"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 83364.438,
+            "shells": 1,
+            "pull": "+Z"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

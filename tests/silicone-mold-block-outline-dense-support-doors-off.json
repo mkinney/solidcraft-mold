@@ -1,0 +1,43 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "shell_method": "outline",
+    "outline_density": "high",
+    "silicone_wall": 4,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 0
+      }
+    ],
+    "support_offset": 1,
+    "support_insert": false,
+    "keys": true,
+    "doors": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "outline",
+        "outline": {
+          "density": "high",
+          "slabs": 32,
+          "smooth": false
+        },
+        "doors": [],
+        "inserts": [],
+        "vents": 2,
+        "host_calls": 224,
+        "notes": []
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 120088.64665603112
+      }
+    }
+  }
+}

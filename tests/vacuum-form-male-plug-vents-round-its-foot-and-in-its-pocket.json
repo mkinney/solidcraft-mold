@@ -1,0 +1,37 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Plug"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "male",
+        "mold": "Vacuum form plug",
+        "size_mm": [
+          110.0,
+          90.0,
+          30.0
+        ],
+        "vents": {
+          "count": 25,
+          "diameter_mm": 1.0
+        },
+        "draft": {
+          "too_little_mm2": 6720.0,
+          "undercut_mm2": 0.0
+        },
+        "webbing": []
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 351291.97
+      }
+    }
+  }
+}

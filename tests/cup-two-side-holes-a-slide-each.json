@@ -1,0 +1,80 @@
+{
+  "entry": "injection-mold",
+  "design": "cup-two-side-holes.sc",
+  "params": {
+    "walls": "bottom",
+    "wall": 30,
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "travel_mm": 4.125,
+            "angle_pin": {
+              "diameter": 4.0
+            },
+            "heel": {
+              "from_height": 0.45
+            }
+          },
+          {
+            "body": "Side action 2",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 4.125,
+            "angle_pin": {
+              "diameter": 4.0
+            },
+            "heel": {
+              "from_height": 0.45
+            }
+          }
+        ],
+        "notes": [
+          "the wall behind side action 1's opening curves or leans by 0.35 mm round it, so up to that much of the core insert stands in the opening's edges: ease it by hand before you mold",
+          "the wall behind side action 2's opening curves or leans by 0.353 mm round it, so up to that much of the core insert stands in the opening's edges: ease it by hand before you mold",
+          "73.448% of the part's surface has less than 1° of draft along the pull: walls square to the parting drag and stick as the halves part. Taper them (Draft, about 1-2°), or turn on Show draft to see where"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Part",
+          "volume_mm3": 22110.179933
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 839281.373957
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 453451.966834
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 4314.20707
+        },
+        {
+          "name": "Side action 2",
+          "volume_mm3": 6060.533258
+        }
+      ]
+    }
+  }
+}

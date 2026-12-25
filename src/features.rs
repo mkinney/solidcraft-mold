@@ -69,12 +69,24 @@ pub fn keys(top: &str, bottom: &str, f: Frame, at: &[(f64, f64)], height: impl F
 /// `pivot`, so their parting faces are up, and sets them beside the bottom half on the same base.
 pub fn lay_out_bodies(bodies: &[&str], f: Frame, blk: &Bounds, pivot: f64) -> Result<(), PluginError> {
     let (uc, vc) = (blk.mid(0), blk.mid(1));
-    let flipped_base = 2.0 * pivot - blk.max[2];
+    let beside = beside(blk, pivot);
     run("solid.move", json!({
         "bodies": bodies, "axis": f.u_axis(), "angle": "180 deg", "origin": f.world(uc, vc, pivot),
-        "translate": f.world(blk.size(0) + 10.0, 0.0, blk.min[2] - flipped_base)
+        "translate": f.world(beside[0], beside[1], beside[2])
     }))?;
     Ok(())
+}
+
+/// How far a body turned over is moved, to lie beside the block on the same base.
+fn beside(blk: &Bounds, pivot: f64) -> [f64; 3] {
+    let flipped_base = 2.0 * pivot - blk.max[2];
+    [blk.size(0) + 10.0, 0.0, blk.min[2] - flipped_base]
+}
+
+/// Where a point of a body is once [`lay_out`] has turned and moved it, all in the frame.
+pub fn laid_out([u, v, w]: [f64; 3], blk: &Bounds, pivot: f64) -> [f64; 3] {
+    let by = beside(blk, pivot);
+    [u + by[0], 2.0 * blk.mid(1) - v + by[1], 2.0 * pivot - w + by[2]]
 }
 
 /// Turns the top half over about a line along u at height `pivot`, so its parting face is up, and
@@ -124,4 +136,18 @@ pub fn draft_report(mesh: &Mesh, f: Frame, angle: f64) -> (Value, Option<String>
 pub fn show_draft(f: Frame, angle: f64) -> Result<(), PluginError> {
     run("inspect.draft", json!({"pull": f.normal(), "angle": angle}))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_body_laid_out_is_turned_over_beside_the_block_on_the_same_base() {
+        let blk = Bounds { min: [-30.0, -10.0, 5.0], max: [50.0, 20.0, 45.0] };
+        // The top half runs from 25 up: its outer face, at 45, comes down on the base, and v is mirrored.
+        assert_eq!(laid_out([0.0, -10.0, 45.0], &blk, 25.0), [90.0, 20.0, 5.0]);
+        assert_eq!(laid_out([50.0, 5.0, 25.0], &blk, 25.0), [140.0, 5.0, 25.0]);
+        assert_eq!(laid_out([0.0, 0.0, 30.0], &blk, 25.0), [90.0, 10.0, 20.0]);
+    }
 }

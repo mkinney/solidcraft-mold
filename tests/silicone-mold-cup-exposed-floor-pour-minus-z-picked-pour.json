@@ -1,0 +1,44 @@
+{
+  "entry": "silicone-mold",
+  "design": "cup.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "-Z",
+    "floor_thickness": 5,
+    "pour_from": "-Z",
+    "keys": false,
+    "doors": false,
+    "pour_at": [
+      [
+        0,
+        22,
+        -5
+      ]
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Cup, with a 5 mm silicone layer (45.679 ml, about 56 g to mix), the part's -Z face exposed, with a 5 mm floor.",
+        "pour_hole": {
+          "at": [
+            0.0,
+            22.0,
+            -5.0
+          ],
+          "diameter": 10.0
+        },
+        "vents": 2,
+        "notes": [
+          "the silicone was cut into 2 separate pieces (15.5 ml split off): the mold as made cannot be poured or released as one piece; open the enclosed space to the outside or add a core; the 15.5 ml piece has no pour hole and no vent: to fill every piece, set Exposed face to Bottom (-Z) and turn Base / floor over the exposed face off (part of the mold then stands loose inside the part: hold it in place for the pour)"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 244173.3551024061
+      }
+    }
+  }
+}

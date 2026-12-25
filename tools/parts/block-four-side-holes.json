@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":70,"width":50,"height":90,"corner":[-35.0,-25.0,0],"body_name":"Part"}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":9,"base":[0,26,70],"axis":[0,-1,0],"operation":"cut","targets":["Part"]}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":9,"base":[0,-26,60],"axis":[0,1,0],"operation":"cut","targets":["Part"]}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":9,"base":[36,0,30],"axis":[-1,0,0],"operation":"cut","targets":["Part"]}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":9,"base":[20,26,20],"axis":[0,-1,0],"operation":"cut","targets":["Part"]}}
+]}

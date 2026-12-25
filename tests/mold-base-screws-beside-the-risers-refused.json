@@ -1,0 +1,11 @@
+{
+ "entry": "mold-base",
+ "design": "empty.sc",
+ "params": {
+  "mold_width": 230
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "the screws go through the risers"
+ }
+}

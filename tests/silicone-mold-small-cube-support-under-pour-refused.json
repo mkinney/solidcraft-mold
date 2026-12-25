@@ -1,0 +1,20 @@
+{
+  "entry": "silicone-mold",
+  "design": "small-cube.sc",
+  "params": {
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Cube",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "supported face 1 has no mold behind it for a backing insert: a hole, an open side or another insert takes the space behind it. Turn Backing insert off, or pick another face"
+  }
+}

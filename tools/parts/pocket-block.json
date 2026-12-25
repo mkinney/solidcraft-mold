@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":60,"height":30,"corner":[0,0,0],"body_name":"Pocket block"}},
+ {"command":"solid.box","params":{"length":30,"width":30,"height":30,"corner":[15,15,10],"operation":"cut","targets":["Pocket block"]}}
+]}

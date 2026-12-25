@@ -1,0 +1,11 @@
+{"commands":[
+ {"command":"sketch.create","params":{"name":"Outside","plane":{"origin":[0,0,10],"x_dir":[1,0,0],"y_dir":[0,1,0]}}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":[-30,-20],"p1":[30,20],"radius":6}},
+ {"command":"sketch.finish"},
+ {"command":"solid.extrude","params":{"sketch":"Outside","distance":10,"taper":-1.5,"distance2":10,"taper2":-1.5,"body_name":"Housing"}},
+ {"command":"sketch.create","params":{"name":"Inside","plane":"XY"}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":[-28,-18],"p1":[28,18],"radius":4}},
+ {"command":"sketch.finish"},
+ {"command":"solid.extrude","params":{"sketch":"Inside","distance":18,"taper":-2,"operation":"cut","targets":["Housing"]}},
+ {"command":"solid.box","params":{"length":12,"width":10,"height":4,"corner":[-6,12,13.2],"operation":"cut","targets":["Housing"]}}
+]}

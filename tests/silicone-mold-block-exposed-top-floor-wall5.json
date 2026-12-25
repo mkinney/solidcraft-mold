@@ -20,19 +20,20 @@
         },
         "pour_hole": {
           "at": [
-            15.0,
-            10.0,
+            14.25,
+            21.75,
             13.0
           ],
           "diameter": 10.0
         },
-        "vents": 2
+        "vents": 2,
+        "notes": []
       }
     },
     "model": {
       "body_count": 4,
       "total": {
-        "volume_mm3": 83496.27216624262
+        "volume_mm3": 83491.9968988439
       }
     }
   }

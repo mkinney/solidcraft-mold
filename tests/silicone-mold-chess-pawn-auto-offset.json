@@ -1,0 +1,20 @@
+{
+  "entry": "silicone-mold",
+  "design": "chess-pawn.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Chess pawn, with a 5 mm silicone layer (24.025 ml, about 30 g to mix).",
+        "shell_method": "offset",
+        "host_calls": 62
+      }
+    },
+    "model": {
+      "body_count": 7,
+      "total": {
+        "volume_mm3": 267597.81877234
+      }
+    }
+  }
+}

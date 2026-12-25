@@ -1,0 +1,30 @@
+{
+  "entry": "silicone-mold",
+  "design": "stepped-block.sc",
+  "params": {
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Stepped",
+        "index": 6
+      }
+    ],
+    "support_offset": 3,
+    "support_insert": false,
+    "doors": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Stepped, with a 5 mm silicone layer (44.817 ml, about 55 g to mix).",
+        "notes": []
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 288064.022132021
+      }
+    }
+  }
+}

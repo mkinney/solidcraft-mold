@@ -1,0 +1,14 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Plug"
+    ],
+    "bed_depth": 25
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the mold is 30 mm tall and the former draws 25 mm deep at most"
+  }
+}

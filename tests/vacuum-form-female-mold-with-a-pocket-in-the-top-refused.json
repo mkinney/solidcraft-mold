@@ -1,0 +1,14 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Plug"
+    ],
+    "kind": "female"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "leaves a loose piece of mold"
+  }
+}

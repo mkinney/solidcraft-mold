@@ -1,0 +1,71 @@
+{
+  "entry": "silicone-mold",
+  "design": "channel-23-wide.sc",
+  "params": {
+    "shell_method": "offset",
+    "silicone_wall": 10,
+    "support_style": "plate",
+    "pour_diameter": 8,
+    "vents": 0,
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Channel",
+        "index": 6
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "comes_out": "-X",
+            "face": 6,
+            "kind": "support insert",
+            "pegs": 0,
+            "silicone_mm": 10.0
+          }
+        ],
+        "vents": 0,
+        "notes": [],
+        "host_calls": 45
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Channel",
+          "closed": true,
+          "volume_mm3": 103800.0
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 133410.615
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 271015.627
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 5400.0
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 322320.114
+        }
+      ]
+    }
+  }
+}

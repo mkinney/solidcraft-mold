@@ -1,0 +1,65 @@
+{
+  "entry": "injection-mold",
+  "design": "housing-high-slot.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "from": "both inserts",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 3.513,
+            "angle_pin": {
+              "diameter": 4.0,
+              "opening_mm": 13.109
+            },
+            "heel": {
+              "from_height": 10.0
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Housing",
+          "volume_mm3": 11725.538892
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 145463.468405
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 182768.066677
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 1445.935278,
+          "bbox": {
+            "min": [
+              -6.595313,
+              17.663852,
+              9.226
+            ],
+            "max": [
+              6.595313,
+              35.1,
+              21.226
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

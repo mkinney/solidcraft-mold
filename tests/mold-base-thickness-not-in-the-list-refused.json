@@ -1,0 +1,12 @@
+{
+ "entry": "mold-base",
+ "design": "empty.sc",
+ "params": {
+  "stock_table": "A\tX-1\tB\tRiser\tEnd\n39\t17\t41\t71\t1\n47\t23\t53\t83\t1\n61\t\t59\t\t1\n",
+  "plate_a_pick": "40"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "40 mm is not in the list under `A`: pick one of 39, 47, 61"
+ }
+}

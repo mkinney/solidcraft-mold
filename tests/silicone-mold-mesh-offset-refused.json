@@ -1,0 +1,11 @@
+{
+  "entry": "silicone-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {
+    "shell_method": "offset"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Exact offset takes 100 at most on a mesh"
+  }
+}

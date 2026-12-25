@@ -1,0 +1,17 @@
+{
+  "entry": "injection-mold",
+  "design": "handle-with-a-covered-hole.sc",
+  "params": {
+    "body": [
+      "Grip"
+    ],
+    "insert": [
+      "Handle"
+    ],
+    "insert_material": "plastic"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "close in an empty space between them"
+  }
+}

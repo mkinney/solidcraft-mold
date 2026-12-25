@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":40,"width":40,"height":20,"corner":[0,0,0],"body_name":"Ledge block"}},
+ {"command":"solid.box","params":{"length":30,"width":30,"height":20,"corner":[15,15,15.7],"operation":"cut","targets":["Ledge block"]}}
+]}

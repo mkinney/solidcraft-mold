@@ -1,0 +1,13 @@
+{
+  "entry": "silicone-box",
+  "design": "cube-300.sc",
+  "params": {
+    "shape": "prism",
+    "gap": 2,
+    "box_wall": 0.8
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "too large for Projected prism"
+  }
+}

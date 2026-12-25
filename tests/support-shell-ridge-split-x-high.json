@@ -1,0 +1,39 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-ridge.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "X",
+    "ribs": "off",
+    "outline_density": "high"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "X",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 204482.444,
+            "shells": 1,
+            "pull": "-X"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 192393.725,
+            "shells": 1,
+            "pull": "+X"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

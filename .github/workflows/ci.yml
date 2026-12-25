@@ -73,22 +73,100 @@ jobs:
       - name: Check the dialogs
         run: python3 tools/dialog_check.py plugin.json
 
-      # Runs every case in tests/, in batches of at most 200 (the CLI takes 256 at most), each
-      # with a case for every entry. An entry without a case runs with its defaults; one whose
-      # defaults are not enough fails the run.
-      - name: Test
-        run: scripts/test.sh ./solidcraft-cli
-
-
       - uses: actions/upload-artifact@v4
         with:
           name: package
           path: dist/${{ env.PLUGIN_ID }}.zip
           if-no-files-found: error
 
+      # The built package for the test jobs, which run side by side.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built
+          path: dist/${{ env.PLUGIN_ID }}/
+          if-no-files-found: error
+
+  # Every case in tests/, dealt into four batches (each with a case for every entry, at most 200
+  # cases: the CLI takes 256 at most) that run side by side. An entry without a case runs with its
+  # defaults; one whose defaults are not enough fails the run. scripts/test.sh stops if the cases
+  # outgrow four batches: then add one to the matrix.
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3, 4]
+    name: test (batch ${{ matrix.batch }} of 4)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The package's id
+        run: echo "PLUGIN_ID=$(jq -r .id plugin.json)" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+          path: dist/${{ env.PLUGIN_ID }}
+
+      - name: Cache solidcraft-cli
+        id: cli
+        uses: actions/cache@v4
+        with:
+          path: solidcraft-cli
+          key: solidcraft-cli-${{ env.SOLIDCRAFT_VERSION }}-linux-x86_64
+
+      - name: Get solidcraft-cli
+        if: steps.cli.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="solidcraft-cli-$SOLIDCRAFT_VERSION-linux-x86_64"
+          gh release download "v$SOLIDCRAFT_VERSION" --repo tangency-labs/solidcraft --pattern "$name.tar.gz"
+          tar -xzf "$name.tar.gz" --strip-components=1 "$name/solidcraft-cli"
+          rm "$name.tar.gz"
+
+      - name: Test
+        run: scripts/test.sh ./solidcraft-cli 200 ${{ matrix.batch }}/4
+
+  # The pipe spool set, from its script and again with the tools: volumes, overlaps, openings.
+  sand-casting-set:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The package's id
+        run: echo "PLUGIN_ID=$(jq -r .id plugin.json)" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+          path: dist/${{ env.PLUGIN_ID }}
+
+      - name: Cache solidcraft-cli
+        id: cli
+        uses: actions/cache@v4
+        with:
+          path: solidcraft-cli
+          key: solidcraft-cli-${{ env.SOLIDCRAFT_VERSION }}-linux-x86_64
+
+      - name: Get solidcraft-cli
+        if: steps.cli.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="solidcraft-cli-$SOLIDCRAFT_VERSION-linux-x86_64"
+          gh release download "v$SOLIDCRAFT_VERSION" --repo tangency-labs/solidcraft --pattern "$name.tar.gz"
+          tar -xzf "$name.tar.gz" --strip-components=1 "$name/solidcraft-cli"
+          rm "$name.tar.gz"
+
+      - name: Check the sand casting set
+        run: python3 tools/check_pipe_spool_set.py ./solidcraft-cli
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, test, sand-casting-set]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

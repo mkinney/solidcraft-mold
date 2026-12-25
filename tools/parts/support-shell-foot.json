@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"diameter":20,"height":1,"base":[0,0,0],"axis":"Z","body_name":"Silicone"}},
+ {"command":"solid.cylinder","params":{"diameter":16,"height":18,"base":[0,0,1],"axis":"Z","operation":"join","targets":["Silicone"]}}
+]}

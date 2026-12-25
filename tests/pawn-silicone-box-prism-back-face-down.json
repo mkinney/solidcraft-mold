@@ -1,0 +1,42 @@
+{
+  "entry": "silicone-box",
+  "design": "pawn.sc",
+  "params": {
+    "shape": "prism",
+    "face_down": "+Y",
+    "gap": 5,
+    "box_wall": 3,
+    "floor": 4,
+    "halves": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shape": "prism",
+        "face_down": "+Y",
+        "fill_axis": "Y",
+        "fill_to": -19,
+        "silicone_thickness_mm": 5,
+        "inside_mm": [
+          51.6,
+          38.6,
+          33
+        ],
+        "inside_area_mm2": 1465.14,
+        "silicone_ml": 38.9,
+        "silicone_g": 43,
+        "box": [
+          "Pour box",
+          "Pour box (1)"
+        ],
+        "prism_grid_mm": 0.2
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 38246.6215892507
+      }
+    }
+  }
+}

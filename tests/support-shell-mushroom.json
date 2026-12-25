@@ -1,0 +1,37 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-mushroom.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "Z"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Z",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 34239.519,
+            "shells": 1,
+            "pull": "-Z"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 6387.011,
+            "shells": 1,
+            "pull": "+Z"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

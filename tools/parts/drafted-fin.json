@@ -1,0 +1,46 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Fin side"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.2,
+      0
+     ],
+     [
+      0.2,
+      0
+     ],
+     [
+      0.15,
+      40
+     ],
+     [
+      -0.15,
+      40
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 60,
+    "body_name": "Drafted fin"
+   }
+  }
+ ]
+}

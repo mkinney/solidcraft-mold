@@ -1,0 +1,38 @@
+{
+  "entry": "silicone-mold",
+  "design": "thin-tray.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false,
+    "shell_method": "prism"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Thin tray, with a 5 mm silicone layer (402.603 ml, about 488 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "pour_hole": {
+          "at": [
+            -1.75,
+            52.413,
+            33.0
+          ],
+          "diameter": 10.0
+        },
+        "vents": 2,
+        "notes": [
+          "simplified prism layer: grown from the part's shadow across the pull, so it keeps the layer thickness at the widest silhouette and uses more silicone where the part narrows or is hollow",
+          "the silicone was cut into 2 separate pieces (134.5 ml split off): the mold as made cannot be poured or released as one piece; open the enclosed space to the outside or add a core; the 268.1 ml piece has no pour hole and no vent: to fill every piece, set Exposed face to Top (+Z) and turn Base / floor over the exposed face off"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 908202.3908642596
+      }
+    }
+  }
+}

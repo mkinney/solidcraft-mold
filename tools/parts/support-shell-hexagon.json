@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"name":"P","plane":{"x_dir":[1,0,0],"y_dir":[0,1,0]}}},
+ {"command":"sketch.polygon.inscribed","params":{"center":[0,0],"radius":70,"sides":6,"sketch":"P"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"sketch":"P","distance":40,"body_name":"Silicone"}}
+]}

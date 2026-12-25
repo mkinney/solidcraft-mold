@@ -1,0 +1,20 @@
+{
+  "entry": "silicone-mold",
+  "design": "conical-pit.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Pit, with a 5 mm silicone layer (36.194 ml, about 44 g to mix).",
+        "host_calls": 46,
+        "shell_method": "offset"
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 267258.69571309723
+      }
+    }
+  }
+}

@@ -178,6 +178,15 @@ def blow_mold():
     return i
 
 
+def vacuum_form():
+    # A male plug (blue) on its base, the sheet (thin, light) drawn down over it and the base.
+    i = Icon("Vacuum form", 2.6, 32, 26)
+    i.box(0, 0, -6, 16, 16, 3)                                    # the base
+    i.box(4, 4, -3, 8, 8, 6, faces=(A1, A2, A3))                  # the plug
+    i.box(0, 0, 4.2, 16, 16, 0.6)                                 # the sheet above, coming down
+    return i
+
+
 def sand_frames():
     # The cope lifted off the drag, both open frames, the drag full of sand with the part (blue)
     # in it, and a lock on the near side: two blocks on the drag, the tongue on the cope.
@@ -279,13 +288,45 @@ def support_shell():
     return i
 
 
+def mold_base():
+    # A mold base opened: clamp plate, two risers and the B plate below with its guide pins (blue)
+    # standing in it, and the A plate lifted off.
+    i = Icon("Mold base", 2.6, 32, 26)
+    i.box(0, 0, -14, 13, 13, 2)                                 # bottom clamp plate
+    i.box(0, 0, -12, 3, 13, 4)                                  # risers
+    i.box(10, 0, -12, 3, 13, 4)
+    i.box(0, 0, -8, 13, 13, 5)                                  # B plate
+    for x, y in ((1.5, 1.5), (9.5, 1.5), (1.5, 9.5), (9.5, 9.5)):
+        i.box(x, y, -3, 2, 2, 4, faces=(A1, A2, A3))            # guide pins
+    i.box(0, 0, 5, 13, 13, 5)                                   # A plate, lifted
+    return i
+
+
+def check_part():
+    # The part (blue) under a magnifying glass: looked at before any mold is made.
+    i = Icon("Check the part first", 2.7, 32, 27)
+    i.box(0, 0, -8, 12, 12, 7, faces=(A1, A2, A3))
+    cx, cy = i.p(8, 8, 3)
+    ring = [(cx + 13 * math.cos(2 * math.pi * k / 20), cy + 13 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+    c = math.cos(math.radians(45))
+    x, y, w = cx + 13 * c, cy + 13 * c, 2.2
+    grip = [(x + w * c, y - w * c), (x + 13 + w * c, y + 13 - w * c), (x + 13 - w * c, y + 13 + w * c), (x - w * c, y + w * c)]
+    i.path(grip, 'fill="%s"' % P3)
+    i.path(grip, STROKE % INK)
+    i.path(ring, 'fill="%s"' % P1)
+    i.path(ring, STROKE % INK)
+    # A tick in the glass.
+    i.path([(cx - 5.5, cy), (cx - 1.5, cy + 4.5), (cx + 6, cy - 5)], STROKE % A3, close=False)
+    return i
+
 
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "icons")
     os.makedirs(out, exist_ok=True)
     for name, make in (("injection-mold", injection), ("casting-mold", casting), ("silicone-box", silicone), ("modular-box", modular), ("mold-ports", mold_ports),
-                         ("blow-mold", blow_mold), ("sand-frames", sand_frames), ("sand-core", sand_core), ("shell-mold", shell),
-                         ("color-amounts", color_amounts), ("support-shell", support_shell)):
+                         ("blow-mold", blow_mold), ("vacuum-form", vacuum_form), ("sand-frames", sand_frames), ("sand-core", sand_core), ("shell-mold", shell),
+                         ("color-amounts", color_amounts), ("support-shell", support_shell), ("check-part", check_part),
+                         ("mold-base", mold_base)):
         with open(os.path.join(out, name + ".svg"), "w") as f:
             f.write(make().svg())
 

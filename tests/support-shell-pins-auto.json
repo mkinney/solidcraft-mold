@@ -1,0 +1,35 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-pins.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Z",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 34190.623,
+            "shells": 1,
+            "pull": "-Z"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 87207.888,
+            "shells": 1,
+            "pull": "+Z"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "entry": "injection-mold",
+  "design": "block-high-side-hole.sc",
+  "params": {
+    "parting": "middle",
+    "wall": 36,
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 11.313,
+            "heel": {
+              "from_height": 20.2
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 47717.256661
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 669991.445568
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 675162.608968
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 4232.001292
+        }
+      ]
+    }
+  }
+}

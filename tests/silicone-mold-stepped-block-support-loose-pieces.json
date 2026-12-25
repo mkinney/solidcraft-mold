@@ -1,0 +1,52 @@
+{
+  "entry": "silicone-mold",
+  "design": "stepped-block.sc",
+  "params": {
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Stepped",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "notes": [
+          "the top half of the mold is in more than one piece, or may hold a closed hollow: look at it before printing, as a loose piece will not stay in place and a closed hollow stops the part being released"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Stepped",
+          "closed": true,
+          "volume_mm3": 24600.0
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 104846.823
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 44488.716
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 34826.365
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 78439.16
+        }
+      ]
+    }
+  }
+}

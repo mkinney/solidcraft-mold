@@ -1,0 +1,77 @@
+{
+  "entry": "silicone-mold",
+  "design": "big-block.sc",
+  "params": {
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Big block",
+        "index": 0
+      },
+      {
+        "type": "face",
+        "body": "Big block",
+        "index": 1
+      },
+      {
+        "type": "face",
+        "body": "Big block",
+        "index": 2
+      },
+      {
+        "type": "face",
+        "body": "Big block",
+        "index": 3
+      }
+    ],
+    "peg_lock": "both",
+    "keys": false,
+    "doors": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "doors": [],
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "kind": "support insert",
+            "comes_out": "+Z",
+            "silicone_mm": 5,
+            "pegs": 12
+          },
+          {
+            "body": "Support insert 2",
+            "kind": "support insert",
+            "comes_out": "+Y",
+            "silicone_mm": 5,
+            "pegs": 12
+          },
+          {
+            "body": "Support insert 3",
+            "kind": "support insert",
+            "comes_out": "-X",
+            "silicone_mm": 5,
+            "pegs": 12
+          },
+          {
+            "body": "Support insert 4",
+            "kind": "support insert",
+            "comes_out": "-Y",
+            "silicone_mm": 5,
+            "pegs": 4
+          }
+        ],
+        "vents": 2,
+        "host_calls": 248
+      }
+    },
+    "model": {
+      "body_count": 8,
+      "total": {
+        "volume_mm3": 1710937.914474037
+      }
+    }
+  }
+}

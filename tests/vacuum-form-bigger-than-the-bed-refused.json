@@ -1,0 +1,15 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Plug"
+    ],
+    "bed_length": 100,
+    "bed_width": 100
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the mold is 110 x 90 mm across and the bed takes 100 x 100 mm"
+  }
+}

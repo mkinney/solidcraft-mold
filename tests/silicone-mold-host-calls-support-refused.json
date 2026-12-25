@@ -33,6 +33,6 @@
   },
   "expect": {
     "error": "invalid_input",
-    "message": "more than the 256 it may make"
+    "message": "this mold needs too many commands for one run, more than the 256 it may make: pick fewer supported faces or pegs, use a simpler peg lock or clamped roots, set fewer pieces, turn off doors/keys/lid, or use the exact offset's thinner support options; or set fewer vents. Nothing was changed"
   }
 }

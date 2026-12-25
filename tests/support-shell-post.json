@@ -1,0 +1,29 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-post.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "form",
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 39398.883,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 72038.8832589043
+      }
+    }
+  }
+}

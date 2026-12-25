@@ -1,0 +1,40 @@
+{
+  "entry": "silicone-mold",
+  "design": "wedge.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Wedge",
+        "index": 0
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [],
+        "support": {
+          "footprint": "plate"
+        },
+        "silicone": {
+          "body": "Silicone",
+          "ml": 13.548
+        }
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 104174.07978340128
+      }
+    }
+  }
+}

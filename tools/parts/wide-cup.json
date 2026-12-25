@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"diameter":180,"height":150,"base":[0,0,0],"axis":[0,0,1],"body_name":"Wide cup"}},
+ {"command":"solid.cylinder","params":{"diameter":174,"height":150,"base":[0,0,3],"axis":[0,0,1],"operation":"cut","targets":["Wide cup"]}}
+]}

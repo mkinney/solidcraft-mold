@@ -1,0 +1,82 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 70,
+    "width": 40,
+    "height": 6,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Two tubes"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 20,
+    "height": 20,
+    "base": [
+     20,
+     20,
+     5
+    ],
+    "operation": "join",
+    "targets": [
+     "Two tubes"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 20,
+    "height": 20,
+    "base": [
+     50,
+     20,
+     5
+    ],
+    "operation": "join",
+    "targets": [
+     "Two tubes"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 17,
+    "height": 20,
+    "base": [
+     20,
+     20,
+     6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Two tubes"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 17,
+    "height": 20,
+    "base": [
+     50,
+     20,
+     6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Two tubes"
+    ]
+   }
+  }
+ ]
+}

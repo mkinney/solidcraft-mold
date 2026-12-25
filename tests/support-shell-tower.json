@@ -1,0 +1,27 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-tower.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "shell_wall": 2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "form",
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 14552.579,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

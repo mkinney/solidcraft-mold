@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Profile"}},
+ {"command":"sketch.line","params":{"points":[[-13,-10],[35,-10],[35,0],[0,0],[0,35],[-7,42],[-13,42]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":60,"body_name":"Stand"}}
+]}

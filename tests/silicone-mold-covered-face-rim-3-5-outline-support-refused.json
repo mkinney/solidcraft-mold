@@ -1,0 +1,24 @@
+{
+  "entry": "silicone-mold",
+  "design": "covered-face-rim-3-5.sc",
+  "params": {
+    "shell_method": "outline",
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 0
+      }
+    ],
+    "support_style": "plate",
+    "support_depth": 1.5
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "supported face 1 has too little mold behind it for a backing insert: the silicone round what rises from the face fills the space behind it. Turn Backing insert off, set Support insert style to Monolithic block, or pick another face"
+  }
+}

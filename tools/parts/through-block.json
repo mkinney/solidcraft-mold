@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":50,"width":50,"height":30,"corner":[0,0,0],"body_name":"Through block"}},
+ {"command":"solid.box","params":{"length":24,"width":24,"height":40,"corner":[13,13,-5],"operation":"cut","targets":["Through block"]}}
+]}

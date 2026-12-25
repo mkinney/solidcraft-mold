@@ -1,0 +1,40 @@
+{
+  "entry": "silicone-mold",
+  "design": "l-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "L block",
+        "index": 2
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate",
+    "exposed_face": "-X"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "notes": [
+          "the rectangle round supported face 2 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast"
+        ],
+        "host_calls": 46,
+        "silicone": {
+          "ml": 26.709
+        },
+        "inserts": []
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 174829.55534783588
+      }
+    }
+  }
+}

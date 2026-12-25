@@ -14,6 +14,7 @@
 //! that hole as a solid. `solid.shell` and `solid.offset_face` refuse many rounded parts.
 
 use crate::casting::{self, flag, num, positive};
+use crate::check::{self, Asked, Check, Kind, Own};
 use crate::craft::plugin::types::PluginError;
 use crate::features;
 use crate::host::{self, run, step};
@@ -53,6 +54,8 @@ pub struct Options {
     pub part_wall: f64,
     pub density: f64,
     pub draft: f64,
+    /// Ask Moldability about the part (#16).
+    pub check_first: bool,
     pub show_draft: bool,
     pub hide_part: bool,
     pub lay_out: bool,
@@ -84,6 +87,7 @@ impl Options {
             part_wall: positive(p, "part_wall", 2.0)?,
             density: positive(p, "density", DENSITY)?,
             draft: num(p, "draft_angle", 1.0).clamp(0.0, 30.0),
+            check_first: flag(p, "check_first", true),
             show_draft: flag(p, "show_draft", false),
             hide_part: flag(p, "hide_part", true),
             lay_out: flag(p, "lay_out", false),
@@ -380,6 +384,11 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         parting
     };
     let undercuts = survey.undercuts(|_, _| parting);
+    let at = check::on_part(parting, bounds.min[2], bounds.max[2], 0.0);
+    let mut first = Check::new(o.check_first, Asked { parts: vec![(part.clone(), at)], frame: f, kind: Kind::Poured, own: if hollow { Own::HollowFilled } else { Own::AsAsked }, draft: Some(o.draft) }, |_, at, _| {
+        check::seen_flat(&local, &bounds, parting, (f, 0.0), 1, at)
+    });
+    first.run(0.25, 100)?;
 
     step(0.3, "Growing the part by the wall")?;
     let mold = solid_of(part, &cavity, o.wall, min, max, "Shell mold")?;
@@ -498,7 +507,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let size = corner(&all.max);
     let base = corner(&all.min);
     let size = [0, 1, 2].map(|i| r(size[i] - base[i]));
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made {top} and {bottom}, a {} mm shell round {part}, {} x {} x {} mm with its flange, opening along {}. Charge about {} cm³ ({} g) of resin (an estimate, give or take about {} %).",
             r(o.wall), size[0], size[1], size[2], f.axis_name(), volume_cm3, weight_g, TOLERANCE
@@ -521,7 +530,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "draft": draft_reply,
         "host_calls": host::calls(),
         "notes": notes,
-    }))
+    });
+    first.tell(&mut reply, &check::none_taken);
+    Ok(reply)
 }
 
 #[cfg(test)]

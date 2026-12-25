@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Check the part first</title>
+  <path d="M4.00 42.53L32.00 58.69L32.00 39.83L4.00 23.67Z" fill="#328bd3"/>
+  <path d="M60.00 42.53L32.00 58.69L32.00 39.83L60.00 23.67Z" fill="#236ead"/>
+  <path d="M32.00 7.50L60.00 23.67L32.00 39.83L4.00 23.67Z" fill="#b9ddf8"/>
+  <path d="M32.00 7.50L60.00 23.67L60.00 42.53L32.00 58.69L4.00 42.53L4.00 23.67Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M4.00 23.67L32.00 39.83L60.00 23.67" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.00 39.83L32.00 58.69" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.73 25.90L55.70 38.87L52.59 41.98L39.62 29.00Z" fill="#8e9faf"/>
+  <path d="M42.73 25.90L55.70 38.87L52.59 41.98L39.62 29.00Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.97 18.28L44.34 22.29L42.50 25.90L39.63 28.77L36.01 30.62L32.00 31.25L27.99 30.62L24.37 28.77L21.50 25.90L19.66 22.29L19.03 18.28L19.66 14.27L21.50 10.65L24.37 7.78L27.99 5.94L32.00 5.31L36.01 5.94L39.63 7.78L42.50 10.65L44.34 14.27Z" fill="#e2e8ef"/>
+  <path d="M44.97 18.28L44.34 22.29L42.50 25.90L39.63 28.77L36.01 30.62L32.00 31.25L27.99 30.62L24.37 28.77L21.50 25.90L19.66 22.29L19.03 18.28L19.66 14.27L21.50 10.65L24.37 7.78L27.99 5.94L32.00 5.31L36.01 5.94L39.63 7.78L42.50 10.65L44.34 14.27Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.51 18.28L30.50 22.77L37.99 13.29" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

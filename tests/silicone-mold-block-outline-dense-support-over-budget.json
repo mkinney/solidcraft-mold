@@ -1,0 +1,37 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "shell_method": "outline",
+    "outline_density": "high",
+    "silicone_wall": 4,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 1
+      },
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 2
+      },
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 3
+      },
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 4
+      }
+    ],
+    "support_style": "plate",
+    "pegs": false
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "this run needs about"
+  }
+}

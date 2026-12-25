@@ -66,15 +66,15 @@
         },
         {
           "name": "Core insert",
-          "volume_mm3": 182386.163353
+          "volume_mm3": 182400.721348
         },
         {
           "name": "Side action 1",
-          "volume_mm3": 1692.153039,
+          "volume_mm3": 1677.595044,
           "bbox": {
             "min": [
               -6.5953125,
-              17.5875,
+              17.769138,
               7.216
             ],
             "max": [

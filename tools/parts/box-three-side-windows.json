@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":40,"height":50,"corner":[-30.0,-20.0,0],"body_name":"Part"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,0]],"thickness":2.0,"body":"Part"}},
+ {"command":"solid.box","params":{"length":8.0,"width":5,"height":6.0,"corner":[-4.0,16,32.0],"operation":"cut","targets":["Part"]}},
+ {"command":"solid.box","params":{"length":8.0,"width":5,"height":6.0,"corner":[-4.0,-21,17.0],"operation":"cut","targets":["Part"]}},
+ {"command":"solid.box","params":{"length":5,"width":8.0,"height":6.0,"corner":[26,-4.0,9.0],"operation":"cut","targets":["Part"]}}
+]}

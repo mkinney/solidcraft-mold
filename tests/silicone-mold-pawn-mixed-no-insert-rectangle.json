@@ -1,0 +1,50 @@
+{
+  "entry": "silicone-mold",
+  "design": "pawn.sc",
+  "params": {
+    "silicone_wall": 5,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Pawn",
+        "index": 3
+      },
+      {
+        "type": "face",
+        "body": "Pawn",
+        "index": 1
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [],
+        "support": {
+          "footprint": "plate"
+        },
+        "silicone": {
+          "body": "Silicone",
+          "ml": 25.42
+        },
+        "notes": [
+          "the rectangle round supported face 3 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast",
+          "Rectangular is for flat faces: the extra silicone over the curved ones follows the face, and is thicker where a rectangle covers one",
+          "the part has undercuts (top half near [-8.313,-1.313,0.0]): the flexible silicone can pull past them, but the rigid mother mold can lock there: try another Opens along or parting, turn on Doors, or split the part"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 236993.29149123625
+      }
+    }
+  }
+}

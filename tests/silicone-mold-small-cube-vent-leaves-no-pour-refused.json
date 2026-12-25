@@ -1,0 +1,19 @@
+{
+  "entry": "silicone-mold",
+  "design": "small-cube.sc",
+  "params": {
+    "silicone_wall": 5,
+    "keys": false,
+    "vents_at": [
+      [
+        2.5,
+        2.5,
+        20
+      ]
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "no high point left for the pour hole is at least 11.5 mm from every picked vent"
+  }
+}

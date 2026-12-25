@@ -1,0 +1,24 @@
+{
+  "entry": "casting-mold",
+  "design": "pipe-spool-set.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "`Casting`",
+    "model": {
+      "body_count": 10,
+      "bodies": [
+        {"name": "Casting", "volume_mm3": 983623.484},
+        {"name": "Core", "volume_mm3": 980755.776},
+        {"name": "Core box top", "volume_mm3": 743744.748},
+        {"name": "Core box bottom", "volume_mm3": 759234.576},
+        {"name": "Drag pattern", "volume_mm3": 1121059.14},
+        {"name": "Drag flask", "volume_mm3": 3919990.547},
+        {"name": "Cope flask", "volume_mm3": 3920113.45},
+        {"name": "Drag sand", "volume_mm3": 15103158.412},
+        {"name": "Cope sand", "volume_mm3": 15088106.67},
+        {"name": "Cope pattern", "volume_mm3": 1136110.882}
+      ]
+    }
+  }
+}

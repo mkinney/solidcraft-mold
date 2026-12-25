@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"diameter":38,"height":11,"body_name":"Flange on a shaft"}},
+ {"command":"solid.cylinder","params":{"diameter":20,"height":190,"base":[0,0,2],"operation":"join","targets":["Flange on a shaft"]}}
+]}

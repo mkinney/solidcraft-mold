@@ -1,0 +1,21 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "-Z",
+    "floor_thickness": 12,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 5
+      }
+    ],
+    "support_style": "plate"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "supported face 1 is on the exposed side of the part, where there is no silicone over it for an insert to back: turn Backing insert off, or pick another face"
+  }
+}

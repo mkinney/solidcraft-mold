@@ -1,0 +1,33 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-hexagon.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "form",
+        "ribs": {
+          "count": 16,
+          "mode": "auto"
+        },
+        "pieces": [
+          {
+            "name": "Support shell",
+            "volume_mm3": 139922.954,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 649145.8918150719
+      }
+    }
+  }
+}

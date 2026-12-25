@@ -1,0 +1,34 @@
+{
+  "entry": "silicone-mold",
+  "design": "l-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": true,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "L block",
+        "index": 0
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 6,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "silicone": {
+          "ml": 33.789
+        },
+        "notes": [
+          "a key left out where the thicker silicone over a supported face reaches it: set Change in silicone over supported faces to 2.1 mm or less to keep it"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4
+    }
+  }
+}

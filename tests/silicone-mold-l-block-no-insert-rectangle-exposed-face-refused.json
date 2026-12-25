@@ -1,0 +1,24 @@
+{
+  "entry": "silicone-mold",
+  "design": "l-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "L block",
+        "index": 2
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate",
+    "exposed_face": "+Z"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "lies on the exposed side, which has no silicone to add to"
+  }
+}

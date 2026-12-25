@@ -1,0 +1,27 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false,
+    "vents_at": [
+      [
+        5,
+        -2.5,
+        13
+      ],
+      [
+        5,
+        -2.5,
+        13
+      ]
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the vent point (5, -2.5, 13) and the vent point (5, -2.5, 13) would open into one hole: seen from the +Z side their centres must be at least 3 mm apart"
+  }
+}

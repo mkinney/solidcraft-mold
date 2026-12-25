@@ -1,0 +1,39 @@
+{
+  "entry": "silicone-mold",
+  "design": "round-corner-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Round corner block",
+        "index": 3
+      },
+      {
+        "type": "face",
+        "body": "Round corner block",
+        "index": 9
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "silicone": {
+          "ml": 78.753
+        },
+        "notes": [
+          "Rectangular is for flat faces: the extra silicone over the curved ones follows the face, and is thicker where a rectangle covers one"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4
+    }
+  }
+}

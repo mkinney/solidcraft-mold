@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.cone","params":{"radius":25,"top_radius":22,"height":40,"base":[0,0,0],"axis":[0,0,1],"body_name":"Cone"}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":20,"base":[10,18,28],"axis":[0,1,0],"operation":"cut","targets":["Cone"]}}
+]}

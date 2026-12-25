@@ -1,0 +1,37 @@
+{
+  "entry": "silicone-box",
+  "design": "small-cube.sc",
+  "params": {
+    "shape": "prism",
+    "gap": 40
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shape": "prism",
+        "face_down": "-Z",
+        "fill_axis": "Z",
+        "fill_to": 45,
+        "silicone_thickness_mm": 40,
+        "prism_grid_mm": 1,
+        "inside_mm": [
+          88,
+          88,
+          45
+        ],
+        "inside_area_mm2": 6446,
+        "silicone_ml": 289.9,
+        "silicone_g": 319,
+        "box": [
+          "Pour box"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 94837.99999999997
+      }
+    }
+  }
+}

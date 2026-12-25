@@ -3,7 +3,7 @@
   "id": "solidcraft-mold",
   "name": "MoldCraft",
   "kind": "plugin",
-  "version": "0.13.0",
+  "version": "0.19.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.68.0",
   "summary": "Makes the mold round your part: injection molds with slides and curved partings, casting molds, silicone pour boxes, silicone molds in a rigid mother mold, and a support shell for a finished silicone.",

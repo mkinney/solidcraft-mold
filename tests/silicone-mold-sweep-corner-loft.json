@@ -10,9 +10,9 @@
   "expect": {
     "reply": {
       "result": {
-        "summary": "Made Mold top and Mold bottom round Sweep corner, with a 4 mm silicone layer (7.812 ml, about 10 g to mix).",
+        "summary": "Made Mold top and Mold bottom round Sweep corner, with a 4 mm silicone layer (7.895 ml, about 10 g to mix).",
         "shell_method": "loft",
-        "host_calls": 128,
+        "host_calls": 124,
         "outline": {
           "density": "standard",
           "slabs": 20,
@@ -24,7 +24,7 @@
     "model": {
       "body_count": 4,
       "total": {
-        "volume_mm3": 68651.199999999983
+        "volume_mm3": 68651.2
       }
     }
   }

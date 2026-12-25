@@ -1,0 +1,18 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "port_depth": "through",
+    "pour_at": [
+      [
+        1000,
+        1000,
+        0
+      ]
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the pour point (1000, 1000, 0) is beside the mold: seen from the +Z side its 10 mm hole would miss it. Pick a point over the mold for Pour spout at, or leave Pour spout at empty for an automatic one"
+  }
+}

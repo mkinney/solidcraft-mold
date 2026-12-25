@@ -1,0 +1,35 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-posts.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Y",
+        "finger_notches": 2,
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "volume_mm3": 26078.088,
+            "shells": 1,
+            "pull": "-Y"
+          },
+          {
+            "name": "Support shell B",
+            "volume_mm3": 26306.362,
+            "shells": 1,
+            "pull": "+Y"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

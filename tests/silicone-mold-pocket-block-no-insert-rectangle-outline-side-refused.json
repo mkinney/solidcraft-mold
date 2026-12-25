@@ -1,0 +1,27 @@
+{
+  "entry": "silicone-mold",
+  "design": "pocket-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Pocket block",
+        "index": 0
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate",
+    "shell_method": "outline",
+    "pull": "X",
+    "parting": "height",
+    "parting_height": 32
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "a piece of the mold comes loose, where nothing holds it for the pour: set Reinforcement footprint to Tight"
+  }
+}

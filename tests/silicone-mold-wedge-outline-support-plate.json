@@ -19,7 +19,7 @@
   "expect": {
     "reply": {
       "result": {
-        "summary": "Made Mold top and Mold bottom round Wedge, with a 4 mm silicone layer (13.565 ml, about 17 g to mix).",
+        "summary": "Made Mold top and Mold bottom round Wedge, with a 4 mm silicone layer (12.016 ml, about 15 g to mix).",
         "inserts": [
           {
             "body": "Support insert 1",
@@ -34,7 +34,7 @@
     "model": {
       "body_count": 5,
       "total": {
-        "volume_mm3": 119837.41709672241
+        "volume_mm3": 119837.41709672243
       }
     }
   }

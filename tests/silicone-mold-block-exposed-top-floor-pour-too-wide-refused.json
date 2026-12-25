@@ -1,0 +1,17 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 3,
+    "keys": false,
+    "shell_wall": 15,
+    "pour_diameter": 24
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the best point found on the silicone beside the part leaves only 24% of the 24 mm pour hole opening into silicone"
+  }
+}

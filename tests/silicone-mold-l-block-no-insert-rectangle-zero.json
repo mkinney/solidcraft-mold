@@ -1,0 +1,43 @@
+{
+  "entry": "silicone-mold",
+  "design": "l-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "L block",
+        "index": 2
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 0,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [],
+        "support": {
+          "footprint": "tight"
+        },
+        "silicone": {
+          "body": "Silicone",
+          "ml": 25.808
+        },
+        "notes": [
+          "Rectangular changed nothing: without a backing insert it needs Change in silicone over supported faces above 0.05 mm"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 220316.33574974257
+      }
+    }
+  }
+}

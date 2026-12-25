@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":16,"height":16,"corner":[-50,-8,-8],"operation":"new","body_name":"Handle"}},
+ {"command":"solid.box","params":{"length":44,"width":22,"height":22,"corner":[-22,-11,-11],"operation":"new","body_name":"Grip"}},
+ {"command":"solid.box","params":{"length":44,"width":16,"height":16,"corner":[-22,-8,-8],"operation":"cut","targets":["Grip"]}},
+ {"command":"solid.cylinder","params":{"diameter":5,"height":12,"base":[0,8,4],"axis":"Y","operation":"cut","targets":["Grip"]}}
+]}

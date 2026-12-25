@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":300,"width":180,"height":30,"corner":[-150,-90,0],"body_name":"Box"}},
+ {"command":"solid.box","params":{"length":15,"width":2.5,"height":2,"corner":[-7.5,89.5,4],"operation":"join","targets":["Box"]}}
+]}

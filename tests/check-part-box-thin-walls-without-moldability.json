@@ -1,0 +1,17 @@
+{
+  "entry": "check-part",
+  "design": "box-thin-walls.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "checked": false,
+        "status": "missing",
+        "findings": []
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

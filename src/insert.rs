@@ -1,4 +1,6 @@
-//! Insert molding (#24): plastic molded round a metal part laid in the mold by hand.
+//! Insert molding (#24): plastic molded round a metal part laid in the mold by hand. Overmolding is
+//! the same with a plastic part molded before (the first shot, the substrate) as the insert: a
+//! second plastic molded onto it, a soft grip on a handle, say.
 //!
 //! The part and the insert are joined into one working body, and the mold is made round that, so
 //! the parting, the undercuts and the side actions all see the insert. The mold then closes on the
@@ -14,6 +16,11 @@
 //! - for a round insert only (no source gives limits for other shapes): a boss round it at least
 //!   1.5 times its diameter, and plastic under it at least a sixth of its diameter (the same,
 //!   p. 18).
+//!
+//! Overmolding keeps the geometry and the checks that hold for any insert (held by the mold, and
+//! touching the part); the round insert's limits and the metal's notes are left out, and its notes
+//! say what is the user's to settle: which plastics bond (no pairs are named, as with printing
+//! materials, #43) and where the mold seals on the substrate.
 
 use crate::casting::Prepared;
 use crate::craft::plugin::types::PluginError;
@@ -38,9 +45,12 @@ const ROUND: f64 = 0.86;
 
 /// The part and the insert joined, ready to mold like a part: its cavity and mesh, with the
 /// volume of the plastic alone.
-pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64) -> Result<(Prepared, Insert), PluginError> {
+pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64, overmold: bool) -> Result<(Prepared, Insert), PluginError> {
     if part == insert {
-        return Err(invalid("insert", "pick the metal insert here, and the plastic part as the part"));
+        return Err(invalid(
+            "insert",
+            if overmold { "pick the first shot (the substrate) here, and the plastic molded over it as the part" } else { "pick the metal insert here, and the plastic part as the part" },
+        ));
     }
     let mi = host::measured(insert).map_err(|_| invalid("insert", format!("there is no body `{insert}`")))?;
     let (imin, imax, ivol) = host::solid_box_of(insert, &mi).map_err(|_| invalid("insert", format!("`{insert}` is not a closed solid: the insert must be one")))?;
@@ -53,10 +63,20 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64) -> Result<(P
     run("solid.combine", json!({"target": joined, "tools": [copy], "operation": "join"}))?;
     let mu = host::measured(&joined)?;
     let shells = mu["kernel"]["shells"].as_u64().unwrap_or(1);
+    let area = |m: &Value| m["area_mm2"].as_f64().unwrap_or(0.0);
     if shells > 1 {
+        // Apart, the two keep all their faces; touching, the faces they share are gone, and the
+        // second shell is a space the two close in between them (#80).
+        if area(&mu) < (area(&mp) + area(&mi)) * (1.0 - 1e-6) - 0.01 {
+            return Err(invalid(
+                "insert",
+                format!(
+                    "`{part}` and `{insert}` close in an empty space between them (a hole in one that the other covers, drawn empty), which the mold cannot reach to fill or hold: fill that hole in the drawing, or leave it open to the outside"
+                ),
+            ));
+        }
         return Err(invalid("insert", format!("`{insert}` does not touch `{part}`: place the insert where the plastic goes round it")));
     }
-    let area = |m: &Value| m["area_mm2"].as_f64().unwrap_or(0.0);
     // Shared faces count in neither body's outside: what is left of the insert's own area there
     // is its bare metal, where the mold closes on it.
     let bare = ((area(&mu) - area(&mp) + area(&mi)) / 2.0).max(0.0);
@@ -87,7 +107,7 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64) -> Result<(P
         .sum();
     let cells = cells as f64;
     let fill = cells * (du / fine as f64) * (dv / fine as f64) / (std::f64::consts::PI * d * d / 4.0);
-    let round = (du - dv).abs() <= 0.02 * d && fill >= ROUND;
+    let round = !overmold && (du - dv).abs() <= 0.02 * d && fill >= ROUND;
 
     // The insert's middle, and the part beyond its two ends there: plastic under it, or bare.
     let mid = [0, 1, 2].map(|i| (imin[i] + imax[i]) / 2.0);
@@ -130,23 +150,42 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64) -> Result<(P
 
     // No shrink allowance with an insert: growing the cavity would grow the steel that fills the
     // insert's holes too, so the insert would no longer go on it, and the plastic cannot shrink
-    // freely where it is molded onto the metal anyway.
+    // freely where it is molded onto the metal anyway. A substrate has shrunk already, as molded.
     let plastic = uvol - ivol;
     let free = (lu[1][0] - lu[0][0]).max(lu[1][1] - lu[0][1]);
-    if shrink > 0.0 {
+    if overmold {
+        if shrink > 0.0 {
+            notes.push(format!(
+                "overmolding: the {shrink}% shrink allowance is not applied, so the mold closes on `{insert}` as drawn; draw it to its size as molded, and where the second plastic is free to shrink, the part comes out up to {} mm smaller across",
+                plan::round(free * shrink / 100.0)
+            ));
+        }
         notes.push(format!(
-            "insert molding: the {shrink}% shrink allowance is not applied, so the mold closes on `{insert}` and fills its holes exactly as drawn; where the plastic is free to shrink, the part comes out up to {} mm smaller across",
-            plan::round(free * shrink / 100.0)
+            "overmolding parts flat (at the widest section unless another flat parting is chosen); `{insert}` is the first shot, molded before: make its own mold with Injection Mold on it alone"
+        ));
+        notes.push(format!(
+            "the mold seals on `{insert}`'s bare faces round the second plastic's edge: where that plastic must stop, give the substrate a clear edge to close on (a step or a groove), so it does not run on over a flat face"
+        ));
+        notes.push(
+            "the two plastics must bond to each other, or the second must lock on through holes or round edges of the first: which plastics bond, and how hot the first may get, is for their makers' data sheets to say; lay the first shot in clean and dry, with the press open and its guard's rules followed".into(),
+        );
+    } else {
+        if shrink > 0.0 {
+            notes.push(format!(
+                "insert molding: the {shrink}% shrink allowance is not applied, so the mold closes on `{insert}` and fills its holes exactly as drawn; where the plastic is free to shrink, the part comes out up to {} mm smaller across",
+                plan::round(free * shrink / 100.0)
+            ));
+        }
+        notes.push(format!(
+            "insert molding parts flat (at the widest section unless another flat parting is chosen); draw `{insert}` to its measured size, and machine the pins that fill its holes to a sliding fit"
+        ));
+        notes.push(format!(
+            "lay `{insert}` in only with the press open and its guard's rules followed; it must be clean and free of oil, of brass, stainless or plated steel (raw steel can rust) (DSM, Designing for Performance and Value, p. 25); the plastic shrinks round it and stays under stress, which can crack it later, acetal more than nylon (DuPont, p. 17)"
         ));
     }
-    notes.push(format!(
-        "insert molding parts flat (at the widest section unless another flat parting is chosen); draw `{insert}` to its measured size, and machine the pins that fill its holes to a sliding fit"
-    ));
-    notes.push(format!(
-        "lay `{insert}` in only with the press open and its guard's rules followed; it must be clean and free of oil, of brass, stainless or plated steel (raw steel can rust) (DSM, Designing for Performance and Value, p. 25); the plastic shrinks round it and stays under stress, which can crack it later, acetal more than nylon (DuPont, p. 17)"
-    ));
     let report = json!({
         "body": insert,
+        "material": if overmold { "plastic" } else { "metal" },
         "volume_cm3": plan::round(ivol / 1000.0),
         "bare_area_mm2": plan::round(bare),
         "round": round,

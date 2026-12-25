@@ -1,0 +1,70 @@
+{
+  "entry": "injection-mold",
+  "design": "cone-shallow-side-hole.sc",
+  "params": {
+    "shrink": 0,
+    "keys": false,
+    "bolts": false,
+    "cooling": false,
+    "ejectors": 0,
+    "wall": 30
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "from": "both inserts",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 7.267,
+            "heel": {
+              "angle_deg": 17.0,
+              "from_height": 1.531,
+              "width_mm": 8.7
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Cone",
+          "volume_mm3": 69420.403087
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 853702.670812
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 419840.466937
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 6978.533677,
+          "bbox": {
+            "min": [
+              3.24375,
+              18.0,
+              0.844566
+            ],
+            "max": [
+              15.24375,
+              55.0,
+              34.001271
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

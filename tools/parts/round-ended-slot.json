@@ -1,0 +1,67 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 40,
+    "height": 15,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Slotted plate"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 12,
+    "width": 10,
+    "height": 11,
+    "corner": [
+     14,
+     15,
+     5
+    ],
+    "operation": "cut",
+    "targets": [
+     "Slotted plate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 10,
+    "height": 11,
+    "base": [
+     14,
+     20,
+     5
+    ],
+    "operation": "cut",
+    "targets": [
+     "Slotted plate"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 10,
+    "height": 11,
+    "base": [
+     26,
+     20,
+     5
+    ],
+    "operation": "cut",
+    "targets": [
+     "Slotted plate"
+    ]
+   }
+  }
+ ]
+}

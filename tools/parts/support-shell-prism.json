@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XY","name":"t"}},
+ {"command":"sketch.line","params":{"points":[[0,0],[100,0],[0,100]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"sketch":"t","distance":10,"operation":"new","body_name":"Silicone"}}
+]}

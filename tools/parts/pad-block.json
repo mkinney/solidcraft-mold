@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":80,"height":40,"corner":[0,0,0],"body_name":"Pad block"}},
+ {"command":"solid.box","params":{"length":55,"width":55,"height":20,"corner":[25,25,20],"operation":"cut","targets":["Pad block"]}},
+ {"command":"solid.box","params":{"length":12,"width":12,"height":3,"corner":[42,42,20],"operation":"join","targets":["Pad block"]}}
+]}

@@ -1,0 +1,36 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "shell_method": "outline",
+    "outline_density": "high",
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 4,
+    "keys": true,
+    "doors": true,
+    "max_pieces": 8
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "outline",
+        "outline": {
+          "density": "high",
+          "slabs": 32,
+          "smooth": false
+        },
+        "doors": [],
+        "vents": 2,
+        "host_calls": 212,
+        "notes": []
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 102111.88625369375
+      }
+    }
+  }
+}

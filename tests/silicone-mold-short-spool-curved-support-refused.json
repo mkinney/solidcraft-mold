@@ -1,0 +1,21 @@
+{
+  "entry": "silicone-mold",
+  "design": "short-spool.sc",
+  "params": {
+    "shell_method": "offset",
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Spool",
+        "index": 4
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "supported face 1 has too little mold behind it for a backing insert: the silicone round what rises from the face fills the space behind it. Turn Backing insert off, or pick another face"
+  }
+}

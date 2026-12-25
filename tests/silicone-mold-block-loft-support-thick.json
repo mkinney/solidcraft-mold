@@ -18,7 +18,7 @@
     "reply": {
       "result": {
         "shell_method": "loft",
-        "host_calls": 188,
+        "host_calls": 185,
         "inserts": [
           {
             "body": "Support insert 1",

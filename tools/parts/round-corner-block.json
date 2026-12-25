@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":60,"height":30,"corner":[0,0,0],"body_name":"Round corner block"}},
+ {"command":"solid.box","params":{"length":60,"width":60,"height":20,"corner":[13,13,27],"operation":"cut","targets":["Round corner block"]}},
+ {"command":"solid.fillet","params":{"edges":[[0,0,10]],"radius":10}}
+]}

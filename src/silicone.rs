@@ -17,7 +17,7 @@ use crate::mesh::Columns;
 use crate::outline;
 use crate::plan;
 use crate::ports::Direction;
-use crate::pourbox::{BoxShape, Frame3};
+use crate::pourbox::{BoxShape, Frame3, prism_tail_calls};
 use serde_json::{Value, json};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,10 +51,18 @@ impl Options {
             "stalk" => Stand::Stalk(positive(p, "stalk_height", gap)?),
             other => return Err(invalid("stand", format!("`{other}` is not floor or stalk"))),
         };
-        let shape_text = p.get("shape").and_then(Value::as_str).unwrap_or("square");
+        let shape_text = match p.get("shape") {
+            None | Some(Value::Null) => "square",
+            Some(Value::String(s)) => s.as_str(),
+            Some(_) => return Err(invalid("shape", "must be a string: square or prism")),
+        };
         let shape = BoxShape::parse(shape_text)
             .ok_or_else(|| invalid("shape", format!("`{shape_text}` is not square or prism")))?;
-        let face_text = p.get("face_down").and_then(Value::as_str).unwrap_or("-Z");
+        let face_text = match p.get("face_down") {
+            None | Some(Value::Null) => "-Z",
+            Some(Value::String(s)) => s.as_str(),
+            Some(_) => return Err(invalid("face_down", "must be a string: one of -X, +X, -Y, +Y, -Z, +Z")),
+        };
         let face_down = Direction::parse(face_text)
             .ok_or_else(|| invalid("face_down", format!("`{face_text}` is not one of -X, +X, -Y, +Y, -Z, +Z")))?;
         Ok(Options {
@@ -146,32 +154,60 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 
     // The projected-prism outlines come from the part's shadow along w, grown by the silicone
     // thickness for the inside and further by the wall for the outside. Plan them before any edit
-    // and refuse up front when their many pieces (a body with many separate solids) would not fit
-    // the run's host-call budget.
+    // and refuse up front when the grid is too coarse for the requested thicknesses, when the part
+    // projects to several separate outlines, or when their many pieces would not fit the run's
+    // host-call budget.
     let prism = if o.shape == BoxShape::Prism {
-        let (inside, outside) = outline::prism_box(&local_mesh, &bounds, o.gap, o.wall);
+        let (inside, outside, cell) = outline::prism_box(&local_mesh, &bounds, o.gap, o.wall);
         if inside.is_empty() || outside.is_empty() {
             return Err(PluginError::Unsupported("the part has no material to project a prism box round".into()));
         }
-        // Calls from here to the end, at most: the box step, both prism bodies (four calls a loop,
-        // a join and a history clean-up each), cut, stalk, split, colours, hide, final step and
-        // reveal.
-        let joins = usize::from(inside.len() > 1) + usize::from(outside.len() > 1);
-        let after = 1 + 4 * (inside.len() + outside.len()) + joins + 2 + 1 + 1 + 1 + 2 + 1 + 1 + 2;
+        if outside.len() > 1 {
+            return Err(PluginError::Unsupported(format!(
+                "the part projects to {} separate outlines, so a projected prism would make {} separate disconnected boxes: choose Box shape Square, or orient or join the part so it projects to one outline",
+                outside.len(),
+                outside.len()
+            )));
+        }
+        let gap_short = cell > o.gap / 4.0 + 1e-9;
+        let wall_short = cell > o.wall / 2.5 + 1e-9;
+        if gap_short || wall_short {
+            let message = match (gap_short, wall_short) {
+                (true, false) => format!(
+                    "the part is too large for Projected prism at the requested Silicone thickness ({} mm): its outline needs a {} mm grid, over a quarter of the silicone thickness — choose Box shape Square, or increase Silicone thickness",
+                    plan::round(o.gap),
+                    plan::round(cell)
+                ),
+                (false, true) => format!(
+                    "the part is too large for Projected prism at the requested Box wall ({} mm): its outline needs a {} mm grid, over 2/5 of the box wall — choose Box shape Square, or increase Box wall or reduce Silicone thickness",
+                    plan::round(o.wall),
+                    plan::round(cell)
+                ),
+                _ => format!(
+                    "the part is too large for Projected prism at the requested Silicone thickness ({} mm) / Box wall ({} mm): its outline needs a {} mm grid — choose Box shape Square, or increase Silicone thickness and/or Box wall",
+                    plan::round(o.gap),
+                    plan::round(o.wall),
+                    plan::round(cell)
+                ),
+            };
+            return Err(PluginError::Unsupported(message));
+        }
+        // Calls from here to the end, at most: see `prism_tail_calls`.
+        let after = prism_tail_calls(inside.len(), outside.len(), o.halves);
         if host::calls() + after > 256 {
             return Err(PluginError::Unsupported(format!(
                 "the projected prism needs about {after} host calls for its {} outlines, leaving too few of the 256 a run may make: choose Box shape Square, or simplify the part",
                 inside.len() + outside.len()
             )));
         }
-        Some((inside, outside))
+        Some((inside, outside, cell))
     } else {
         None
     };
 
     step(0.3, "Making the box")?;
     let pour_box = match &prism {
-        Some((inside, outside)) => {
+        Some((inside, outside, _)) => {
             let outside_bottom = inner_bottom - o.floor;
             let box_body = prism_body(f, outside, outside_bottom, outer_top - outside_bottom, "Pour box")?;
             let cutter = prism_body(f, inside, inner_bottom, outer_top + 1.0 - inner_bottom, "Pour box cutter")?;
@@ -223,12 +259,21 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let mut bodies = vec![pour_box.clone()];
     if o.halves {
         // Two L-shaped halves, split across the middle of u, so the walls come off the cured
-        // silicone.
+        // silicone. A split can make more than one new body; keep every piece.
         let reply = run("solid.split_body", json!({
             "body": pour_box,
             "plane": {"origin": f.world(bounds.mid(0), 0.0, 0.0), "normal": f.u}
         }))?;
-        bodies.push(host::created(&reply, "solid.split_body")?);
+        let created: Vec<String> = reply["created_bodies"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|b| b.as_str().map(str::to_string))
+            .collect();
+        if created.is_empty() {
+            return Err(PluginError::Trap("solid.split_body made no new body".into()));
+        }
+        bodies.extend(created);
     }
     for b in &bodies {
         host::colour(b, "#9aa5b1")?;
@@ -241,49 +286,75 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 
     // Silicone: the inside up to the fill line, less the part and the stalk. For the projected
     // prism the inside is its traced outline (the cavity's exact footprint), not a rectangle.
-    let (inside_volume, inside_dims) = match &prism {
-        Some((inside, _)) => {
+    let (inside_area, inside_dims) = match &prism {
+        Some((inside, _, _)) => {
             let (lo, hi) = loops_bounds(inside).unwrap_or(([0.0; 2], [0.0; 2]));
-            (
-                outline::loops_area(inside) * (fill - inner_bottom),
-                [hi[0] - lo[0], hi[1] - lo[1], fill - inner_bottom],
-            )
+            (outline::loops_area(inside), [hi[0] - lo[0], hi[1] - lo[1], fill - inner_bottom])
         }
-        None => (
-            (inner_max[0] - inner_min[0]) * (inner_max[1] - inner_min[1]) * (fill - inner_bottom),
-            [inner_max[0] - inner_min[0], inner_max[1] - inner_min[1], fill - inner_bottom],
-        ),
+        None => {
+            let (width, depth) = (inner_max[0] - inner_min[0], inner_max[1] - inner_min[1]);
+            (width * depth, [width, depth, fill - inner_bottom])
+        }
     };
+    let inside_volume = inside_area * (fill - inner_bottom);
     let silicone = inside_volume - part_volume - stalk_volume;
     let ml = silicone / 1000.0;
     let r = plan::round;
     // The fill line's world coordinate on the up axis: +Z is the height for the default, -Z counts
     // downward when the top face is down, and X or Y give the coordinate along that side.
     let fill_to = f.w[o.face_down.axis] * fill;
-    let shape_note = match o.shape {
-        BoxShape::Square => String::new(),
-        BoxShape::Prism => format!(", projected prism with face {} down", o.face_down.label()),
-    };
-    let mut notes = vec![format!("mix about {} ml ({} g) of silicone, and pour it to {} mm above the part", (ml * 1.1).ceil(), (ml * o.density * 1.1).ceil(), r(o.gap))];
-    if o.shape == BoxShape::Prism {
+    let axis = ["X", "Y", "Z"][o.face_down.axis];
+    // The prism's grid cell (rounded), or null for Square, which has no projected grid.
+    let grid = prism.as_ref().map(|(_, _, cell)| r(*cell));
+    let mut notes = vec![format!(
+        "mix about {} ml ({} g) of silicone, and pour it to {} mm past the part's highest point toward the open side: {axis} = {} mm (face {} down)",
+        (ml * 1.1).ceil(),
+        (ml * o.density * 1.1).ceil(),
+        r(o.gap),
+        r(fill_to),
+        o.face_down.label()
+    )];
+    if let Some((_, _, cell)) = &prism {
         notes.push(format!(
-            "the projected prism follows the part's outline seen along {} (face {} down), with the silicone thickness round it",
-            ["X", "Y", "Z"][o.face_down.axis],
-            o.face_down.label()
+            "the projected prism follows the part's outline seen along {} (face {} down), traced on a {:.2} mm grid: the silicone and box wall are at least the requested {} mm / {} mm, and filled narrow gaps or concave corners can add more material",
+            axis,
+            o.face_down.label(),
+            cell,
+            r(o.gap),
+            r(o.wall)
         ));
     }
-    Ok(json!({
-        "summary": format!(
-            "Made {} round {part}, {} x {} x {} mm inside{shape_note}: mix about {} ml of silicone.",
-            bodies.join(" and "), r(inside_dims[0]), r(inside_dims[1]), r(inside_dims[2]), (ml * 1.1).ceil()
+    let summary = match o.shape {
+        BoxShape::Square => format!(
+            "Made {} round {part}, {} x {} x {} mm inside: mix about {} ml of silicone.",
+            bodies.join(" and "),
+            r(inside_dims[0]),
+            r(inside_dims[1]),
+            r(inside_dims[2]),
+            (ml * 1.1).ceil()
         ),
+        BoxShape::Prism => format!(
+            "Made {} round {part}, {} x {} x {} mm outline extents inside (projected prism, face {} down): mix about {} ml of silicone.",
+            bodies.join(" and "),
+            r(inside_dims[0]),
+            r(inside_dims[1]),
+            r(inside_dims[2]),
+            o.face_down.label(),
+            (ml * 1.1).ceil()
+        ),
+    };
+    Ok(json!({
+        "summary": summary,
         "part": part,
         "host_calls": host::calls(),
         "box": bodies,
         "shape": o.shape.key(),
         "face_down": o.face_down.label(),
+        "fill_axis": axis,
         "silicone_thickness_mm": r(o.gap),
+        "prism_grid_mm": grid,
         "inside_mm": [r(inside_dims[0]), r(inside_dims[1]), r(inside_dims[2])],
+        "inside_area_mm2": r(inside_area),
         "fill_to": r(fill_to),
         "silicone_ml": (ml * 10.0).round() / 10.0,
         "silicone_g": (ml * o.density).round(),
@@ -307,5 +378,18 @@ mod tests {
         assert_eq!(d.gap, 10.0);
         assert!(Options::read(&json!({"shape": "round"})).is_err());
         assert!(Options::read(&json!({"face_down": "up"})).is_err());
+    }
+
+    #[test]
+    fn wrong_typed_shape_and_face_down_are_refused_but_null_uses_the_default() {
+        let bad_shape = Options::read(&json!({"shape": 1})).unwrap_err();
+        assert!(format!("{bad_shape:?}").contains("must be a string"), "{bad_shape:?}");
+        let bad_face = Options::read(&json!({"face_down": true})).unwrap_err();
+        assert!(format!("{bad_face:?}").contains("must be a string"), "{bad_face:?}");
+        assert!(Options::read(&json!({"shape": ["prism"]})).is_err());
+        assert!(Options::read(&json!({"face_down": {"axis": "Z"}})).is_err());
+        let nulls = Options::read(&json!({"shape": null, "face_down": null})).unwrap();
+        assert_eq!(nulls.shape, BoxShape::Square);
+        assert_eq!(nulls.face_down.label(), "-Z");
     }
 }

@@ -1,0 +1,43 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-foot.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "Z"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "fit": "split",
+        "split_pull": "Z",
+        "split_plane": {
+          "origin": [
+            0.0,
+            0.0,
+            1.575
+          ]
+        },
+        "pieces": [
+          {
+            "name": "Support shell A",
+            "pull": "-Z",
+            "volume_mm3": 5005.389,
+            "shells": 1
+          },
+          {
+            "name": "Support shell B",
+            "pull": "+Z",
+            "volume_mm3": 6458.148,
+            "shells": 1
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

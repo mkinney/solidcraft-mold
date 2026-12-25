@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Profile"}},
+ {"command":"sketch.line","params":{"points":[[0,0],[53,0],[53,50],[38,50],[38,10],[15,10],[15,50],[0,50]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":60,"body_name":"Channel"}}
+]}

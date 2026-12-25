@@ -1,0 +1,38 @@
+{
+  "entry": "injection-mold",
+  "design": "handle-with-a-grip.sc",
+  "params": {
+    "body": [
+      "Grip"
+    ],
+    "insert": [
+      "Handle"
+    ],
+    "insert_material": "plastic"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "insert": {
+          "body": "Handle",
+          "material": "plastic",
+          "round": false,
+          "round_checks": null,
+          "volume_cm3": 20.106
+        },
+        "parting": {
+          "kind": "flat"
+        },
+        "shot": {
+          "weight_g": 8.937
+        }
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 362320.333
+      }
+    }
+  }
+}

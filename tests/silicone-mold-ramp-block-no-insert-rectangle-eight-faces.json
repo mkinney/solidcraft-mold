@@ -1,0 +1,74 @@
+{
+  "entry": "silicone-mold",
+  "design": "ramp-block.sc",
+  "params": {
+    "silicone_wall": 3,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 3
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 7
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 12
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 16
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 5
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 9
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 14
+      },
+      {
+        "type": "face",
+        "body": "Ramp block",
+        "index": 19
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 9,
+    "support_footprint": "plate",
+    "shell_method": "offset",
+    "shell_wall": 20
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "silicone": {
+          "ml": 1794.145
+        },
+        "notes": [
+          "the rectangle round supported face 3 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast",
+          "the rectangle round supported face 7 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast",
+          "the rectangle round supported face 12 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast",
+          "the rectangle round supported face 16 reaches past the part, with rigid mold under its edge: the silicone must flex there to let the mold go. Set Reinforcement footprint to Tight if it holds too fast"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4
+    }
+  }
+}

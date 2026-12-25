@@ -1,0 +1,24 @@
+{
+  "entry": "injection-mold",
+  "design": "box-clip-two-slides.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "pulls": [0.0, -1.0, 0.0]
+          },
+          {
+            "body": "Side action 2",
+            "kind": "slide",
+            "pulls": [1.0, 0.0, 0.0]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@
     "reply": {
       "result": {
         "shell_method": "offset",
-        "host_calls": 58,
+        "host_calls": 59,
         "inserts": [
           {
             "body": "Support insert 1",

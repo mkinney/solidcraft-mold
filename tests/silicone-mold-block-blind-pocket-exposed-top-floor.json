@@ -1,0 +1,37 @@
+{
+  "entry": "silicone-mold",
+  "design": "block-blind-pocket.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Pocket block, with a 5 mm silicone layer (22.611 ml, about 28 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "pour_hole": {
+          "at": [
+            -1.75,
+            22.406,
+            15.0
+          ],
+          "diameter": 10.0
+        },
+        "vents": 2,
+        "notes": [
+          "the silicone was cut into 2 separate pieces (0.7 ml split off): the mold as made cannot be poured or released as one piece; open the enclosed space to the outside or add a core; the 0.7 ml piece has no pour hole and no vent: to fill every piece, set Exposed face to Top (+Z) and turn Base / floor over the exposed face off (part of the mold then stands loose inside the part: hold it in place for the pour)"
+        ],
+        "host_calls": 44
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 146487.5569256254
+      }
+    }
+  }
+}

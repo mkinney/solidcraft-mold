@@ -134,10 +134,8 @@ at the parting line. As the mold opens, the angle pin pulls it out sideways.
 | Clamp force | 73 kN at 30 MPa in the cavity (an estimate) |
 | Too little draft | 0.25 % of the surface: the two short sides of the slot, which the slide frees |
 
-**If you try your own part:** the tool does not warn about the first of these.
+**If you try your own part:**
 
-- **Put a side opening right at the parting line.** With the slot 3 mm higher, a small ledge of the
-  cavity insert stays under the slide's tip. It catches the slide, and the mold cannot open.
 - **Do not choose *Flat, at the widest section*** for a box that is open underneath. That goes by the most
   material in a cut, which is the solid roof here, and the walls then lock in the core.
 - **A round hole in a sloped wall may not work.** With an 8 mm round hole in place of this slot, the tool
@@ -163,6 +161,7 @@ blow-up ratio is 2.2. The tool gives no limit for that number: check it against 
 | Part | Tool and settings | What it shows |
 |---|---|---|
 | [knob-on-nut.sc](../tests/knob-on-nut.sc) | Injection mold; *Parts*: Knob, *Insert*: Nut | plastic molded round a metal nut |
+| [Pipe spool set](pipe-spool-set.md) | Sand core and Sand frames | every piece of a sand mold, in one design |
 | [checkers-piece.sc](../tests/checkers-piece.sc) | Color Amounts; 12 pieces, metal powder, brass | how much resin and powder to weigh |
 
 ## Where the files are

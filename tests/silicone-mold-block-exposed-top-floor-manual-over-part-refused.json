@@ -1,0 +1,22 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 5,
+    "keys": false,
+    "pour_at": [
+      [
+        15,
+        10,
+        13
+      ]
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "pick a point on the silicone beside the part"
+  }
+}

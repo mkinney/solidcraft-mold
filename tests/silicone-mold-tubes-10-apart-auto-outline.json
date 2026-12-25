@@ -1,0 +1,25 @@
+{
+  "entry": "silicone-mold",
+  "design": "tubes-10-apart.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Two tubes, with a 5 mm silicone layer (85.637 ml, about 104 g to mix).",
+        "shell_method": "outline",
+        "outline": {
+          "density": "standard",
+          "slabs": 20,
+          "smooth": false
+        },
+        "host_calls": 146
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 434647.48167275003
+      }
+    }
+  }
+}

@@ -19,11 +19,11 @@
               1,
               0
             ],
-            "travel_mm": 2.884,
+            "travel_mm": 2.99,
             "angle_pin": {
               "diameter": 4,
               "angle_deg": 15,
-              "opening_mm": 10.765
+              "opening_mm": 11.159
             },
             "heel": {
               "angle_deg": 17,

@@ -1,0 +1,18 @@
+{
+  "entry": "vacuum-form",
+  "design": "vacuum-form-parts.sc",
+  "params": {
+    "body": [
+      "Mushroom"
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "draft": {
+          "undercut_mm2": 500.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "entry": "silicone-mold",
+  "design": "slab-block.sc",
+  "params": {
+    "silicone_wall": 5,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 0
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 4
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 8
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 12
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 16
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 20
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 2
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 7
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 11
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 15
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 19
+      },
+      {
+        "type": "face",
+        "body": "Slab block",
+        "index": 23
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 1,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "silicone": {
+          "ml": 1104.415
+        },
+        "notes": []
+      }
+    },
+    "model": {
+      "body_count": 4
+    }
+  }
+}

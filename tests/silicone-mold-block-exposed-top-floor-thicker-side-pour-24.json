@@ -1,0 +1,47 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "+Z",
+    "floor_thickness": 3,
+    "silicone_wall": 3,
+    "shell_wall": 15,
+    "keys": false,
+    "doors": false,
+    "pour_diameter": 24,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 4
+      }
+    ],
+    "support_offset": 4,
+    "support_insert": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Block, with a 3 mm silicone layer (7.178 ml, about 9 g to mix), the part's +Z face exposed, with a 3 mm floor.",
+        "pour_hole": {
+          "at": [
+            31.05,
+            9.5,
+            13.0
+          ],
+          "diameter": 24.0
+        },
+        "vents": 2,
+        "notes": [],
+        "host_calls": 45
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 111949.00325638268
+      }
+    }
+  }
+}

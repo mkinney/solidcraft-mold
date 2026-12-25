@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":60,"height":10.5,"corner":[0,0,0],"body_name":"Silicone"}},
+ {"command":"solid.box","params":{"length":8,"width":8,"height":110,"corner":[5,26,0],"operation":"join","targets":["Silicone"]}},
+ {"command":"solid.box","params":{"length":8,"width":8,"height":110,"corner":[47,26,0],"operation":"join","targets":["Silicone"]}},
+ {"command":"solid.box","params":{"length":8,"width":8,"height":110,"corner":[26,5,0],"operation":"join","targets":["Silicone"]}},
+ {"command":"solid.box","params":{"length":8,"width":8,"height":110,"corner":[26,47,0],"operation":"join","targets":["Silicone"]}}
+]}

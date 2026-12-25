@@ -1,0 +1,66 @@
+{
+  "entry": "injection-mold",
+  "design": "handle-with-a-side-hole-in-the-grip.sc",
+  "params": {
+    "body": [
+      "Grip"
+    ],
+    "insert": [
+      "Handle"
+    ],
+    "insert_material": "plastic",
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "insert": {
+          "body": "Handle",
+          "material": "plastic"
+        },
+        "parting": {
+          "kind": "flat"
+        },
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "from": "cavity insert",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 4.02
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Handle",
+          "volume_mm3": 25600.0
+        },
+        {
+          "name": "Grip",
+          "volume_mm3": 9973.095138
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 176727.21078
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 148075.783712
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 1232.779195
+        }
+      ]
+    }
+  }
+}

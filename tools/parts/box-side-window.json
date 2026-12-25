@@ -1,0 +1,8 @@
+{
+  "note": "Issue 16: the box with straight walls and a window 10 x 6 through its +Y wall (Moldability: will fail without a slide).",
+  "commands": [
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box"}},
+    {"command": "solid.box", "params": {"length": 56, "width": 36, "height": 19, "corner": [-28, -18, 2], "operation": "cut", "name": "Pocket"}},
+    {"command": "solid.box", "params": {"length": 10, "width": 4, "height": 6, "corner": [-5, 17, 8], "operation": "cut", "name": "Window"}}
+  ]
+}

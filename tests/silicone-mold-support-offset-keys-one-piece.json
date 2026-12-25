@@ -1,0 +1,34 @@
+{
+  "entry": "silicone-mold",
+  "design": "block.sc",
+  "params": {
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 2
+      }
+    ],
+    "support_offset": 3,
+    "support_insert": false,
+    "exposed_face": "-Z",
+    "parting": "height",
+    "parting_height": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold round Block, with a 5 mm silicone layer (12.322 ml, about 15 g to mix), the part's -Z face exposed.",
+        "notes": [
+          "the parting is at the exposed face, so the mold is one piece"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 73375.34440512027
+      }
+    }
+  }
+}

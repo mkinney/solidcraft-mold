@@ -1,0 +1,71 @@
+{
+  "entry": "silicone-mold",
+  "design": "cylinder.sc",
+  "params": {
+    "floor": true,
+    "floor_face": "-Z",
+    "floor_thickness": 3,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Cylinder",
+        "index": 0
+      }
+    ],
+    "shell_method": "offset",
+    "support_offset": 0,
+    "keys": false,
+    "doors": false,
+    "pegs": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "offset",
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "comes_out": "+X",
+            "face": 0,
+            "kind": "support insert",
+            "pegs": 0,
+            "silicone_mm": 5.0
+          }
+        ],
+        "vents": 2,
+        "notes": [],
+        "host_calls": 50
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Cylinder",
+          "closed": true,
+          "volume_mm3": 12870.37
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 61939.554
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 16486.422
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 9192.551
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 31089.821
+        }
+      ]
+    }
+  }
+}

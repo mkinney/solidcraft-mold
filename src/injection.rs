@@ -26,6 +26,8 @@
 
 use crate::base;
 use crate::casting::{self, flag, num, positive};
+use crate::check::{self, Asked, Check, Kind, Own, Undercuts};
+use crate::look;
 use crate::craft::plugin::types::PluginError;
 use crate::features;
 use crate::core_block;
@@ -38,10 +40,12 @@ use crate::mesh::{Columns, Mesh, reach};
 use crate::parting::{Outline, Walls};
 use crate::plan::{self, Bounds, Frame, Parting};
 use crate::press;
+use crate::slides::{self, Box3};
 use crate::slots::Slot;
 use crate::survey::{self, Survey};
 use crate::two_blocks;
 use serde_json::{Value, json};
+use std::cell::RefCell;
 use std::f64::consts::PI;
 
 const GRID: usize = 32;
@@ -63,10 +67,34 @@ const POCKET: f64 = 2.5;
 /// The gate's land: how long its thin part is.
 const LAND: f64 = 1.5;
 const HOST_CALLS: usize = 256;
+/// The calls still to come once the reply is written.
+const AFTER_ALL: usize = 3;
 /// Calls kept back for the end of a run: selecting the result and framing it (2), the checks for
 /// loose pieces after the split and the side actions (a measure each, and a join or removal for
 /// what they find: up to 4), and slack.
 const RESERVE: usize = 17;
+/// The most boxes a slide's foot is built from (`layout::foot`), a call each. They are paid from the
+/// calls left when the side actions are made, so the parting gives up no rays for them.
+const FOOT_SLABS: usize = 4;
+/// The most calls a slide takes without its foot, and the most the run makes after the side actions
+/// without a mold base: loose pieces, colours, hiding the part, the draft, laying out, the press's
+/// seats, the end.
+const SLIDE_CALLS: usize = 17;
+const AFTER_SLIDES: usize = 17;
+/// How far a slide's foot and body reach under a parting that is not flat, mm: its height is read
+/// off the outline, which the loft follows only so closely. Its heel starts at least as far over the
+/// slide's bottom: with its edge in that face, the cut leaves the heel on the slide.
+const FOOT_BELOW: f64 = 0.2;
+/// The least of a slide's body a heel leaves at its top, along the way out, mm. With less, the heel
+/// would cut the slide's tip off its body.
+const HEEL_LEAVES: f64 = 1.0;
+/// The steepest angle pin the option takes, degrees.
+const MAX_PIN_ANGLE: f64 = 25.0;
+
+/// How far a slide's tip is grown up and down past the undercut's samples, for a part this high.
+fn tip_grown(height: f64) -> f64 {
+    (0.02 * height).max(0.5)
+}
 const CAVITY_COLOUR: &str = "#d9534f";
 const CORE_COLOUR: &str = "#5bc0de";
 const SLIDER_COLOUR: &str = "#f0ad4e";
@@ -131,6 +159,8 @@ pub struct Options {
     /// The press chosen from the list or typed in (#12), to check the mold against.
     pub press_check: Option<press::Press>,
     pub draft: f64,
+    /// Ask Moldability about the part (#16).
+    pub check_first: bool,
     pub show_draft: bool,
     pub hide_part: bool,
     pub lay_out: bool,
@@ -140,6 +170,8 @@ pub struct Options {
     pub holder: Option<holder::Sizes>,
     /// The holder sized to fit the press chosen (#43), not round the inserts.
     pub holder_fits_press: bool,
+    /// The insert is a plastic part molded before (overmolding), not a metal one.
+    pub overmold: bool,
     /// Two plain blocks for a hand or bench press (#12) instead of inserts.
     pub two_blocks: Option<two_blocks::Choice>,
     /// A changeable core (#43, step 3): its sizes, the region's body and the variants.
@@ -297,6 +329,11 @@ impl Options {
             } else {
                 None
             },
+            overmold: match p.get("insert_material").and_then(Value::as_str).unwrap_or("metal") {
+                "metal" => false,
+                "plastic" => true,
+                other => return Err(invalid("insert_material", format!("`{other}` is not metal or plastic"))),
+            },
             insert: match host::picked_bodies(p, "insert")?.as_slice() {
                 [] => None,
                 [one] => Some(one.clone()),
@@ -348,7 +385,7 @@ impl Options {
             },
             pin_angle: {
                 let a = num(p, "angle_pin_angle", 15.0);
-                if !(5.0..=25.0).contains(&a) {
+                if !(5.0..=MAX_PIN_ANGLE).contains(&a) {
                     return Err(invalid("angle_pin_angle", "between 5° and 25°"));
                 }
                 a
@@ -371,6 +408,7 @@ impl Options {
             press_clamp: num(p, "press_clamp", 0.0).max(0.0),
             press_check: press::read(p)?,
             draft: num(p, "draft_angle", 1.0).clamp(0.0, 30.0),
+            check_first: flag(p, "check_first", true),
             show_draft: flag(p, "show_draft", false),
             hide_part: flag(p, "hide_part", true),
             lay_out: flag(p, "lay_out", false),
@@ -387,6 +425,14 @@ enum Surface {
 }
 
 impl Surface {
+    /// How far under it a slide that stands on it reaches: none on a flat one.
+    fn margin(&self) -> f64 {
+        match self {
+            Surface::Flat(_) => 0.0,
+            Surface::Follow { .. } => FOOT_BELOW,
+        }
+    }
+
     fn at(&self, u: f64, v: f64) -> f64 {
         match self {
             Surface::Flat(h) => *h,
@@ -471,6 +517,30 @@ pub(crate) fn free_ways(local: &Mesh, b: &Bounds, tol: f64) -> Vec<Way> {
         .collect()
 }
 
+/// The [`free_ways`] that do not lead on through the inside of the part and another wall of it (whose
+/// box is `pb`), for a side action's block as wide and as high as [`path_of`] makes it.
+fn ways_out(local: &Mesh, pb: &Bounds, b: &Bounds, tol: f64) -> Vec<Way> {
+    free_ways(local, b, tol)
+        .into_iter()
+        .filter(|way| {
+            let c = 1 - way.axis;
+            let along = lengthwise(local, way.axis);
+            let cols = Columns::new(&along);
+            let grow = (pb.size(c) / GRID as f64 / 2.0, tip_grown(pb.size(2)));
+            !layout::through_a_wall(&|x, w| cols.runs(x, w), b, *way, grow, pb)
+        })
+        .collect()
+}
+
+/// The mesh with u (`axis` 0) or v (1) as its height, for runs along that axis at (the other, w).
+fn lengthwise(local: &Mesh, axis: usize) -> Mesh {
+    Mesh {
+        points: local.points.iter().map(|p| if axis == 0 { [p[1], p[2], p[0]] } else { [p[0], p[2], p[1]] }).collect(),
+        triangles: local.triangles.clone(),
+        shift: [0.0; 3],
+    }
+}
+
 /// The solid.move arguments that put a cavity (or anything built on the part where it is) in
 /// its slot: turned about the part's middle, then moved.
 fn place_args(f: Frame, s: &Slot) -> Value {
@@ -550,7 +620,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     step(0.0, if family { "Reading the parts" } else { "Reading the part" })?;
     let (prepared, insert) = match &o.insert {
         Some(ins) => {
-            let (p, i) = insert::molded_with(&names[0], ins, f, o.shrink)?;
+            let (p, i) = insert::molded_with(&names[0], ins, f, o.shrink, o.overmold)?;
             (vec![p], Some(i))
         }
         None => (casting::prepare(&names, o.shrink)?, None),
@@ -620,7 +690,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             let (probe, h, locked) = &probes[p];
             let tol = 1e-3 * probe.bounds.size(2).max(1.0);
             let regions = layout::trapped(probe, locked, 4);
-            let free: Vec<Vec<Way>> = regions.iter().map(|t| free_ways(&parts[p].local, &t.bounds, tol)).collect();
+            let free: Vec<Vec<Way>> = regions.iter().map(|t| ways_out(&parts[p].local, &parts[p].pb, &t.bounds, tol)).collect();
             let outward = layout::outward(&order, k, o.gate_side);
             let (uc, vc) = mid(p);
             let mut best = (0u8, 0usize);
@@ -737,6 +807,76 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
                 outlines[s.part].height_at(uc + (r + 1.0) * angle.cos(), vc + (r + 1.0) * angle.sin())
             }
         });
+    }
+    // Moldability is asked about each part once, with a flat plane: the mold's own, or the widest
+    // section for one that follows the outline.
+    let asked: Vec<(String, f64)> = prepared
+        .iter()
+        .enumerate()
+        .map(|(p, x)| {
+            let own = slots.iter().position(|s| s.part == p).filter(|_| o.flat.is_some()).map(|k| heights[k]);
+            let h = own.unwrap_or_else(|| parts[p].survey.widest(casting::HEIGHTS));
+            // Insert molding leaves the shrink allowance out.
+            let shrink = if insert.is_some() { 0.0 } else { o.shrink };
+            (x.part.clone(), check::on_part(h, parts[p].pb.min[2], parts[p].pb.max[2], shrink))
+        })
+        .collect();
+    let own = match () {
+        _ if insert.is_some() => Own::WithInsert,
+        _ if o.flat.is_none() => Own::FollowsOutline,
+        _ => Own::AsAsked,
+    };
+    // The parting each part really gets; its mesh here has the insert in it.
+    let (lines, flat): (Vec<Outline>, Vec<f64>) = (outlines.clone(), (0..np).map(|p| slots.iter().position(|s| s.part == p).map_or(0.0, |k| heights[k])).collect());
+    let grown = (f, if insert.is_some() { 0.0 } else { o.shrink });
+    // The inserts, once they are cut, and where the parts are in them: which points of a part's cavity lie in one. (In the part's first
+    // cavity: the others are split the same way.) With what the run has over after all else.
+    type Made = ([String; 2], Vec<Slot>, Option<(Bounds, f64)>);
+    let inserts: RefCell<Option<Made>> = RefCell::default();
+    let cut = |p: usize, top: bool, points: &[[f64; 3]]| -> Option<Vec<bool>> {
+        let made = inserts.borrow();
+        let (names, slots, laid) = made.as_ref()?;
+        let s = slots.iter().find(|s| s.part == p)?;
+        if host::spent() + 1 + AFTER_ALL > HOST_CALLS {
+            return None;
+        }
+        let points: Vec<[f64; 3]> = points
+            .iter()
+            .map(|x| {
+                let (u, v) = s.to_mold(x[0], x[1]);
+                let at = [u, v, x[2] + s.dw];
+                let [u, v, w] = laid.as_ref().filter(|_| top).map_or(at, |(blk, pivot)| features::laid_out(at, blk, *pivot));
+                f.world(u, v, w)
+            })
+            .collect();
+        let reply = run("inspect.classify_points", json!({"body": names[!top as usize], "points": points})).ok()?;
+        Some(reply["results"].as_array()?.iter().map(|x| x["class"] == "inside").collect())
+    };
+    let look = |p: usize, at: &[Option<[f64; 3]>], taken: &check::Taken| {
+        let (local, pb) = (&parts[p].local, &parts[p].pb);
+        let taken = |u: f64, v: f64, gap: look::Gap| taken(p, u, v, gap);
+        // (With a parting that follows the outline, twice for a part.)
+        let looks = np * if lines.is_empty() { 1 } else { 2 };
+        let plane = |h: f64| check::look_flat(local, pb, h, grown, looks, at, &taken);
+        match lines.get(p) {
+            Some(line) => {
+                let at: Vec<_> = at.iter().map(|&x| check::on_cavity(x, f, pb, grown.1)).collect();
+                let close = look::Closeness::following(line.span(), host::meshed_within()).one_of(looks);
+                let own = look::look(local, pb, line, close, &at, &taken, &|top, points| cut(p, top, points));
+                Undercuts::seen(&own, || plane(parts[p].survey.widest(casting::HEIGHTS)))
+            }
+            None => {
+                let own = plane(flat[p]);
+                Undercuts::seen(&own, || own.clone())
+            }
+        }
+    };
+    let mut first = Check::new(o.check_first, Asked { parts: asked, frame: f, kind: Kind::Injection { slides: o.side_actions, lifters: o.lifters.is_some() }, own, draft: Some(o.draft) }, look);
+    // Before the mold if the estimate leaves the calls for it, else at the end with what is left: it
+    // takes none from the parting's rays or the side actions, so the mold is the same without it.
+    let sliders = if slider_budget > 0 { slider_budget * per_slide + 3 } else { 0 };
+    if base_calls + RESERVE + 3 * rays * np + 3 + sliders + first.calls() <= HOST_CALLS {
+        first.run(0.12, 0)?;
     }
     let base_height = heights[0];
     for (s, h) in slots.iter_mut().zip(&heights) {
@@ -935,7 +1075,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             let local = &parts[s.part].local;
             let tol = 1e-3 * probe.bounds.size(2).max(1.0);
             for t in layout::trapped(probe, locked, 4).iter().filter(|t| !t.top) {
-                let free = free_ways(local, &t.bounds, tol);
+                let free = ways_out(local, &parts[s.part].pb, &t.bounds, tol);
                 if layout::outward(&lay, k, o.gate_side).into_iter().any(|w| free.contains(&s.way_to_part(w))) {
                     continue;
                 }
@@ -988,7 +1128,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             let (probe, _, locked) = &probes[s.part];
             let tol = 1e-3 * probe.bounds.size(2).max(1.0);
             for t in layout::trapped(probe, locked, 4) {
-                let free = free_ways(&parts[s.part].local, &t.bounds, tol);
+                let free = ways_out(&parts[s.part].local, &parts[s.part].pb, &t.bounds, tol);
                 let mb = s.bounds(&t.bounds);
                 let travel = |w: &Way| if w.sign > 0.0 { blk.max[w.axis] - mb.max[w.axis] } else { mb.min[w.axis] - blk.min[w.axis] };
                 let Some(way) = layout::outward(&lay, k, o.gate_side).into_iter().filter(|w| free.contains(&s.way_to_part(*w))).min_by(|x, y| travel(x).total_cmp(&travel(y))) else {
@@ -1076,10 +1216,19 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // Each lock, confirmed on the inserts as cut: a point just under the part material that
     // locks (top) or just over it (bottom) must be in that insert. Where the loft, curving
     // between its rays, passed the other side of it, there is no lock.
-    let confirm = |locked: Vec<(usize, plan::Undercut, f64, f64)>| -> Result<Vec<(usize, plan::Undercut, f64, f64)>, PluginError> {
+    // (Unless the part shuts the mold in from both sides, whichever insert that is in.) Those kept, and
+    // for each whether it is not known to be in the insert the surface says.
+    type Locked = (usize, plan::Undercut, f64, f64);
+    let shut_in = |x: &Locked| {
+        let runs = &parts[slots[x.0].part].survey.runs[x.1.column];
+        let mid = (x.2 + x.3) / 2.0;
+        runs.iter().any(|r| r.1 <= mid) && runs.iter().any(|r| r.0 >= mid)
+    };
+    let confirm = |locked: Vec<Locked>| -> Result<(Vec<Locked>, Vec<bool>), PluginError> {
         // A few columns of each locked region (one call per insert takes 256 points at most); a
         // region stays if any is really locked.
         let mut keep = vec![false; locked.len()];
+        let mut unsure = vec![false; locked.len()];
         for (top, insert) in [(true, &cavity), (false, &core)] {
             let mut regions: Vec<Vec<usize>> = Vec::new();
             for (k, s) in slots.iter().enumerate() {
@@ -1118,18 +1267,25 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
                 }
             }
             for (g, members) in regions.iter().enumerate() {
-                if real[g] {
-                    for &i in members {
-                        keep[i] = true;
-                    }
+                for &i in members {
+                    // (With the part both over and under it, mold is locked in either insert.)
+                    keep[i] = real[g] || shut_in(&locked[i]);
+                    unsure[i] = !real[g];
                 }
             }
         }
-        Ok(locked.into_iter().zip(keep).filter(|(_, k)| *k).map(|(x, _)| x).collect())
+        let kept: Vec<(Locked, bool)> = locked.into_iter().zip(unsure).zip(keep).filter(|(_, k)| *k).map(|(x, _)| x).collect();
+        Ok(kept.into_iter().unzip())
     };
-    let mut locked = confirm(read())?;
+    let (mut locked, unsure) = confirm(read())?;
+    // As it is told: what is not in the insert the surface says is in the other.
+    let told = |locked: Vec<Locked>| -> Vec<Locked> {
+        locked.into_iter().zip(&unsure).map(|((k, x, w0, w1), &other)| (k, plan::Undercut { top: x.top != other, ..x }, w0, w1)).collect()
+    };
     let mut channels: Vec<(f64, f64)> = cooling_lines.iter().map(|&v| (v, 0.0)).collect();
     let mut sliders: Vec<Value> = Vec::new();
+    // What the slides take, and the locked columns that lifters free, for the check.
+    let (mut slid, mut lifted): (Vec<Box3>, Vec<Locked>) = Default::default();
     if slider_budget > 0 && !locked.is_empty() {
         step(0.9, "Making the side actions")?;
         let keys = (key_at.as_slice(), o.keys.map(|(d, c)| d / 2.0 + c + 1.0).unwrap_or(0.0));
@@ -1139,27 +1295,41 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             blk: &blk,
             lay: &lay,
             budget: slider_budget,
+            after: AFTER_SLIDES + if o.base.is_some() { 30 + if screws { screw_calls } else { 0 } } else { 0 },
             keys,
             bolts: (&bolt_at, o.bolts.unwrap_or(0.0) / 2.0 + 1.0),
             above: (&cooling_lines, all.max[2] + o.cooling.unwrap_or(0.0).max(8.0)),
             plates: plates.as_ref(),
             surface: &surface,
+            unsure: &unsure,
             cavity: &cavity,
             core: &core,
         };
-        let freed;
-        (sliders, freed) = side_actions(o, &parts, &slots, &locked, &ctx, &mut channels, &mut notes)?;
+        let (freed, taken);
+        (sliders, freed, taken) = side_actions(o, &parts, &slots, &locked, &ctx, &mut channels, &mut notes)?;
         let slides: Vec<&str> = sliders.iter().filter(|x| x["kind"] == "slide").filter_map(|x| x["body"].as_str()).collect();
         if !slides.is_empty() {
             run("appearance.assign", json!({"bodies": slides, "color": SLIDER_COLOUR}))?;
+        }
+        // An opening over or under one of those in the same wall, that no slide takes, stays locked.
+        let (missed, at) = if sliders.is_empty() { Default::default() } else { also_locked(&parts, &slots, &surface, &locked, &taken) };
+        for x in at {
+            let near = f.world(x[0], x[1], x[2]).map(plan::round);
+            notes.push(format!("no side action frees the undercut near {near:?}: it is right over or under another opening, and only one of the two gets a side action: move one of them to another wall, or free it by hand"));
         }
         // A slide's head is placed from the survey's columns, which can stop a little short of a
         // hole's far end: a thin piece of the insert left there, loose (#59). It goes with the
         // side action it touches; one touching none is refused.
         let moving: Vec<&str> = sliders.iter().filter_map(|x| x["body"].as_str()).collect();
         loose_into(&[&cavity, &core], &moving)?;
+        // (Grown by what is cut loose beside a slide and joined to it.)
+        slid = taken.iter().map(|(min, max)| (min.map(|x| x - 0.3), max.map(|x| x + 0.3))).collect();
+        lifted = freed.iter().map(|&i| locked[i]).collect();
         // What the slides and lifters free, off the list.
-        locked = locked.into_iter().enumerate().filter(|(i, _)| !freed.contains(i)).map(|(_, x)| x).collect();
+        locked = told(locked).into_iter().enumerate().filter(|(i, _)| !freed.contains(i)).map(|(_, x)| x).collect();
+        locked.extend(missed);
+    } else {
+        locked = told(locked);
     }
     if !locked.is_empty() {
         notes.extend(short_of_steps);
@@ -1332,6 +1502,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             finish_base(o, p, fed.sprue, &rods, &bolt_at, cooled, &pockets, &mut notes)?
         }
     };
+    first.last(0.98, AFTER_ALL)?;
     step(1.0, "Done")?;
     let mut made: Vec<&str> = vec![cavity.as_str(), core.as_str()];
     if let Some(p) = &plates {
@@ -1436,7 +1607,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             json!({"kind": "follows the outline", "from": r(lo), "to": r(hi), "along": f.axis_name(), "rays": outlines[0].sections.len()})
         }
     };
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made {cavity} and {core} for {}, {n} cavit{}, a {} x {} x {} mm block, opening along {}.{}",
             names.join(", "), if n == 1 { "y" } else { "ies" }, r(wmax[0] - wmin[0]), r(wmax[1] - wmin[1]), r(wmax[2] - wmin[2]), f.axis_name(),
@@ -1474,7 +1645,27 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "draft": draft_reply,
         "undercuts": undercut_reply,
         "notes": notes,
-    }))
+    });
+    // (Laid out for printing, the cavity insert is no longer where it was cut.)
+    inserts.replace(Some(([cavity.clone(), core.clone()], slots.clone(), o.lay_out.then_some((blk, pivot)))));
+    // Those that no slide takes: a lifter does.
+    lifted.retain(|&(k, x, w0, w1)| {
+        let s = &slots[k];
+        let (u, v) = parts[s.part].survey.grid.column(x.column);
+        !layout::covered(&slid, s.to_mold(u, v), w0 + s.dw, w1 + s.dw)
+    });
+    first.tell(&mut reply, &|p, u, v, (w0, w1)| {
+        slots.iter().enumerate().filter(|(_, s)| s.part == p).all(|(k, s)| {
+            let grid = &parts[p].survey.grid;
+            let beside = |x: &Locked| {
+                let (uc, vc) = grid.column(x.1.column);
+                x.0 == k && (u - uc).abs() <= grid.bounds.size(0) / grid.n as f64 && (v - vc).abs() <= grid.bounds.size(1) / grid.n as f64 && x.2 < w1 && w0 < x.3
+            };
+            layout::covered(&slid, s.to_mold(u, v), w0 + s.dw, w1 + s.dw) || lifted.iter().any(beside)
+        })
+    });
+    reply["host_calls"] = json!(host::calls());
+    Ok(reply)
 }
 
 /// The plate above the inserts that the sprue runs on through, and how thick it is: the mold
@@ -1986,9 +2177,9 @@ fn ejector_holes(mold: &str, o: &Options, per_cavity: usize, parts: &[Part], slo
 /// the shortest way along which nothing of the part lies beyond the mold it holds and that misses
 /// the other cavities and the feed, cut out of the insert as its own body; a way clear of the
 /// alignment keys (`keys`: where, and how near is too near) if there is one. At most `budget` in
-/// all. The reply's entries.
-#[allow(clippy::too_many_arguments)]
-fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, plan::Undercut, f64, f64)], m: &Moving, channels: &mut Vec<(f64, f64)>, notes: &mut Vec<String>) -> Result<(Vec<Value>, Vec<usize>), PluginError> {
+/// all. The reply's entries, which of `locked` they free, and the boxes the slides take.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, plan::Undercut, f64, f64)], m: &Moving, channels: &mut Vec<(f64, f64)>, notes: &mut Vec<String>) -> Result<(Vec<Value>, Vec<usize>, Vec<Box3>), PluginError> {
     let (blk, lay, budget, keys, core) = (m.blk, m.lay, m.budget, m.keys, m.core);
     let f = o.frame;
     let n = slots.len();
@@ -1996,6 +2187,19 @@ fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, p
     let mut out = Vec::new();
     let mut freed = Vec::new();
     let mut made = 0;
+    // What each slide so far takes: its tip and way out, and its foot.
+    let mut taken: Vec<Box3> = Vec::new();
+    // Each slide so far, its cavity, and the locked columns it frees.
+    let mut slides: Vec<(slides::Slide, usize, Vec<Lock>)> = Vec::new();
+    // Whether a point in the mold is mold and not part.
+    let columns: Vec<Columns> = parts.iter().map(|p| Columns::new(&p.local)).collect();
+    let steel = |p: [f64; 3]| {
+        !slots.iter().any(|s| {
+            let ((u, v), w) = (s.to_part(p[0], p[1]), p[2] - s.dw);
+            columns[s.part].runs(u, v).iter().any(|r| r.0 < w && w < r.1)
+        })
+    };
+    let mut footed = false;
     for (p, part) in parts.iter().enumerate() {
         let survey = &part.survey;
         // (Which of `locked` each is, to say what was freed.)
@@ -2004,40 +2208,68 @@ fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, p
         if here.is_empty() {
             continue;
         }
-        let regions = layout::trapped(&survey.grid, &here, per_cavity);
+        let mut regions = layout::trapped(&survey.grid, &here, usize::MAX);
+        // (A flat parting halves an opening it goes through: a slide for each half.)
+        if matches!(m.surface, Surface::Follow { .. }) {
+            regions = layout::one_opening_each(&survey.grid, &here, regions);
+        }
         let tol = 1e-3 * survey.grid.bounds.size(2).max(1.0);
         let cell = (survey.grid.bounds.size(0) / survey.grid.n as f64, survey.grid.bounds.size(1) / survey.grid.n as f64);
-        let reach_w = (0.02 * survey.grid.bounds.size(2)).max(0.5);
-        for t in &regions {
+        let reach_w = tip_grown(survey.grid.bounds.size(2));
+        for (rank, t) in regions.iter().enumerate() {
+            // As wide as its opening is, for a slide along u and one along v.
+            // And as high, if that much higher or lower still comes out the same ways.
+            let tops: Vec<bool> = [true, false].into_iter().filter(|&top| t.members.iter().any(|&j| here[j].0.top == top)).collect();
+            let level = |u: f64, v: f64| slots.iter().find(|s| s.part == p).map_or(0.0, |s| {
+                let (mu, mv) = s.to_mold(u, v);
+                m.surface.at(mu, mv) - s.dw
+            });
+            let gaps = |u: f64, v: f64| {
+                let (runs, h) = (columns[p].runs(u, v), level(u, v));
+                tops.iter().map(|&top| Survey::gap(&runs, h, top)).collect::<Vec<_>>()
+            };
+            let wide = [0, 1].map(|a| {
+                let wide = layout::whole_width(&|u, v| columns[p].runs(u, v), &t.bounds, a, cell);
+                let high = layout::whole_height(&gaps, &wide, tip_grown(survey.grid.bounds.size(2)), cell.0.max(cell.1));
+                if high == wide {
+                    return wide;
+                }
+                let still = ways_out(&part.local, &part.pb, &high, tol);
+                if ways_out(&part.local, &part.pb, &wide, tol).iter().all(|w| still.contains(w)) { high } else { wide }
+            });
             // The ways the part itself lets this region out (on the part, not turned).
-            let free = free_ways(&part.local, &t.bounds, tol);
+            let mut free = ways_out(&part.local, &part.pb, &t.bounds, tol);
+            free.retain(|w| wide[w.axis] == t.bounds || ways_out(&part.local, &part.pb, &wide[w.axis], tol).contains(w));
+            let opens_outside = !free_ways(&part.local, &t.bounds, tol).is_empty();
             for (k, s) in slots.iter().enumerate().filter(|(_, s)| s.part == p) {
                 // The region where this cavity has it in the mold.
                 let b = s.bounds(&t.bounds);
                 let cell = if s.turn % 2 == 0 { cell } else { (cell.1, cell.0) };
                 let near = f.world(b.mid(0), b.mid(1), b.mid(2)).map(plan::round);
-                if made >= budget {
+                // Out with an earlier slide already: nothing of it is left to cut another from.
+                let gone = |&j: &usize| {
+                    let (u, v) = survey.grid.column(here[j].0.column);
+                    let (mu, mv) = s.to_mold(u, v);
+                    layout::covered(&taken, (mu, mv), here[j].1 + s.dw, here[j].2 + s.dw)
+                };
+                let mine: Vec<usize> = t.members.iter().copied().filter(|&j| locked[index[j]].0 == k).collect();
+                if !mine.is_empty() && mine.iter().all(gone) {
+                    freed.extend(mine.iter().map(|&j| index[j]));
+                    continue;
+                }
+                // (Only the largest few get a side action.)
+                if rank >= per_cavity {
+                    continue;
+                }
+                // (The feet so far may have used up what was set aside for the last ones.)
+                let left = HOST_CALLS.saturating_sub(host::spent() + m.after);
+                if made >= budget || footed && left < SLIDE_CALLS {
                     notes.push(format!("no side action for the undercut near {near:?}: a run has no steps left for more"));
                     continue;
                 }
-                // The block: the region, grown across and up and down past the samples (it only
-                // ever takes insert material) but not back from where it starts, then out along
-                // the way through the insert's side.
-                let shape = |way: Way| {
-                    let a = way.axis;
-                    let c = 1 - a;
-                    let grow_c = if c == 0 { cell.0 } else { cell.1 } / 2.0;
-                    let mut min = [b.min[0], b.min[1], b.min[2] - reach_w];
-                    let mut max = [b.max[0], b.max[1], b.max[2] + reach_w];
-                    min[c] -= grow_c;
-                    max[c] += grow_c;
-                    if way.sign > 0.0 {
-                        max[a] = blk.max[a] + 1.0;
-                    } else {
-                        min[a] = blk.min[a] - 1.0;
-                    }
-                    (min, max)
-                };
+                let shape = |way: Way| path_of(&s.bounds(&wide[s.way_to_part(way).axis]), cell, reach_w, blk, way);
+                // Its tip from the face of the wall behind the opening, and how far out the wall reaches.
+                let tip = |way: Way| tip_of(part, s, &wide[s.way_to_part(way).axis], way);
                 let travel = |w: &Way| if w.sign > 0.0 { blk.max[w.axis] - b.max[w.axis] } else { b.min[w.axis] - blk.min[w.axis] };
                 let through_key = |w: &Way| {
                     let (min, max) = shape(*w);
@@ -2045,14 +2277,35 @@ fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, p
                 };
                 // Out of the layout, as the part lets it out; clear of the keys first, then the
                 // shortest.
-                let chosen = layout::outward(lay, k, o.gate_side)
-                    .into_iter()
-                    .filter(|w| free.contains(&s.way_to_part(*w)))
-                    .min_by(|x, y| through_key(x).cmp(&through_key(y)).then(travel(x).total_cmp(&travel(y))));
-                let Some(way) = chosen else {
+                let mut ways: Vec<Way> = layout::outward(lay, k, o.gate_side).into_iter().filter(|w| free.contains(&s.way_to_part(*w))).collect();
+                ways.sort_by(|x, y| through_key(x).cmp(&through_key(y)).then(travel(x).total_cmp(&travel(y))));
+                // The first that keeps clear of the slides already made, with room for its foot, down
+                // to the parting, in the calls the run has left (the largest regions come first).
+                let cb = s.bounds(&part.pb);
+                let straight = |w: Way| tip(w).ok().map(|x| (from_tip(shape(w), w, x), x.map(|x| (x.wall_to - x.from) * w.sign)));
+                let slabs = left.saturating_sub(SLIDE_CALLS).min(FOOT_SLABS);
+                let foot = |w: Way, path: Box3, most: usize| foot_of(part, s, &cb, w, path, &|u, v| m.surface.at(u, v), m.surface.margin(), most);
+                let locks: Vec<Lock> = mine.iter().map(|&j| (here[j].0.top, here[j].0.column, here[j].1, here[j].2)).collect();
+                // An opening across the parting gets a slide for each half, which pull out together.
+                let one_opening = |x: &(slides::Slide, usize, Vec<Lock>), way: Way| {
+                    x.1 == k && x.0.way == way && x.2.iter().any(|l| locks.iter().any(|m| l.0 != m.0 && layout::near(&survey.grid, l.1, m.1) && l.2 <= m.3 + 0.01 && m.2 <= l.3 + 0.01))
+                };
+                // The first slide so far that this one, or its angle pin, would run into (or the other's
+                // pin into this one).
+                let in_way = |w: Way, (path, wall): (Box3, Option<f64>), foot: Option<&layout::Foot>| {
+                    let new = plan_slide(o, m, (&b, wall), &cb, w, path, foot, made + 1).moves;
+                    slides.iter().find(|x| !one_opening(x, w) && slides::clash(&x.0, &new, &steel)).map(|x| x.0.number)
+                };
+                let tips: Vec<(Way, (Box3, Option<f64>))> = ways.iter().filter_map(|w| Some((*w, straight(*w)?))).collect();
+                let chosen = tips.iter().find_map(|&(w, x)| foot(w, x.0, slabs).ok().filter(|foot| in_way(w, x, foot.as_ref()).is_none()).map(|foot| (w, x, foot)));
+                let Some((way, (path, wall), foot)) = chosen else {
                     // Inside the part, under the core: a lifter, which rises with the part as it is
-                    // pushed off and slides away from the undercut as it goes.
-                    if !t.top
+                    // pushed off and slides away from the undercut as it goes. (Not for an opening to
+                    // the outside, even where another cavity or the feed is in its way: the cavity
+                    // insert's part of it would stay locked, and the rod leans back through the wall that
+                    // the opening is in.)
+                    if !opens_outside
+                        && !t.top
                         && let Some(angle) = o.lifters
                         && let Some((lw, travel)) = lifter_way(&part.local, &t.bounds, tol)
                     {
@@ -2061,7 +2314,22 @@ fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, p
                         freed.extend(t.members.iter().map(|&j| index[j]).filter(|&i| locked[i].0 == k));
                         continue;
                     }
-                    let why = if free.is_empty() { "nothing pulls straight out of it sideways" } else { "the ways it could pull out are taken by another cavity or the feed" };
+                    let why = if free.is_empty() && opens_outside {
+                        "its only way out leads on through the inside of the part and another wall"
+                    } else if free.is_empty() {
+                        "nothing pulls straight out of it sideways"
+                    } else if ways.is_empty() {
+                        "the ways it could pull out are taken by another cavity or the feed, and a lifter is only for undercuts inside the part"
+                    } else if tips.is_empty() {
+                        let off = ways.iter().filter_map(|w| tip(*w).err()).fold(f64::INFINITY, f64::min);
+                        &format!("the wall behind it curves or leans by {} mm round the opening, and a slide's straight tip would catch on it: make the opening smaller, or the wall flat there", plan::round(off))
+                    } else if let Some(other) = tips.iter().find_map(|&(w, x)| in_way(w, x, foot(w, x.0, slabs).ok().flatten().as_ref())) {
+                        &format!("its slide and side action {other} would run into each other: make the opening narrower, or put the openings further apart")
+                    } else if slabs < FOOT_SLABS && tips.iter().any(|(w, x)| foot(*w, x.0, FOOT_SLABS).is_ok()) {
+                        "the slide must reach down to the parting along the part's wall, and a run has too few steps left for that: use fewer cavities, choose a flat parting, or put the opening at the parting line"
+                    } else {
+                        "the slide must reach down to the parting, or the cavity insert under it would catch it as the mold opens, and the part below the opening is in the way: put the opening at the parting line, or make the outside under it straighter"
+                    };
                     notes.push(format!("no side action frees the undercut near {near:?}: {why}"));
                     continue;
                 };
@@ -2069,13 +2337,182 @@ fn side_actions(o: &Options, parts: &[Part], slots: &[Slot], locked: &[(usize, p
                     notes.push(format!("the side action for the undercut near {near:?} runs through an alignment key: turn keys off, or file that key away"));
                 }
                 made += 1;
-                let cb = s.bounds(&part.pb);
-                out.push(slide(o, m, k, &b, &cb, t.top, way, shape(way), made, notes)?);
+                if let Ok(Some(x)) = tip(way)
+                    && x.curve > 0.1
+                {
+                    let mm = plan::round(x.curve);
+                    notes.push(format!("the wall behind side action {made}'s opening curves or leans by {mm} mm round it, so up to that much of the core insert stands in the opening's edges: ease it by hand before you mold"));
+                }
+                footed |= foot.is_some();
+                taken.push(path);
+                taken.extend(foot_boxes(path, way, foot.as_ref()));
+                let plan = plan_slide(o, m, (&b, wall), &cb, way, path, foot.as_ref(), made);
+                // The two of one opening go out side by side, but the pin of one may have the other's
+                // steel in its way.
+                for (other, ..) in slides.iter().filter(|x| one_opening(x, way)) {
+                    let (mine, its) = (slides::pin_meets(&plan.moves, other), slides::pin_meets(other, &plan.moves));
+                    let number = other.number;
+                    let pins = match (mine, its) {
+                        (false, false) => continue,
+                        (true, true) => "drive them with a cylinder: the angle pin of each would run into the other".to_string(),
+                        (true, false) => format!("leave out the angle pin of side action {made}, which would run into the other"),
+                        (false, true) => format!("leave out the angle pin of side action {number}, which would run into the other"),
+                    };
+                    notes.push(format!("side actions {number} and {made} free one opening across the parting: fasten them to each other, and {pins}"));
+                }
+                let sure = mine.iter().all(|&j| !m.unsure[index[j]] && here[j].0.top == t.top);
+                out.push(slide(o, m, k, &b, sure.then_some(t.top), &plan, foot.as_ref(), notes)?);
+                slides.push((plan.moves, k, locks));
                 freed.extend(t.members.iter().map(|&j| index[j]).filter(|&i| locked[i].0 == k));
             }
         }
     }
-    Ok((out, freed))
+    Ok((out, freed, taken))
+}
+
+/// A locked column: in the top half or not, which, and the heights of the mold it traps.
+type Lock = (bool, usize, f64, f64);
+
+/// The boxes of a slide's foot under its `path`.
+fn foot_boxes(path: Box3, way: Way, foot: Option<&layout::Foot>) -> Vec<Box3> {
+    foot.iter()
+        .flat_map(|t| &t.slabs)
+        .map(|&(w0, w1, from)| {
+            let (mut min, mut max) = path;
+            if way.sign > 0.0 { min[way.axis] = from } else { max[way.axis] = from }
+            (min[2], max[2]) = (w0, w1);
+            (min, max)
+        })
+        .collect()
+}
+
+/// A slide's tip and way out: the region `b`, grown across and up and down past the samples (it only
+/// ever takes insert material) but not back from where it starts, then out along the way through the
+/// block's side.
+fn path_of(b: &Bounds, cell: (f64, f64), reach_w: f64, blk: &Bounds, way: Way) -> Box3 {
+    let (a, c) = (way.axis, 1 - way.axis);
+    let grow_c = if c == 0 { cell.0 } else { cell.1 } / 2.0;
+    let mut min = [b.min[0], b.min[1], b.min[2] - reach_w];
+    let mut max = [b.max[0], b.max[1], b.max[2] + reach_w];
+    min[c] -= grow_c;
+    max[c] += grow_c;
+    if way.sign > 0.0 { max[a] = blk.max[a] + 1.0 } else { min[a] = blk.min[a] - 1.0 }
+    (min, max)
+}
+
+/// Where the tip of a slide for the region `b` of the part in slot `s` starts along `way`, and where
+/// the wall it goes through ends, in the mold: see [`layout::tip_in_wall`].
+fn tip_of(part: &Part, s: &Slot, b: &Bounds, way: Way) -> Result<Option<layout::Tip>, f64> {
+    let on_part = s.way_to_part(way);
+    let (a, c) = (on_part.axis, 1 - on_part.axis);
+    let along = lengthwise(&part.local, a);
+    let cols = Columns::new(&along);
+    let n = part.survey.grid.n as f64;
+    let grow = (part.pb.size(c) / n / 2.0, tip_grown(part.pb.size(2)));
+    let tip = layout::tip_in_wall(&|x, w| cols.runs(x, w), b, on_part, grow, part.pb.size(a) / n)?;
+    let placed = |x: f64| {
+        let mut p = [0.0; 2];
+        (p[a], p[c]) = (x, b.mid(c));
+        let q = s.to_mold(p[0], p[1]);
+        if way.axis == 0 { q.0 } else { q.1 }
+    };
+    Ok(tip.map(|t| layout::Tip { from: placed(t.from), wall_to: placed(t.wall_to), ..t }))
+}
+
+/// The `path` with its tip from there, if it has a place to start.
+fn from_tip(mut path: Box3, way: Way, tip: Option<layout::Tip>) -> Box3 {
+    if let Some(layout::Tip { from, .. }) = tip {
+        if way.sign > 0.0 { path.0[way.axis] = from } else { path.1[way.axis] = from }
+    }
+    path
+}
+
+/// The body of a slide with its tip and way out `path`: outside the part `cb` along the way (it
+/// can't catch on it), round the region across and up and down, at least 12 mm, inside the block.
+fn body_of(blk: &Bounds, cb: &Bounds, way: Way, path: Box3) -> Box3 {
+    let (a, c) = (way.axis, 1 - way.axis);
+    let half = |i: usize| ((path.1[i] - path.0[i]) / 2.0).max(6.0);
+    let mid = |i: usize| (path.0[i] + path.1[i]) / 2.0;
+    let (mc, hc, hw) = (mid(c), half(c), half(2));
+    let mw = mid(2).clamp(blk.min[2] + hw.min(blk.size(2) / 2.0), blk.max[2] - hw.min(blk.size(2) / 2.0));
+    let (mut min, mut max) = ([0.0; 3], [0.0; 3]);
+    (min[a], max[a]) = if way.sign > 0.0 { (cb.max[a] + 1.0, blk.max[a] + 1.0) } else { (blk.min[a] - 1.0, cb.min[a] - 1.0) };
+    (min[c], max[c]) = ((mc - hc).max(blk.min[c] + 1.0), (mc + hc).min(blk.max[c] - 1.0));
+    (min[2], max[2]) = ((mw - hw).max(blk.min[2] + 1.0), (mw + hw).min(blk.max[2] - 1.0));
+    (min, max)
+}
+
+/// The diameter of the angle pin of a slide with this body, `c` its axis across.
+fn pin_of(body: &Box3, c: usize) -> f64 {
+    let across = (body.1[c] - body.0[c]).min(body.1[2] - body.0[2]);
+    (across / 3.0).clamp(3.0, 12.0).round()
+}
+
+/// Mold shut in between two pieces of the part, one over the other, which is neither `locked`
+/// already (a column says only its first there) nor in a box the slides take: it can't leave with
+/// either insert. And the middle of each such place.
+#[allow(clippy::type_complexity)]
+fn also_locked(parts: &[Part], slots: &[Slot], surface: &Surface, locked: &[(usize, plan::Undercut, f64, f64)], taken: &[Box3]) -> (Vec<(usize, plan::Undercut, f64, f64)>, Vec<[f64; 3]>) {
+    let mut out = Vec::new();
+    let mut at = Vec::new();
+    for (k, s) in slots.iter().enumerate() {
+        let survey = &parts[s.part].survey;
+        let least = (0.01 * survey.grid.bounds.size(2)).max(0.3);
+        let mut here = Vec::new();
+        for (column, runs) in survey.runs.iter().enumerate() {
+            let known: Vec<(f64, f64)> = locked.iter().filter(|x| x.0 == k && x.1.column == column).map(|x| (x.2, x.3)).collect();
+            if known.is_empty() {
+                continue;
+            }
+            let (u, v) = survey.grid.column(column);
+            let (mu, mv) = s.to_mold(u, v);
+            let height = surface.at(mu, mv) - s.dw;
+            for (w0, w1) in runs.windows(2).map(|r| (r[0].1, r[1].0)).filter(|g| g.1 - g.0 > least) {
+                let at = [mu, mv, (w0 + w1) / 2.0 + s.dw];
+                if known.iter().any(|g| g.0 < w1 && g.1 > w0) || taken.iter().any(|(min, max)| (0..3).all(|i| (min[i]..=max[i]).contains(&at[i]))) {
+                    continue;
+                }
+                here.push((plan::Undercut { column, height, top: (w0 + w1) / 2.0 > height }, w0, w1));
+            }
+        }
+        for t in layout::trapped(&survey.grid, &here, usize::MAX) {
+            out.extend(t.members.iter().map(|&j| (k, here[j].0, here[j].1, here[j].2)));
+            let b = s.bounds(&t.bounds);
+            at.push([b.mid(0), b.mid(1), b.mid(2)]);
+        }
+    }
+    (out, at)
+}
+
+/// The foot of a slide of the part in slot `s` (`cb`: where it is in the mold), with its tip and
+/// way out `path`, down to `below` under the `parting`, in at most `most` boxes: see
+/// [`layout::foot`].
+#[allow(clippy::too_many_arguments)]
+fn foot_of(part: &Part, s: &Slot, cb: &Bounds, way: Way, path: Box3, parting: &dyn Fn(f64, f64) -> f64, below: f64, most: usize) -> Result<Option<layout::Foot>, ()> {
+    let a = way.axis;
+    let placed = |along: bool| Mesh {
+        points: part
+            .local
+            .points
+            .iter()
+            .map(|p| {
+                let (u, v) = s.to_mold(p[0], p[1]);
+                let w = p[2] + s.dw;
+                match (along, a) {
+                    (false, _) => [u, v, w],
+                    (true, 0) => [v, w, u],
+                    _ => [u, w, v],
+                }
+            })
+            .collect(),
+        triangles: part.local.triangles.clone(),
+        shift: [0.0; 3],
+    };
+    let (upright, lying) = (placed(false), placed(true));
+    let (columns, lines) = (Columns::new(&upright), Columns::new(&lying));
+    let body = if way.sign > 0.0 { cb.max[a] + 1.0 } else { cb.min[a] - 1.0 };
+    let around = layout::Around { line: &|x, w| lines.runs(x, w), column: &|u, v| columns.runs(u, v), parting };
+    layout::foot(path, way, body, &around, below, most)
 }
 
 /// What the moving parts (side actions and lifters) are cut among.
@@ -2083,6 +2520,8 @@ struct Moving<'a> {
     blk: &'a Bounds,
     lay: &'a Layout,
     budget: usize,
+    /// The most host calls the run makes once they are cut.
+    after: usize,
     /// The alignment keys and how near is too near, likewise the bolt holes.
     keys: (&'a [(f64, f64)], f64),
     bolts: (&'a [(f64, f64)], f64),
@@ -2091,45 +2530,76 @@ struct Moving<'a> {
     plates: Option<&'a Plates>,
     /// The parting surface (a slide's heel starts at it).
     surface: &'a Surface,
+    /// Which of the locked are not known to be in the insert the surface says.
+    unsure: &'a [bool],
     cavity: &'a str,
     core: &'a str,
 }
 
-/// A slide (side action): the locked region `b` (mold frame) and its path out along `way` to the
-/// block's side (`path`), with a body round it from just outside the part `cb` to the block's
-/// side, big enough for its angle pin; cut out of whichever inserts it crosses. An angle pin hole
-/// leans back through it into the cavity insert, so opening the mold drives it out. Its reply.
+/// A slide's sizes, before anything is cut.
+struct SlidePlan {
+    /// Its shape, pin and travel, as [`slides`] opens the mold with them.
+    moves: slides::Slide,
+    /// Its tip and way out, and its body, down to the parting where it is above it.
+    path: Box3,
+    body: Box3,
+    /// Where along the way the body starts, and the block's side.
+    start: f64,
+    end: f64,
+    /// The heel's angle (degrees), its width at its foot and the height of that.
+    lock: f64,
+    heel_w: f64,
+    w_par: f64,
+    /// Whether it lies under the parting, and whether there is enough of it over it for a heel.
+    sunk: bool,
+    tall_enough: bool,
+    /// The pin's diameter, a point of its middle line, and its hole's heights.
+    pin: f64,
+    p0: [f64; 3],
+    w0: f64,
+    top: f64,
+    /// How far out the slide is clear of the part.
+    clears: f64,
+    /// Why it has no angle pin.
+    pin_note: Option<String>,
+}
+
+/// Plans a slide (side action) for the locked region `b` (mold frame; `wall`: how thick the wall is
+/// that it goes through from its tip on, if it does), out along `way` to the
+/// block's side (`path`), with a body round it from just outside the part `cb` to the block's side,
+/// big enough for its angle pin. Above the parting, its body and a `foot` under its tip reach down to
+/// it: the slide stays down on the core as the cavity insert lifts, so nothing of that insert may be
+/// under it.
 #[allow(clippy::too_many_arguments)]
-fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: bool, way: Way, path: ([f64; 3], [f64; 3]), made: usize, notes: &mut Vec<String>) -> Result<Value, PluginError> {
-    let f = o.frame;
+fn plan_slide(o: &Options, m: &Moving, (b, wall): (&Bounds, Option<f64>), cb: &Bounds, way: Way, path: Box3, foot: Option<&layout::Foot>, made: usize) -> SlidePlan {
     let blk = m.blk;
     let (a, c) = (way.axis, 1 - way.axis);
     let sign = way.sign;
     let r = plan::round;
-    let near = f.world(b.mid(0), b.mid(1), b.mid(2)).map(r);
-    // The body: outside the part along the way (it can't catch on it), round the region across
-    // and up and down, at least 12 mm, inside the block.
     let start = if sign > 0.0 { cb.max[a] + 1.0 } else { cb.min[a] - 1.0 };
     let end = if sign > 0.0 { blk.max[a] } else { blk.min[a] };
-    let half = |lo: f64, hi: f64, at_least: f64| ((hi - lo) / 2.0).max(at_least / 2.0);
-    let (hc, hw) = (half(path.0[c], path.1[c], 12.0), half(path.0[2], path.1[2], 12.0));
-    let (mc, mw) = ((path.0[c] + path.1[c]) / 2.0, ((path.0[2] + path.1[2]) / 2.0).clamp(blk.min[2] + hw.min(blk.size(2) / 2.0), blk.max[2] - hw.min(blk.size(2) / 2.0)));
-    let mut bmin = [0.0; 3];
-    let mut bmax = [0.0; 3];
-    bmin[a] = start.min(end);
-    bmax[a] = start.max(end) + if sign > 0.0 { 1.0 } else { 0.0 };
-    if sign < 0.0 {
-        bmin[a] -= 1.0;
-    }
-    bmin[c] = (mc - hc).max(blk.min[c] + 1.0);
-    bmax[c] = (mc + hc).min(blk.max[c] - 1.0);
-    bmin[2] = (mw - hw).max(blk.min[2] + 1.0);
-    bmax[2] = (mw + hw).min(blk.max[2] - 1.0);
+    let body = body_of(blk, cb, way, path);
+    let (mut bmin, bmax) = body;
     let length = (end - start).abs();
     // The angle pin, its top leaning back toward the part.
-    let across = (bmax[c] - bmin[c]).min(bmax[2] - bmin[2]);
-    let pin = (across / 3.0).clamp(3.0, 12.0).round();
+    let pin = pin_of(&body, c);
     let tan = o.pin_angle.to_radians().tan();
+    // Down to the parting's lowest point under it, and to the foot's.
+    let mut low = foot.map_or(f64::INFINITY, |t| t.slabs[0].0);
+    for i in 0..5 {
+        for j in 0..9 {
+            let mut pt = [0.0; 2];
+            pt[a] = start + (end - start) * j as f64 / 8.0;
+            pt[c] = bmin[c] + (bmax[c] - bmin[c]) * i as f64 / 4.0;
+            low = low.min(m.surface.at(pt[0], pt[1]) - m.surface.margin());
+        }
+    }
+    let lowered = bmin[2] > low + 0.01 && (foot.is_some() || bmin[2] > low + m.surface.margin() + 0.01);
+    // (Its pin stays where the body round the opening has it.)
+    let pin_low = bmin[2];
+    if lowered {
+        bmin[2] = low.max(blk.min[2] + 1.0);
+    }
     // The heel: the slide's outer end sloped back from the parting up, 2° steeper than its pin,
     // the wedge behind left in the cavity insert. Closing, it wedges the slide shut against the
     // plastic's push; opening, it lifts clear before the pin starts to pull.
@@ -2137,27 +2607,40 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
     let lean = lock.to_radians().tan();
     let mid_c = (bmin[c] + bmax[c]) / 2.0;
     let heel_w = (0.3 * length).clamp(3.0, 10.0);
-    // From the parting's highest point under the heel (any core above it would block the slide).
+    // From the parting's highest point under the heel (any core above it would block the slide), no
+    // further in than the body: there the parting climbs the part's own outline.
+    let inward = (heel_w + 0.5 * (bmax[2] - bmin[2])).min(length - 0.5);
     let mut w_par = bmin[2];
     for i in 0..5 {
         for j in 0..4 {
             let mut pt = [0.0; 2];
-            pt[a] = end - sign * (0.5 + (heel_w + 0.5 * (bmax[2] - bmin[2])) * j as f64 / 3.0);
+            pt[a] = end - sign * (0.5 + inward * j as f64 / 3.0);
             pt[c] = bmin[c] + (bmax[c] - bmin[c]) * i as f64 / 4.0;
             w_par = w_par.max(m.surface.at(pt[0], pt[1]));
         }
     }
-    // Its face at height w.
-    let face = |w: f64| end - sign * (heel_w + (w - w_par) * lean);
+    if lowered {
+        // Clear of a surface that is not flat: an edge of the heel lying in it fails the cuts.
+        w_par += m.surface.margin();
+    }
+    w_par = w_par.max(bmin[2] + FOOT_BELOW);
     // Where along the way the pin goes (signed by the way, at the body's middle height): its side
     // toward the part clear of the part over the part's heights, its other side short of the
     // heel's face at the body's top; between the two if both fit, else the body's middle.
     let mut p0 = [0.0; 3];
     p0[c] = mid_c;
-    p0[2] = (bmin[2] + bmax[2]) / 2.0;
+    p0[2] = (pin_low + bmax[2]) / 2.0;
     let edge_t = sign * if sign > 0.0 { cb.max[a] } else { cb.min[a] };
     let lo_t = edge_t + 0.5 + pin / 2.0 + (cb.max[2] - p0[2]) * tan;
-    let hi_t = sign * face(bmax[2]) - 1.0 - pin / 2.0 + (bmax[2] - p0[2]) * tan;
+    // (The heel's face at the body's top, for a heel from `from` up.)
+    let hi_from = |from: f64| sign * end - (heel_w + (bmax[2] - from) * lean) - 1.0 - pin / 2.0 + (bmax[2] - p0[2]) * tan;
+    // Too deep at the top beside the pin: from further up, as long as it still backs all of the body
+    // round the opening.
+    let up = w_par + (lo_t - hi_from(w_par)) / lean + 0.01;
+    if lowered && up > w_par && up <= pin_low + FOOT_BELOW {
+        w_par = up;
+    }
+    let hi_t = hi_from(w_par);
     let tall_enough = bmax[2] - w_par >= 2.0;
     let heel_fits = tall_enough && lo_t <= hi_t;
     let (t_lo, t_hi) = (sign * start + pin / 2.0 + 1.0, sign * end - pin / 2.0 - 1.0);
@@ -2175,6 +2658,32 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
             top = top.min(m.above.1 - d / 2.0 - 1.0);
         }
     }
+    // The hole, from under the body up into the cavity insert, along the pin; in a body that reaches
+    // further down, as deep as it stays inside the block, leaning out as it does.
+    let mut w0 = bmin[2] - 1.0;
+    if lowered {
+        w0 = w0.max(p0[2] - (t_hi - sign * p0[a]) / tan).min(pin_low - 1.0);
+    }
+    // Clear of the undercut (the wall it goes through, where the grid's columns have that more than half
+    // the spare millimetre too thin), and of the wall under it where that reaches further out.
+    let tip = if sign > 0.0 { path.0[a] } else { path.1[a] };
+    let clears = b.size(a).max(wall.filter(|x| *x > b.size(a) + 0.5).unwrap_or(0.0)).max(foot.map_or(0.0, |t| (t.reach - tip) * sign));
+    let travel = clears + 1.0;
+    // The core over the body, where the pin goes up and, as it drives the slide, outward: the pin
+    // would have to run through it.
+    let mut core_over = 0.0f64;
+    for i in 0..=20 {
+        let w = bmax[2] + (top - bmax[2]) * i as f64 / 20.0;
+        for (j, side) in (0..=4).flat_map(|j| [-0.5, 0.0, 0.5].map(|side| (j, side))) {
+            let mut pt = [0.0; 2];
+            pt[a] = at(w) + sign * travel * j as f64 / 4.0;
+            pt[c] = p0[c] + side * pin;
+            let level = m.surface.at(pt[0], pt[1]);
+            if (blk.min[a]..=blk.max[a]).contains(&pt[a]) && level > w + 0.05 {
+                core_over = core_over.max(level - bmax[2]);
+            }
+        }
+    }
     let mut pin_note = None;
     if length < pin + 4.0 {
         pin_note = Some(format!("side action {made} has no room outside the part for an angle pin ({} mm; it needs {}): make the wall thicker, or drive it another way", r(length), pin + 4.0));
@@ -2186,6 +2695,56 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
             pin_note = Some(format!("side action {made}'s angle pin would lean into the part: make the wall thicker or the angle smaller"));
         }
     }
+    if pin_note.is_none() && core_over > 0.0 {
+        pin_note = Some(format!(
+            "side action {made} has no angle pin: {} mm of the core insert lies over it, which a pin could not pass: pull it with a cylinder or a spring before the part is pushed off, or part the mold nearer its opening",
+            r(core_over)
+        ));
+    }
+    // With none of the cavity insert beside its outer end there is nothing to make a heel from.
+    let outer = |i: usize| {
+        let mut pt = [0.0; 2];
+        pt[a] = end - sign * 0.5;
+        pt[c] = bmin[c] + (bmax[c] - bmin[c]) * i as f64 / 4.0;
+        m.surface.at(pt[0], pt[1])
+    };
+    let sunk = !tall_enough && (0..5).all(|i| outer(i) > bmax[2] - 2.0);
+    // (Beside a pin that fits, the heel leaves more than this.)
+    let leaves = length - heel_w - (bmax[2] - w_par) * lean;
+    let has_heel = tall_enough && if pin_note.is_some() { leaves >= HEEL_LEAVES } else { heel_fits };
+    let mut boxes = vec![path, (bmin, bmax)];
+    boxes.extend(foot_boxes(path, way, foot));
+    // (They end at the block's side.)
+    for x in &mut boxes {
+        if sign > 0.0 { x.1[a] = x.1[a].min(end) } else { x.0[a] = x.0[a].max(end) }
+    }
+    let moves = slides::Slide {
+        number: made,
+        way,
+        boxes,
+        heel: has_heel.then_some(slides::Heel { at: end - sign * heel_w, from: w_par, lean }),
+        pin: pin_note.is_none().then_some(slides::Pin { diameter: pin, at: p0[a], level: p0[2], across: p0[c], tan, from: w0, to: top }),
+        travel,
+        tan,
+    };
+    SlidePlan { moves, path, body: (bmin, bmax), start, end, lock, heel_w, w_par, sunk, tall_enough, pin, p0, w0, top, clears, pin_note }
+}
+
+/// Cuts a planned slide out of whichever inserts it crosses. An angle pin hole leans back through it
+/// into the cavity insert, so opening the mold drives it out. `b` is the locked region. Its reply.
+#[allow(clippy::too_many_arguments)]
+fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, locks_top: Option<bool>, plan: &SlidePlan, foot: Option<&layout::Foot>, notes: &mut Vec<String>) -> Result<Value, PluginError> {
+    let f = o.frame;
+    let blk = m.blk;
+    let &SlidePlan { path, body: (bmin, bmax), start, end, lock, heel_w, w_par, sunk, tall_enough, pin, p0, w0, top, clears, .. } = plan;
+    let (made, way, travel, tan) = (plan.moves.number, plan.moves.way, plan.moves.travel, plan.moves.tan);
+    let (a, c) = (way.axis, 1 - way.axis);
+    let sign = way.sign;
+    let r = plan::round;
+    let near = f.world(b.mid(0), b.mid(1), b.mid(2)).map(r);
+    let mid_c = p0[c];
+    // The pin's middle line at height w.
+    let at = |w: f64| p0[a] - sign * (w - p0[2]) * tan;
     let avoid = |min: [f64; 3], max: [f64; 3]| layout::hits(min, max, m.keys.0, m.keys.1) || layout::hits(min, max, m.bolts.0, m.bolts.1);
     if avoid(bmin, bmax) {
         notes.push(format!("side action {made}'s body runs through an alignment key or a bolt hole: turn keys off, or move them"));
@@ -2198,8 +2757,11 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
     // more than one piece (scraps where the block grazes the part), named after it.
     // Which inserts it takes material from: points through its path and body, tried against each
     // (an intersection with nothing in it would end the run).
+    // (Its tip, up to the body, on its own: the path's points can all miss that much of it.)
     let mut points = Vec::new();
-    for (lo, hi) in [path, (bmin, bmax)] {
+    let mut tip = path;
+    if sign > 0.0 { tip.1[a] = start } else { tip.0[a] = start }
+    for (lo, hi) in [path, (bmin, bmax), tip] {
         for i in 0..4 {
             for j in 0..4 {
                 for l in 0..4 {
@@ -2210,20 +2772,70 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
             }
         }
     }
+    // (And just over the bottom of the body and of the foot, where the parting's rise puts a layer of
+    // the core too thin for the points above.)
+    let mut floor = vec![(bmin, bmax, 8, 6)];
+    if let Some(&(w0, _, from)) = foot.and_then(|t| t.slabs.first()) {
+        let (mut lo, mut hi) = (path.0, path.1);
+        (lo[a], hi[a]) = (from.min(start), from.max(start));
+        lo[2] = w0;
+        floor.push((lo, hi, 4, 4));
+    }
+    for (lo, hi, along, across) in floor {
+        for i in 0..along {
+            for j in 0..across {
+                let mut p = [0.0, 0.0, lo[2] + 0.03];
+                p[a] = lo[a] + (hi[a] - lo[a]) * (i as f64 + 0.5) / along as f64;
+                p[c] = lo[c] + (hi[c] - lo[c]) * (j as f64 + 0.5) / across as f64;
+                points.push(f.world(p[0], p[1], p[2]));
+            }
+        }
+    }
+    // (Not behind its heel: that wedge stays in the cavity insert, and can be all of it there is.)
+    if let Some(heel) = plan.moves.heel {
+        points.retain(|&p| {
+            let q = f.local(p);
+            q[2] <= heel.from || (q[a] - heel.at) * sign < -(q[2] - heel.from) * heel.lean
+        });
+    }
     let inside = |body: &str| -> Result<bool, PluginError> {
         let reply = run("inspect.classify_points", json!({"body": body, "points": points}))?;
         Ok(reply["results"].as_array().is_some_and(|r| r.iter().any(|x| x["class"] == "inside")))
     };
-    // The region itself is in the insert it locks; the other is tried.
-    let (in_cavity, in_core) = if locks_top { (true, inside(m.core)?) } else { (inside(m.cavity)?, true) };
+    // The region itself is in the insert it locks, if that is known; the other is tried.
+    let (in_cavity, in_core) = match locks_top {
+        Some(true) => (true, inside(m.core)?),
+        Some(false) => (inside(m.cavity)?, true),
+        None => (inside(m.cavity)?, inside(m.core)?),
+    };
     let work = format!("Slider block {made}");
     let (pa, pb) = world_of(path.0, path.1);
     let shape = host::block(pa, pb, &work)?;
     let (ba, bb) = world_of(bmin, bmax);
     run("solid.box", json!({"length": bb[0] - ba[0], "width": bb[1] - ba[1], "height": bb[2] - ba[2], "corner": ba, "operation": "join", "targets": [shape]}))?;
-    let heel = if !tall_enough {
+    for &(w0, w1, from) in foot.iter().flat_map(|t| &t.slabs) {
+        // Into the body and up into the tip, or the next box, so they join as one.
+        let (mut lo, mut hi) = (path.0, path.1);
+        let to = start + (end - start) * 0.25;
+        lo[a] = from.min(to);
+        hi[a] = from.max(to);
+        (lo[2], hi[2]) = (w0, w1);
+        if w1 >= path.0[2] - 1e-6 {
+            hi[2] = (path.0[2] + path.1[2]) / 2.0;
+        }
+        let (fa, fb) = world_of(lo, hi);
+        run("solid.box", json!({"length": fb[0] - fa[0], "width": fb[1] - fa[1], "height": fb[2] - fa[2], "corner": fa, "operation": "join", "targets": [shape]}))?;
+    }
+    let heel = if sunk {
+        notes.push(format!("side action {made} has no heel: it lies under the parting, with none of the cavity insert beside it to wedge it shut: hold it with its cylinder, or a lock of its own"));
         None
-    } else if pin_note.is_none() && !heel_fits {
+    } else if !tall_enough {
+        notes.push(format!("side action {made} has no heel: the parting rises nearly to its top where the heel would go (try a thicker wall or a flat parting)"));
+        None
+    } else if plan.moves.heel.is_none() && plan.pin_note.is_some() {
+        notes.push(format!("side action {made} has no heel: the room outside the part is too short for one, which would cut into the slide's tip: make the wall thicker, or hold the slide shut with its cylinder or a lock of its own"));
+        None
+    } else if plan.moves.heel.is_none() {
         notes.push(format!("side action {made} has no heel: no room for one beside its angle pin (make the wall thicker)"));
         None
     } else {
@@ -2281,11 +2893,19 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
     // (Coloured with the others, in one step, once all are made.)
     let name = host::rename(&shape, &format!("Side action {made}"))?;
     let mut pin_reply = Value::Null;
-    if let Some(n) = pin_note {
-        notes.push(n);
+    if let Some(n) = &plan.pin_note {
+        notes.push(n.clone());
     } else {
-        // The hole, from under the body up into the cavity insert, along the pin.
-        let w0 = bmin[2] - 1.0;
+        // It drives the slide only until its end is out of the slide's top.
+        let driven = bmax[2] - w0.max(bmin[2]);
+        if driven * tan < clears {
+            let steeper = (clears / driven).atan().to_degrees().ceil();
+            let or = if steeper <= MAX_PIN_ANGLE { format!(", or try a steeper angle pin (about {steeper}°)") } else { String::new() };
+            notes.push(format!(
+                "side action {made}'s angle pin leaves it once the mold is {} mm open, with the slide {} mm out, and it is clear of the part only at {} mm: pull it the rest of the way with a cylinder or a spring{or}",
+                r(driven), r(driven * tan), r(clears)
+            ));
+        }
         let len = (top - w0) * (1.0 + tan * tan).sqrt();
         let mut base = p0;
         base[a] = at(w0);
@@ -2299,11 +2919,9 @@ fn slide(o: &Options, m: &Moving, k: usize, b: &Bounds, cb: &Bounds, locks_top: 
             "diameter": pin, "height": len, "base": f.world(base[0], base[1], base[2]), "axis": axis,
             "operation": "cut", "targets": [&name, m.cavity]
         }))?;
-        let travel = b.size(a) + 1.0;
         pin_reply = json!({"diameter": pin, "angle_deg": o.pin_angle, "opening_mm": r(travel / tan), "at": f.world(base[0], base[1], base[2]).map(r), "axis": axis});
     }
     // With a mold base: room in the A and B plates for it to slide out into.
-    let travel = b.size(a) + 1.0;
     let mut base_pocket = Value::Null;
     if let Some(p) = m.plates {
         let mut pmin = bmin;

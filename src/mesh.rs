@@ -290,6 +290,12 @@ impl<'a> Columns<'a> {
         hits.chunks(2).map(|p| (p[0], p[1])).collect()
     }
 
+    /// How many triangles [`Columns::runs`] tries at (u, v).
+    pub fn crowd(&self, u: f64, v: f64) -> usize {
+        let cell = |x: f64, j: usize| (((x - self.min[j]) / self.cell[j]).max(0.0) as usize).min(self.n - 1);
+        self.cells[cell(u, 0) * self.n + cell(v, 1)].len()
+    }
+
     /// The work done so far looking for level places.
     pub fn work(&self) -> usize {
         self.work.get()

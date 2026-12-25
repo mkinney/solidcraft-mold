@@ -1,0 +1,26 @@
+{
+  "entry": "silicone-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Mold top and Mold bottom round Figure, with a 5 mm silicone layer (35.144 ml, about 43 g to mix).",
+        "shell_method": "outline",
+        "part": "Figure",
+        "host_calls": 151,
+        "notes": [
+          "nothing frees the undercut near [0.0, 0.0, 8.428]: it cannot go sideways, and the part is in the way along the opening",
+          "`Figure` is a mesh (800 triangles, 29.999 x 29.999 x 37 mm): the mold was cut with a copy made into a solid, and the mesh is unchanged",
+          "the part has undercuts (bottom half near [-9.843,-0.469,21.969]): the flexible silicone can pull past them, but the rigid mother mold can lock there: try another Opens along or parting, turn on Doors, or split the part"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "total": {
+        "volume_mm3": 279251.9354178551
+      }
+    }
+  }
+}

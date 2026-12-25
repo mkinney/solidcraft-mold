@@ -1,0 +1,15 @@
+{
+  "entry": "support-shell",
+  "design": "support-shell-pawn.sc",
+  "params": {
+    "body": [
+      "Silicone"
+    ],
+    "fit": "split",
+    "split_pull": "Z"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the silicone locks along Z: no flat split plane square to Z lets both halves pull apart within the 0.3 mm clearance (try another split_pull, or set Fit to Silhouette)"
+  }
+}

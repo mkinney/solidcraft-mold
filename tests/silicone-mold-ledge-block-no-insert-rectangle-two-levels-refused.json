@@ -1,0 +1,28 @@
+{
+  "entry": "silicone-mold",
+  "design": "ledge-block.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Ledge block",
+        "index": 3
+      },
+      {
+        "type": "face",
+        "body": "Ledge block",
+        "index": 6
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "also thicken the silicone over supported face 6, which lies lower"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "entry": "silicone-mold",
+  "design": "cone.sc",
+  "params": {
+    "silicone_wall": 4,
+    "keys": false,
+    "doors": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Cone",
+        "index": 0
+      }
+    ],
+    "support_insert": false,
+    "support_offset": 2,
+    "support_footprint": "plate"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Rectangular needs a flat supported face"
+  }
+}

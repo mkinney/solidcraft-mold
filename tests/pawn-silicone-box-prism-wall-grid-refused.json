@@ -1,0 +1,13 @@
+{
+  "entry": "silicone-box",
+  "design": "pawn.sc",
+  "params": {
+    "shape": "prism",
+    "gap": 60,
+    "box_wall": 0.8
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "2/5 of the box wall"
+  }
+}

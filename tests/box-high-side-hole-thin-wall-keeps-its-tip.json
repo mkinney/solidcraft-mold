@@ -1,0 +1,67 @@
+{
+  "entry": "injection-mold",
+  "design": "box-high-side-hole.sc",
+  "params": {
+    "shrink": 0,
+    "keys": false,
+    "bolts": false,
+    "cooling": false,
+    "ejectors": 0,
+    "wall": 3
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "side_actions": [
+          {
+            "body": "Side action 1",
+            "kind": "slide",
+            "from": "both inserts",
+            "pulls": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "travel_mm": 2.98,
+            "heel": null,
+            "angle_pin": null
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Box",
+          "volume_mm3": 12406.867259
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 23183.26428
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 59394.741728
+        },
+        {
+          "name": "Side action 1",
+          "volume_mm3": 500.303046,
+          "bbox": {
+            "min": [
+              -11.0,
+              13.02,
+              19.596283
+            ],
+            "max": [
+              1.0,
+              18.0,
+              36.0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

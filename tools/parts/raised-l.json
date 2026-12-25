@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":60,"height":8,"corner":[0,0,0],"body_name":"Raised L"}},
+ {"command":"solid.box","params":{"length":30,"width":10,"height":4,"corner":[15,15,8],"operation":"join","targets":["Raised L"]}},
+ {"command":"solid.box","params":{"length":10,"width":20,"height":4,"corner":[15,25,8],"operation":"join","targets":["Raised L"]}},
+ {"command":"solid.box","params":{"length":6,"width":6,"height":12,"corner":[35,35,8],"operation":"join","targets":["Raised L"]}}
+]}

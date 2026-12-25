@@ -119,9 +119,27 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
+/// Host calls the projected-prism pour box needs after its outlines are planned, from the box step
+/// to the final reveal: the box step, four calls per inside/outside outline loop (sketch create,
+/// line, finish and extrude), a join per body with several loops, the cut, stalk, split, colours,
+/// hide, final step and reveal. Splitting into halves can make extra pieces with extra bodies to
+/// colour, so 12 calls are reserved when `halves` is set.
+pub fn prism_tail_calls(inside_loops: usize, outside_loops: usize, halves: bool) -> usize {
+    let joins = usize::from(inside_loops > 1) + usize::from(outside_loops > 1);
+    12 + 4 * (inside_loops + outside_loops) + joins + if halves { 12 } else { 0 }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prism_tail_calls_counts_prism_bodies_joins_and_half_split_colours() {
+        assert_eq!(prism_tail_calls(1, 1, false), 20);
+        assert_eq!(prism_tail_calls(1, 1, true), 32);
+        assert_eq!(prism_tail_calls(2, 3, true), 46);
+        assert_eq!(prism_tail_calls(2, 1, false), 25);
+    }
 
     fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
         [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]

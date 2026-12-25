@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":30,"height":6,"corner":[-30,-15,0],"body_name":"Two posts"}},
+ {"command":"solid.cylinder","params":{"diameter":8,"height":20,"base":[-9,0,5],"operation":"join","targets":["Two posts"]}},
+ {"command":"solid.cylinder","params":{"diameter":8,"height":20,"base":[9,0,5],"operation":"join","targets":["Two posts"]}}
+]}

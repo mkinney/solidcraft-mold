@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":100,"height":14,"corner":[0,0,0],"body_name":"Post tray"}},
+ {"command":"solid.box","params":{"length":97,"width":97,"height":20,"corner":[1.5,1.5,4],"operation":"cut","targets":["Post tray"]}},
+ {"command":"solid.cylinder","params":{"diameter":8,"height":9,"base":[50,50,3],"axis":[0,0,1],"operation":"join","targets":["Post tray"]}}
+]}

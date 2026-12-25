@@ -1,0 +1,89 @@
+{
+  "entry": "silicone-mold",
+  "design": "step-beside-a-slant.sc",
+  "params": {
+    "shell_method": "outline",
+    "silicone_wall": 10,
+    "support_style": "block",
+    "pour_diameter": 8,
+    "vents": 0,
+    "keys": false,
+    "doors": false,
+    "pegs": false,
+    "support_faces": [
+      {
+        "type": "face",
+        "body": "Stand",
+        "index": 7
+      },
+      {
+        "type": "face",
+        "body": "Stand",
+        "index": 5
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shell_method": "outline",
+        "inserts": [
+          {
+            "body": "Support insert 1",
+            "comes_out": "-Z",
+            "face": 7,
+            "kind": "support insert",
+            "pegs": 0,
+            "silicone_mm": 10.0
+          },
+          {
+            "body": "Support insert 2",
+            "comes_out": "-Z",
+            "face": 5,
+            "kind": "support insert",
+            "pegs": 0,
+            "silicone_mm": 10.0
+          }
+        ],
+        "vents": 0,
+        "notes": [],
+        "host_calls": 183
+      }
+    },
+    "model": {
+      "body_count": 6,
+      "bodies": [
+        {
+          "name": "Stand",
+          "closed": true,
+          "volume_mm3": 60090.0
+        },
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 153815.79
+        },
+        {
+          "name": "Silicone",
+          "closed": true,
+          "volume_mm3": 239038.212
+        },
+        {
+          "name": "Support insert 1",
+          "closed": true,
+          "volume_mm3": 13800.303
+        },
+        {
+          "name": "Support insert 2",
+          "closed": true,
+          "volume_mm3": 72485.121
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 439487.115
+        }
+      ]
+    }
+  }
+}

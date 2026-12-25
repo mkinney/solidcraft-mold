@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":40,"height":30,"corner":[0,0,0],"body_name":"Notch block"}},
+ {"command":"solid.box","params":{"length":30,"width":30,"height":20,"corner":[15,0,10],"operation":"cut","targets":["Notch block"]}}
+]}
