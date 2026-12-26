@@ -14,6 +14,7 @@ stays as it comes.
 | [Board game pawn](#board-game-pawn-a-silicone-box) | Silicone box | a box to pour silicone in |
 | [Acorn](#acorn-a-thin-silicone-layer) | Silicone mold | a thin layer of silicone in a rigid shell |
 | [Sensor housing](#sensor-housing-an-injection-mold-with-a-slide) | Injection mold | core, cavity, and a slide for a side opening |
+| [Keychain tag](#keychain-tag-two-plain-blocks-for-a-hand-press) | Injection mold | two plain blocks for a hand press, and raised letters |
 | [Travel bottle](#travel-bottle-a-blow-mold) | Blow mold | two halves round a hollow bottle |
 
 The numbers come from SolidCraft 0.68.0, and tests check the main ones on every change. **Nobody has cast or
@@ -140,6 +141,61 @@ at the parting line. As the mold opens, the angle pin pulls it out sideways.
   material in a cut, which is the solid roof here, and the walls then lock in the core.
 - **A round hole in a sloped wall may not work.** With an 8 mm round hole in place of this slot, the tool
   stopped with an error.
+
+## Keychain tag: two plain blocks for a hand press
+
+![The flat bottom block, the top block turned over to show the tag and its letters cut into it, and the tag](examples/keychain-tag.png)
+
+Part: [keychain-tag.sc](../tests/keychain-tag.sc), 60 × 22 mm and 3 mm thick, with a 5 mm hole for the ring and
+the word KEY raised 1 mm. 3.95 cm³.
+
+**Injection mold**, with:
+
+| Setting | Value |
+|---|---|
+| Two plain blocks | on |
+| Press | LNS 150A, or your own press |
+| Shrink allowance | 0.5 %, as it comes. The dialog names a value for some other plastics |
+
+**Why:** the back is flat and every wall slopes 3° the same way, also in the hole and on the letters. So the
+whole tag lies in the top block, and the bottom block is a flat plate with half of the channel for the
+plastic. The letters look mirrored in the block. That is right: they read the right way on the tag.
+
+**Expect:**
+
+| What | Value |
+|---|---|
+| Saw | two blocks of 100 × 54 mm, the top 20 mm thick, the bottom 15 mm |
+| Drill, blocks clamped together | two 8.2 mm holes for loose 8 mm pins, and the 5 mm sprue, 15 mm deep |
+| Shot | 4.41 cm³: the tag, 0.5 % bigger, is 4.01 and the feed is 0.40 |
+| Press | fits the LNS 150A by size and shot. Measure where its nozzle meets the blocks, as the reply says |
+| Undercuts, walls with too little draft | none |
+
+**The cutters it needs:**
+
+| Where | Widest cutter that fits |
+|---|---|
+| Letters | **2 mm**. They are 1 mm deep, at the bottom of a 3 mm pocket, so it must reach 4 mm down |
+| Vent | **1.27 mm** (0.05 in), the smallest in the blocks. It is only 0.02 mm deep |
+| Gate | 3 mm, 1 mm deep, in the top block only |
+| Runner | 4 mm ball end, half in each block |
+
+The sloped walls need a tapered cutter of 3° a side, or many thin steps that you polish smooth afterwards.
+
+**What to do with the first parts** (from [notes of people with small presses](https://github.com/Cyber-Tec-3D/solidcraft-mold/issues/12)):
+
+- Wear what your press's manual asks for, and take temperatures from it and from the plastic's data sheet.
+- Throw the first few parts away: the mold is still cold. Or warm the mold first.
+- An end of the tag is missing? Trapped air, a cold mold or too little plastic can each cause it. Look at the
+  vent first.
+- A thin skin of plastic round the edge (flash)? You pulled too hard, or the blocks were not clamped well.
+- The tag sticks? Look for cutter marks on the sloped walls and polish them out.
+- Snap or cut the feed off at the gate. The mark it leaves is on the end with the ring.
+- Write down the settings that gave a good part. They do not carry over to another press.
+
+**If you draw your own tag:** give every wall some slope, keep the letters as wide as your cutter or wider, and
+round the ends of their strokes. Keep them away from the edge too: on a real tag, a letter 0.3 mm from the edge
+left a bump. Our 3°, 2 mm and 1 mm are our own choice, not limits from a book.
 
 ## Travel bottle: a blow mold
 

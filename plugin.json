@@ -1078,7 +1078,7 @@
             "block_vent_depth": {
               "type": "number",
               "title": "Vent depth",
-              "description": "Opposite the gate, so the air gets out. Too deep, and the plastic runs out too: see your plastic's data. 0 for none.",
+              "description": "Opposite the gate, so the air gets out. Too deep, and the plastic runs out too: see your plastic's data. 0.02 mm is our own starting value, not a maker's. 0 for none.",
               "default": 0.02,
               "minimum": 0,
               "maximum": 1,

@@ -1,0 +1,111 @@
+{
+  "entry": "injection-mold",
+  "design": "keychain-tag.sc",
+  "params": {
+    "two_blocks": true,
+    "press": "lns-150a"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made Top block and Bottom block for Keychain tag, 1 cavity, a 100 x 54 x 35 mm block, opening along Z. Saw two blocks 100 x 54 mm, the top 20 mm thick, the bottom 15 mm. Clamp them together and drill two 8.2 mm pin holes through both. Nobody has cut or used a mold from this tool yet: check every size before you cut metal.",
+        "press": {
+          "verdict": "fits"
+        },
+        "two_blocks": {
+          "saw_mm": {
+            "top": [
+              100,
+              54,
+              20
+            ],
+            "bottom": [
+              100,
+              54,
+              15
+            ]
+          },
+          "drill": {
+            "pin_holes": [
+              {
+                "along": 92.5,
+                "across": 7.5
+              },
+              {
+                "along": 19.8,
+                "across": 46.5
+              }
+            ],
+            "sprue": {
+              "across": 27,
+              "diameter": 5,
+              "deep": 15
+            }
+          },
+          "mill": {
+            "gate": {
+              "in": "top",
+              "width": 3,
+              "deep": 1
+            },
+            "vent": {
+              "in": "top",
+              "width": 1.27,
+              "deep": 0.02
+            }
+          }
+        },
+        "shot": {
+          "parts_cm3": 4.012,
+          "feed_cm3": 0.4,
+          "total_cm3": 4.412
+        },
+        "draft": {
+          "share_percent": 0
+        },
+        "undercuts": []
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Keychain tag",
+          "volume_mm3": 3952.568655
+        },
+        {
+          "name": "Top block",
+          "volume_mm3": 101564.946635,
+          "bbox": {
+            "min": [
+              -54.65,
+              -27,
+              -0.01
+            ],
+            "max": [
+              45.35,
+              27,
+              19.99
+            ]
+          }
+        },
+        {
+          "name": "Bottom block",
+          "volume_mm3": 79110.167187,
+          "bbox": {
+            "min": [
+              -54.65,
+              -27,
+              -15.01
+            ],
+            "max": [
+              45.35,
+              27,
+              -0.01
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
