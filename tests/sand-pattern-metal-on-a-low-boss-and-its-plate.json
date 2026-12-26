@@ -1,0 +1,86 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-low-boss.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Low boss plate",
+        "point": [
+          10,
+          40,
+          10
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Low boss plate",
+        "point": [
+          50,
+          40,
+          12
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 5,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            203.2,
+            184.15
+          ],
+          "round": "Low boss plate",
+          "sand_above_mm": 54.2,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 73.542,
+            "below": 88.9,
+            "side": 50.846
+          },
+          "sand_side_mm": 51.6
+        },
+        "sand_ready": {
+          "kg": 11.8,
+          "liters_rammed": 7.4
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 110.962
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Low boss plate",
+          "volume_mm3": 81413.7167
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 110961.9453
+        }
+      ]
+    }
+  }
+}

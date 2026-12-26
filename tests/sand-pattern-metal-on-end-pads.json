@@ -1,0 +1,95 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-end-pads.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Pad plate",
+        "point": [
+          10,
+          40,
+          14
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Pad plate",
+        "point": [
+          110,
+          40,
+          14
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Pad plate",
+        "point": [
+          60,
+          40,
+          12
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 6,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            228.6,
+            184.15
+          ],
+          "round": "Pad plate",
+          "sand_above_mm": 54.2,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 71.521,
+            "below": 88.9,
+            "side": 51.355
+          },
+          "sand_side_mm": 51.8
+        },
+        "sand_ready": {
+          "kg": 13.2,
+          "liters_rammed": 8.3
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 158.197
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Pad plate",
+          "volume_mm3": 121600.0
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 158197.2843
+        }
+      ]
+    }
+  }
+}

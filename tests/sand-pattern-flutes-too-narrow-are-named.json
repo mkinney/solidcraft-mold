@@ -1,0 +1,133 @@
+{
+  "entry": "sand-pattern",
+  "design": "fluted-cup.sc",
+  "params": {
+    "metal": "aluminum"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.302,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 2,
+        "no_draft": [
+          {
+            "at": [
+              29.573,
+              1.822,
+              9.614
+            ]
+          },
+          {
+            "at": [
+              21.272,
+              18.581,
+              4.386
+            ]
+          },
+          {
+            "at": [
+              3.989,
+              27.228,
+              69.719
+            ]
+          },
+          {
+            "at": [
+              -14.479,
+              24.243,
+              69.72
+            ]
+          },
+          {
+            "at": [
+              -24.224,
+              13.309,
+              4.212
+            ]
+          },
+          {
+            "at": [
+              -27.236,
+              -5.583,
+              0.359
+            ]
+          },
+          {
+            "at": [
+              -18.583,
+              -21.252,
+              46.21
+            ]
+          },
+          {
+            "at": [
+              -2.033,
+              -28.899,
+              8.873
+            ]
+          },
+          {
+            "at": [
+              16.38,
+              -25.568,
+              60.801
+            ]
+          },
+          {
+            "at": [
+              24.224,
+              -13.313,
+              69.719
+            ]
+          }
+        ],
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            171.45,
+            171.45
+          ],
+          "round": "Cup",
+          "sand_above_mm": 51.8,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 68.789,
+            "below": 88.9,
+            "side": 53.59
+          },
+          "sand_side_mm": 52.5
+        },
+        "sand_ready": {
+          "kg": 11.9,
+          "liters_rammed": 7.4
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 112.352
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Cup",
+          "volume_mm3": 93822.7976
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 112352.3682
+        }
+      ]
+    }
+  }
+}

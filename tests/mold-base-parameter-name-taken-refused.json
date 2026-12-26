@@ -1,0 +1,9 @@
+{
+ "entry": "mold-base",
+ "design": "block-with-a-parameter-plate-a.sc",
+ "params": {},
+ "expect": {
+  "error": "unsupported",
+  "message": "the design already has a parameter `plate_a`"
+ }
+}

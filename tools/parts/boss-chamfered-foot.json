@@ -1,0 +1,5 @@
+{"commands":[
+ {"command": "solid.box", "params": {"length": 120, "width": 80, "height": 12, "corner": [0, 0, 0], "body_name": "Chamfered foot"}},
+ {"command": "solid.cylinder", "params": {"diameter": 40, "height": 30, "base": [60, 40, 12], "axis": "Z", "operation": "join", "targets": ["Chamfered foot"]}},
+ {"command": "solid.chamfer", "params": {"edges": [[80, 40, 12]], "distance": 1}}
+]}

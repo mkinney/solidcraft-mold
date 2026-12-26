@@ -1,0 +1,77 @@
+{
+  "entry": "sand-pattern",
+  "design": "hub-blank.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Hub",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 3.233,
+        "walls_with_draft": 1,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            209.55,
+            209.55
+          ],
+          "round": "Hub",
+          "sand_above_mm": 54.5,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 96.05,
+            "below": 88.9,
+            "side": 53.492
+          },
+          "sand_side_mm": 52.1
+        },
+        "sand_ready": {
+          "kg": 17.3,
+          "liters_rammed": 10.9
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 355.311
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Hub",
+          "volume_mm3": 314159.2654
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 355310.745
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "parting": "middle",
+    "core_prints": false
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "2 faces of both halves hang over sand"
+  }
+}

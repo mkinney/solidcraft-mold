@@ -1,0 +1,110 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "parting": "middle",
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          84.1375,
+          0,
+          60
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          -84.1375,
+          0,
+          60
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          74,
+          0,
+          82.55
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          -74,
+          0,
+          82.55
+        ]
+      }
+    ],
+    "allowance": 3.175,
+    "form": "board"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.175,
+        "parting_z": 0.0,
+        "walls_with_draft": 7,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 6",
+          "height_mm": 86.617969,
+          "inside_mm": [
+            412.75,
+            279.4
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 50.8,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 53.082,
+            "below": 53.082,
+            "side": 53.082
+          },
+          "sand_side_mm": 51.4
+        },
+        "sand_ready": {
+          "kg": 53.2,
+          "liters_rammed": 33.3
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 2257.27
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Casting",
+          "volume_mm3": 983623.484
+        },
+        {
+          "name": "Part for Sand core",
+          "volume_mm3": 1216635.1862
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 2193834.8272
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 5185475.6118
+        }
+      ]
+    }
+  }
+}

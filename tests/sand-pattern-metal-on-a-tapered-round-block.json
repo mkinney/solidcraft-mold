@@ -1,0 +1,77 @@
+{
+  "entry": "sand-pattern",
+  "design": "tapered-round-block.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Tapered block",
+        "point": [
+          50,
+          40,
+          30
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 0,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            203.2,
+            184.15
+          ],
+          "round": "Tapered block",
+          "sand_above_mm": 54.4,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 55.354,
+            "below": 88.9,
+            "side": 51.079
+          },
+          "sand_side_mm": 51.4
+        },
+        "sand_ready": {
+          "kg": 11.5,
+          "liters_rammed": 7.2
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": null,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 251.049
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Tapered block",
+          "volume_mm3": 221262.8685
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 251049.3195
+        }
+      ]
+    }
+  }
+}

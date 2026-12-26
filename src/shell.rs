@@ -385,7 +385,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     };
     let undercuts = survey.undercuts(|_, _| parting);
     let at = check::on_part(parting, bounds.min[2], bounds.max[2], 0.0);
-    let mut first = Check::new(o.check_first, Asked { parts: vec![(part.clone(), at)], frame: f, kind: Kind::Poured, own: if hollow { Own::HollowFilled } else { Own::AsAsked }, draft: Some(o.draft) }, |_, at, _| {
+    let mut first = Check::new(o.check_first, Asked { parts: vec![(part.clone(), at)], solid_copy: None, frame: f, kind: Kind::Poured, own: if hollow { Own::HollowFilled } else { Own::AsAsked }, draft: Some(o.draft) }, |_, at, _| {
         check::seen_flat(&local, &bounds, parting, (f, 0.0), 1, at)
     });
     first.run(0.25, 100)?;

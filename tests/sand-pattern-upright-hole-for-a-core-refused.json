@@ -1,0 +1,21 @@
+{
+  "entry": "sand-pattern",
+  "design": "flanged-pipe.sc",
+  "params": {
+    "hole_face": [
+      {
+        "type": "face",
+        "body": "Pipe",
+        "point": [
+          0,
+          8,
+          30
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "this hole stands upright, along the way the pattern is drawn"
+  }
+}

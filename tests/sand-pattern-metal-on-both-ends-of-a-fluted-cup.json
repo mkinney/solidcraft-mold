@@ -1,0 +1,168 @@
+{
+  "entry": "sand-pattern",
+  "design": "fluted-cup.sc",
+  "params": {
+    "metal": "aluminum",
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Cup",
+        "point": [
+          -2.384,
+          27.458,
+          70
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Cup",
+        "point": [
+          -6.897,
+          -7.401,
+          0
+        ]
+      }
+    ],
+    "allowance": 1.6
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.302,
+        "machining_mm": 1.6,
+        "parting_z": 0.0,
+        "moved_up_mm": 1.621,
+        "walls_with_draft": 2,
+        "no_draft": [
+          {
+            "at": [
+              29.542,
+              1.828,
+              67.002
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              21.268,
+              18.582,
+              67.001
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              4.026,
+              27.219,
+              67.002
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              -14.475,
+              24.242,
+              67.001
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              -27.943,
+              10.946,
+              35.0
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              -29.162,
+              -7.613,
+              35.0
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              -18.59,
+              -21.197,
+              26.357
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              -2.057,
+              -28.847,
+              26.361
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              16.378,
+              -25.565,
+              35.0
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          },
+          {
+            "at": [
+              24.218,
+              -13.344,
+              67.002
+            ],
+            "why": "the gap in front of it is only 6.078 mm wide, too narrow for so deep a wall: draft would nearly close it"
+          }
+        ],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            171.45,
+            171.45
+          ],
+          "round": "Cup",
+          "sand_above_mm": 55.0,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 65.547,
+            "below": 88.9,
+            "side": 53.534
+          },
+          "sand_side_mm": 52.5
+        },
+        "sand_ready": {
+          "kg": 11.9,
+          "liters_rammed": 7.4
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 119.781
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Cup",
+          "volume_mm3": 93822.7976
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 119780.8517
+        }
+      ]
+    }
+  }
+}

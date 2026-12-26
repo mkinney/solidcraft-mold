@@ -1,0 +1,9 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "set The pattern splits to At a height, 82.55 mm, where the hole lies level in the split and its core forms it"
+  }
+}

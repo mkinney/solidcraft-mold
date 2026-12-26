@@ -1,0 +1,91 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "parting": "middle",
+    "sand_side": 10,
+    "metal": "other",
+    "shrink": 10,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Block",
+        "point": [
+          15,
+          0,
+          5
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Block",
+        "point": [
+          15,
+          20,
+          5
+        ]
+      }
+    ],
+    "allowance": 25
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern"
+        ],
+        "larger_percent": 10.0,
+        "machining_mm": 25.0,
+        "parting_z": 5.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 5.0,
+          "inside_mm": [
+            107.95,
+            158.75
+          ],
+          "round": "Block",
+          "sand_above_mm": 51.3,
+          "sand_below_mm": 51.3,
+          "sand_left_mm": {
+            "above": 83.4,
+            "below": 83.4,
+            "side": 37.379
+          },
+          "sand_side_mm": 38.6
+        },
+        "sand_ready": {
+          "kg": 5.5,
+          "liters_rammed": 3.5
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 28.067
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 6000.0
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 14033.6493
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 14033.6493
+        }
+      ]
+    }
+  }
+}

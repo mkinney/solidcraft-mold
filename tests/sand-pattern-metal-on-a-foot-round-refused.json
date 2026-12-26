@@ -1,0 +1,24 @@
+{
+  "entry": "sand-pattern",
+  "design": "rib-and-boss.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Rib and boss",
+        "point": [
+          65.121,
+          40,
+          10.879
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "It is a rounded edge: pick only the flat face or the hole beside it"
+  }
+}

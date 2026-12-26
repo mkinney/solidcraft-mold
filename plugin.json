@@ -1,14 +1,15 @@
 {
   "id": "solidcraft-mold",
   "name": "MoldCraft",
-  "version": "0.21.0",
-  "description": "Molds round a part: injection inserts, casting, blow, rotocasting shell and support shell, silicone box/mold, modular box, sand frames and core, pour/vents.",
+  "version": "0.22.1",
+  "description": "Molds round a part: injection inserts, casting, blow, rotocasting shell and support shell, silicone box/mold, modular box, sand frames, core and pattern, pour/vents.",
   "min_host_version": "0.68.0",
   "updates": {
     "github": "Cyber-Tec-3D/solidcraft-mold"
   },
   "capabilities": [
     "commands@0.2",
+    "dialog@0.1",
     "user-storage@0.1"
   ],
   "runtime": {
@@ -19,16 +20,22 @@
       "body.rename",
       "browser.visibility",
       "component.list",
+      "document.inspect",
       "inspect.classify_points",
       "inspect.draft",
       "inspect.holes",
       "inspect.interference",
       "inspect.measure",
       "mesh.convert",
+      "model.edges",
       "model.faces",
       "model.mesh",
       "model.threads",
       "occurrence.properties",
+      "parameters.add",
+      "parameters.group.assign",
+      "parameters.group.create",
+      "parameters.list",
       "plugin.grants",
       "plugin.last_failure",
       "plugin.list",
@@ -36,6 +43,7 @@
       "plugin.run",
       "plugin.tools",
       "select.set",
+      "sketch.circle.center",
       "sketch.create",
       "sketch.create3d",
       "sketch.finish",
@@ -43,6 +51,7 @@
       "sketch.line",
       "sketch.line3d",
       "sketch.project",
+      "sketch.rectangle.two_point",
       "solid.box",
       "solid.combine",
       "solid.cone",
@@ -58,6 +67,8 @@
       "solid.split_body",
       "surface.thicken",
       "surface.unstitch",
+      "timeline.add",
+      "timeline.delete",
       "view.fit"
     ],
     "permissions": {
@@ -1078,7 +1089,7 @@
             "block_vent_depth": {
               "type": "number",
               "title": "Vent depth",
-              "description": "Opposite the gate, so the air gets out. Too deep, and the plastic runs out too: see your plastic's data. 0 for none.",
+              "description": "Opposite the gate, so the air gets out. Too deep, and the plastic runs out too: see your plastic's data. 0.02 mm is our own starting value, not a maker's. 0 for none.",
               "default": 0.02,
               "minimum": 0,
               "maximum": 1,
@@ -2992,7 +3003,249 @@
           }
         ]
       },
-      {"name":"support-shell","effect":"edit","input_schema":{"x-solidcraft-icon":"assets/icons/support-shell.svg","type":"object","x-solidcraft-field-order":"declared","x-solidcraft-sections":"collapsible","x-solidcraft-submit-label":"Make Support Shell","properties":{"body":{"type":"array","title":"Silicone body","maxItems":1,"x-solidcraft-selection":{"version":1,"accept":["body"]},"x-solidcraft-section":"Silicone"},"inserts":{"type":"array","title":"Attached inserts","maxItems":8,"x-solidcraft-selection":{"version":1,"accept":["body"]},"x-solidcraft-section":"Silicone"},"pour_from":{"type":"string","title":"Pour side","default":"+Z","oneOf":[{"const":"+Z","title":"Top (+Z)"},{"const":"-Z","title":"Bottom (-Z)"},{"const":"+X","title":"Right (+X)"},{"const":"-X","title":"Left (-X)"},{"const":"+Y","title":"Back (+Y)"},{"const":"-Y","title":"Front (-Y)"}],"x-solidcraft-section":"Silicone"},"fit":{"type":"string","title":"Fit","default":"auto","description":"Auto: tight, silhouette, split if loose; silhouette warns on an unstable seat.","oneOf":[{"const":"auto","title":"Automatic"},{"const":"form","title":"Tight (form-fit)"},{"const":"silhouette","title":"Silhouette"},{"const":"split","title":"Split halves"}],"x-solidcraft-section":"Shell"},"outline_density":{"type":"string","title":"Stacked rings density","default":"standard","oneOf":[{"const":"standard","title":"Standard (20 slabs)"},{"const":"high","title":"High (32 slabs)"}],"x-solidcraft-section":"Shell"},"clearance":{"type":"number","title":"Clearance","default":0.3,"minimum":0.1,"maximum":1,"unit":"mm","description":"Gap to the silicone; reply reports the grid and any wider side gap.","x-solidcraft-section":"Shell"},"shell_wall":{"type":"number","title":"Wall","default":3,"minimum":2,"maximum":6,"unit":"mm","x-solidcraft-section":"Shell"},"base_thickness":{"type":"number","title":"Base thickness","default":3,"minimum":2,"maximum":6,"unit":"mm","x-solidcraft-section":"Shell"},"foot_margin":{"type":"number","title":"Foot flange","default":4,"minimum":0,"maximum":20,"unit":"mm","x-solidcraft-section":"Shell"},"finger_notches":{"type":"boolean","title":"Finger notches","default":true,"x-solidcraft-section":"Shell"},"ribs":{"type":"string","title":"Ribs","default":"auto","oneOf":[{"const":"auto","title":"Automatic"},{"const":"on","title":"On"},{"const":"off","title":"Off"}],"x-solidcraft-section":"Shell"},"split_pull":{"type":"string","title":"Split pull","default":"auto","oneOf":[{"const":"auto","title":"Automatic"},{"const":"X","title":"X"},{"const":"Y","title":"Y"},{"const":"Z","title":"Z"}],"x-solidcraft-section":"Split"},"keys":{"type":"boolean","title":"Registration keys","default":true,"x-solidcraft-section":"Split"},"key_diameter":{"type":"number","title":"Key size","default":5,"minimum":2,"maximum":10,"unit":"mm","x-solidcraft-section":"Split"},"key_clearance":{"type":"number","title":"Key clearance","default":0.2,"minimum":0.05,"maximum":1,"unit":"mm","x-solidcraft-section":"Split"},"bolt_ears":{"type":"boolean","title":"Bolt ears","default":true,"x-solidcraft-section":"Split"},"bolt_diameter":{"type":"number","title":"Bolt hole","default":4.5,"minimum":2,"maximum":10,"unit":"mm","x-solidcraft-section":"Split"}}},"slots":[{"kind":"ribbon","name":"Mold","label":"Support Shell"}]},
+      {
+        "name": "support-shell",
+        "effect": "edit",
+        "input_schema": {
+          "x-solidcraft-icon": "assets/icons/support-shell.svg",
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Make Support Shell",
+          "properties": {
+            "body": {
+              "type": "array",
+              "title": "Silicone body",
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-section": "Silicone"
+            },
+            "inserts": {
+              "type": "array",
+              "title": "Attached inserts",
+              "maxItems": 8,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-section": "Silicone"
+            },
+            "pour_from": {
+              "type": "string",
+              "title": "Pour side",
+              "default": "+Z",
+              "oneOf": [
+                {
+                  "const": "+Z",
+                  "title": "Top (+Z)"
+                },
+                {
+                  "const": "-Z",
+                  "title": "Bottom (-Z)"
+                },
+                {
+                  "const": "+X",
+                  "title": "Right (+X)"
+                },
+                {
+                  "const": "-X",
+                  "title": "Left (-X)"
+                },
+                {
+                  "const": "+Y",
+                  "title": "Back (+Y)"
+                },
+                {
+                  "const": "-Y",
+                  "title": "Front (-Y)"
+                }
+              ],
+              "x-solidcraft-section": "Silicone"
+            },
+            "fit": {
+              "type": "string",
+              "title": "Fit",
+              "default": "auto",
+              "description": "Auto: tight, silhouette, split if loose; silhouette warns on an unstable seat.",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Automatic"
+                },
+                {
+                  "const": "form",
+                  "title": "Tight (form-fit)"
+                },
+                {
+                  "const": "silhouette",
+                  "title": "Silhouette"
+                },
+                {
+                  "const": "split",
+                  "title": "Split halves"
+                }
+              ],
+              "x-solidcraft-section": "Shell"
+            },
+            "outline_density": {
+              "type": "string",
+              "title": "Stacked rings density",
+              "default": "standard",
+              "oneOf": [
+                {
+                  "const": "standard",
+                  "title": "Standard (20 slabs)"
+                },
+                {
+                  "const": "high",
+                  "title": "High (32 slabs)"
+                }
+              ],
+              "x-solidcraft-section": "Shell"
+            },
+            "clearance": {
+              "type": "number",
+              "title": "Clearance",
+              "default": 0.3,
+              "minimum": 0.1,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "Gap to the silicone; reply reports the grid and any wider side gap.",
+              "x-solidcraft-section": "Shell"
+            },
+            "shell_wall": {
+              "type": "number",
+              "title": "Wall",
+              "default": 3,
+              "minimum": 2,
+              "maximum": 6,
+              "unit": "mm",
+              "x-solidcraft-section": "Shell"
+            },
+            "base_thickness": {
+              "type": "number",
+              "title": "Base thickness",
+              "default": 3,
+              "minimum": 2,
+              "maximum": 6,
+              "unit": "mm",
+              "x-solidcraft-section": "Shell"
+            },
+            "foot_margin": {
+              "type": "number",
+              "title": "Foot flange",
+              "default": 4,
+              "minimum": 0,
+              "maximum": 20,
+              "unit": "mm",
+              "x-solidcraft-section": "Shell"
+            },
+            "finger_notches": {
+              "type": "boolean",
+              "title": "Finger notches",
+              "default": true,
+              "x-solidcraft-section": "Shell"
+            },
+            "ribs": {
+              "type": "string",
+              "title": "Ribs",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Automatic"
+                },
+                {
+                  "const": "on",
+                  "title": "On"
+                },
+                {
+                  "const": "off",
+                  "title": "Off"
+                }
+              ],
+              "x-solidcraft-section": "Shell"
+            },
+            "split_pull": {
+              "type": "string",
+              "title": "Split pull",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Automatic"
+                },
+                {
+                  "const": "X",
+                  "title": "X"
+                },
+                {
+                  "const": "Y",
+                  "title": "Y"
+                },
+                {
+                  "const": "Z",
+                  "title": "Z"
+                }
+              ],
+              "x-solidcraft-section": "Split"
+            },
+            "keys": {
+              "type": "boolean",
+              "title": "Registration keys",
+              "default": true,
+              "x-solidcraft-section": "Split"
+            },
+            "key_diameter": {
+              "type": "number",
+              "title": "Key size",
+              "default": 5,
+              "minimum": 2,
+              "maximum": 10,
+              "unit": "mm",
+              "x-solidcraft-section": "Split"
+            },
+            "key_clearance": {
+              "type": "number",
+              "title": "Key clearance",
+              "default": 0.2,
+              "minimum": 0.05,
+              "maximum": 1,
+              "unit": "mm",
+              "x-solidcraft-section": "Split"
+            },
+            "bolt_ears": {
+              "type": "boolean",
+              "title": "Bolt ears",
+              "default": true,
+              "x-solidcraft-section": "Split"
+            },
+            "bolt_diameter": {
+              "type": "number",
+              "title": "Bolt hole",
+              "default": 4.5,
+              "minimum": 2,
+              "maximum": 10,
+              "unit": "mm",
+              "x-solidcraft-section": "Split"
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Mold",
+            "label": "Support Shell"
+          }
+        ]
+      },
       {
         "name": "blow-mold",
         "effect": "edit",
@@ -3472,7 +3725,7 @@
             },
             "sand_density": {
               "type": "number",
-              "title": "Rammed sand density (g/cm³)",
+              "title": "Rammed sand density (g/cm\u00b3)",
               "description": "For the weight of sand to have ready. The default is our choice: weigh a rammed liter of your own sand.",
               "default": 1.6,
               "minimum": 0.5,
@@ -3573,7 +3826,12 @@
               "title": "Part",
               "description": "The part to cast. Left empty, the part the hole's wall is on.",
               "maxItems": 1,
-              "x-solidcraft-selection": {"version": 1, "accept": ["body"]},
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
               "x-solidcraft-section": "Part"
             },
             "hole_face": {
@@ -3581,7 +3839,12 @@
               "title": "Hole's wall",
               "description": "The round wall inside a straight through hole: the core forms that hole.",
               "maxItems": 1,
-              "x-solidcraft-selection": {"version": 1, "accept": ["face"]},
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
               "x-solidcraft-section": "Part"
             },
             "taper": {
@@ -3623,7 +3886,10 @@
               "default": 3,
               "minimum": 0.5,
               "unit": "mm",
-              "x-solidcraft-enabled-when": {"field": "vent", "eq": true}
+              "x-solidcraft-enabled-when": {
+                "field": "vent",
+                "eq": true
+              }
             },
             "wall": {
               "type": "number",
@@ -3646,7 +3912,10 @@
               "default": 6,
               "minimum": 1,
               "unit": "mm",
-              "x-solidcraft-enabled-when": {"field": "keys", "eq": true}
+              "x-solidcraft-enabled-when": {
+                "field": "keys",
+                "eq": true
+              }
             },
             "key_clearance": {
               "type": "number",
@@ -3656,7 +3925,10 @@
               "minimum": 0,
               "maximum": 2,
               "unit": "mm",
-              "x-solidcraft-enabled-when": {"field": "keys", "eq": true}
+              "x-solidcraft-enabled-when": {
+                "field": "keys",
+                "eq": true
+              }
             },
             "bolts": {
               "type": "boolean",
@@ -3671,7 +3943,10 @@
               "default": 3.4,
               "minimum": 1,
               "unit": "mm",
-              "x-solidcraft-enabled-when": {"field": "bolts", "eq": true}
+              "x-solidcraft-enabled-when": {
+                "field": "bolts",
+                "eq": true
+              }
             },
             "hardening": {
               "type": "string",
@@ -3679,14 +3954,20 @@
               "description": "How you will harden the core: it decides which sodium silicate works. Type N or plain water glass generally does not set with CO2, so choose air dried for it. Air dried is from one user's experience, not a cited rule: leave the core overnight in a dry place.",
               "default": "co2",
               "oneOf": [
-                {"const": "co2", "title": "CO2 (sodium silicate near 2 to 1)"},
-                {"const": "air", "title": "Air dried (any grade, Type N too)"}
+                {
+                  "const": "co2",
+                  "title": "CO2 (sodium silicate near 2 to 1)"
+                },
+                {
+                  "const": "air",
+                  "title": "Air dried (any grade, Type N too)"
+                }
               ],
               "x-solidcraft-section": "Binder"
             },
             "sand_density": {
               "type": "number",
-              "title": "Packed sand density (g/cm³)",
+              "title": "Packed sand density (g/cm\u00b3)",
               "description": "For the amounts to weigh. The default is our choice: weigh a known volume of your own sand, packed as in the core box.",
               "default": 1.6,
               "minimum": 0.5,
@@ -3706,6 +3987,316 @@
             "kind": "ribbon",
             "name": "Mold",
             "label": "Sand Core"
+          }
+        ]
+      },
+      {
+        "name": "sand-pattern",
+        "effect": "edit",
+        "input_schema": {
+          "x-solidcraft-icon": "assets/icons/sand-pattern.svg",
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Make Pattern",
+          "properties": {
+            "body": {
+              "type": "array",
+              "title": "Part",
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-section": "Part",
+              "description": "The finished part. Left empty, the design's only body. Up is +Z, and the pattern is drawn out of the sand along Z: turn the part first if another side should be up."
+            },
+            "metal": {
+              "type": "string",
+              "title": "Metal",
+              "default": "cast-iron",
+              "description": "Metal shrinks as it cools, so the pattern is made larger by this much for each foot: US Navy course Patternmaker 3 & 2, 1973, page 303. For cast iron the book gives 1/10 to 1/8 in.",
+              "oneOf": [
+                {
+                  "const": "cast-iron",
+                  "title": "Cast iron (1/8 in per foot)"
+                },
+                {
+                  "const": "steel",
+                  "title": "Steel (1/4 in per foot)"
+                },
+                {
+                  "const": "aluminum",
+                  "title": "Aluminum (5/32 in per foot)"
+                },
+                {
+                  "const": "brass",
+                  "title": "Brass (3/16 in per foot)"
+                },
+                {
+                  "const": "bronze",
+                  "title": "Bronze (3/16 in per foot)"
+                },
+                {
+                  "const": "other",
+                  "title": "Another value"
+                }
+              ]
+            },
+            "shrink": {
+              "type": "number",
+              "title": "Larger by (%)",
+              "description": "From your metal supplier's data sheet. 1/8 in per foot is 1.04 %.",
+              "default": 1.3,
+              "minimum": 0,
+              "maximum": 10,
+              "x-solidcraft-visible-when": {
+                "field": "metal",
+                "eq": "other"
+              }
+            },
+            "finish_faces": {
+              "type": "array",
+              "title": "Faces to machine later",
+              "maxItems": 32,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "description": "Faces of the part that get extra metal, to be cut away after casting."
+            },
+            "allowance": {
+              "type": "number",
+              "title": "Extra metal on those faces",
+              "description": "US Navy course Patternmaker 3 & 2, 1973, pages 289-290: cast iron 1/8 in (3.2 mm), steel 3/16 to 1/4 in (4.8 to 6.4 mm), brass, bronze and aluminum 1/16 in (1.6 mm).",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 25,
+              "unit": "mm"
+            },
+            "parting": {
+              "type": "string",
+              "title": "The pattern splits",
+              "default": "widest",
+              "x-solidcraft-section": "Split and draft",
+              "description": "The height where the lower sand (drag) and the upper sand (cope) meet, the same choice as in Sand Frames. This tool reads the part's triangles, at most 16,384.",
+              "oneOf": [
+                {
+                  "const": "widest",
+                  "title": "Where the part is widest"
+                },
+                {
+                  "const": "middle",
+                  "title": "Halfway up the part"
+                },
+                {
+                  "const": "height",
+                  "title": "At a height"
+                }
+              ]
+            },
+            "parting_height": {
+              "type": "number",
+              "title": "Height above the part's base",
+              "description": "Measured on the finished part.",
+              "default": 10,
+              "minimum": 0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "parting",
+                "eq": "height"
+              }
+            },
+            "draft": {
+              "type": "number",
+              "title": "Draft, outside walls",
+              "description": "A slight slope, so the pattern comes out without tearing the sand. At least 1 degree: US Navy course Patternmaker 3 & 2, 1973, page 304. It adds metal; nothing gets smaller.",
+              "default": 1,
+              "minimum": 0.1,
+              "maximum": 10,
+              "unit": "deg"
+            },
+            "inside_draft": {
+              "type": "number",
+              "title": "Draft, inside walls",
+              "description": "For pockets and holes. Page 304 says these need more than outside walls, but not how much: 2 degrees is our choice.",
+              "default": 2,
+              "minimum": 0.1,
+              "maximum": 15,
+              "unit": "deg"
+            },
+            "rework_rounds": {
+              "type": "boolean",
+              "title": "Redo rounds next to walls",
+              "default": true,
+              "description": "SolidCraft can't slope a wall with a rounded edge on it. On, the rounds come off, the walls get their draft, and the rounds go back. Off, such walls stay as they are and are named."
+            },
+            "form": {
+              "type": "string",
+              "title": "Make",
+              "default": "loose",
+              "x-solidcraft-section": "Pattern",
+              "description": "Loose: the halves are rammed one after the other, joined by two dowels. On a board: both are fixed to one flat board that lies between the frames.",
+              "oneOf": [
+                {
+                  "const": "loose",
+                  "title": "Two loose halves with dowels"
+                },
+                {
+                  "const": "board",
+                  "title": "Both halves on a board"
+                }
+              ]
+            },
+            "dowel_diameter": {
+              "type": "number",
+              "title": "Thicker dowel",
+              "description": "The second is two thirds as thick, so the halves close one way only. The sizes are our choice.",
+              "default": 6,
+              "minimum": 2,
+              "maximum": 50,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "form",
+                "eq": "loose"
+              }
+            },
+            "board_thickness": {
+              "type": "number",
+              "title": "Board thickness",
+              "description": "Our choice, 3/4 in. The locks of the frames must still reach past it.",
+              "default": 19.05,
+              "minimum": 3,
+              "maximum": 100,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "form",
+                "eq": "board"
+              }
+            },
+            "core_prints": {
+              "type": "boolean",
+              "title": "Core prints",
+              "default": true,
+              "x-solidcraft-section": "Core",
+              "description": "For one straight round through hole that lies level in the split: two lugs that leave a seat in the sand for the core that Sand Core makes."
+            },
+            "hole_face": {
+              "type": "array",
+              "title": "Hole for a core",
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "description": "The round wall inside the hole. Left empty, the only one that fits.",
+              "x-solidcraft-visible-when": {
+                "field": "core_prints",
+                "eq": true
+              }
+            },
+            "print_length": {
+              "type": "number",
+              "title": "Core print length",
+              "description": "The same as in Sand Core; 0 works it out from the hole's diameter.",
+              "default": 0,
+              "minimum": 0,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "core_prints",
+                "eq": true
+              }
+            },
+            "print_clearance": {
+              "type": "number",
+              "title": "Core print clearance",
+              "description": "The same as in Sand Core.",
+              "default": 0.2,
+              "minimum": 0.05,
+              "maximum": 5,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "core_prints",
+                "eq": true
+              }
+            },
+            "sand_side": {
+              "type": "number",
+              "title": "Sand round the pattern",
+              "description": "The least sand on each side. The pattern is larger than the part, so Sand Frames needs a little more: the job sheet gives the numbers to type there.",
+              "default": 50.8,
+              "minimum": 10,
+              "maximum": 1000,
+              "unit": "mm",
+              "x-solidcraft-section": "Sand frames"
+            },
+            "sand_above": {
+              "type": "number",
+              "title": "Sand above the pattern",
+              "default": 50.8,
+              "minimum": 10,
+              "maximum": 1000,
+              "unit": "mm"
+            },
+            "sand_below": {
+              "type": "number",
+              "title": "Sand below the pattern",
+              "default": 50.8,
+              "minimum": 10,
+              "maximum": 1000,
+              "unit": "mm"
+            },
+            "block_width": {
+              "type": "number",
+              "title": "Lock block width",
+              "description": "This, the height and the play must be the same as in Sand Frames.",
+              "default": 38.1,
+              "minimum": 15,
+              "maximum": 200,
+              "unit": "mm"
+            },
+            "block_height": {
+              "type": "number",
+              "title": "Lock block height",
+              "default": 50.8,
+              "minimum": 10,
+              "maximum": 300,
+              "unit": "mm"
+            },
+            "play": {
+              "type": "number",
+              "title": "Play each side of the lock",
+              "default": 0.508,
+              "minimum": 0.1,
+              "maximum": 3,
+              "unit": "mm"
+            },
+            "sand_density": {
+              "type": "number",
+              "title": "Rammed sand density (g/cm³)",
+              "default": 1.6,
+              "minimum": 0.5,
+              "maximum": 5
+            },
+            "hide_part": {
+              "type": "boolean",
+              "title": "Hide the part",
+              "default": true,
+              "x-solidcraft-section": "Result"
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Mold",
+            "label": "Sand Pattern"
           }
         ]
       },
@@ -4066,6 +4657,391 @@
             "name": "Mold",
             "label": "Color Amounts"
           }
+        ]
+      },
+      {
+        "name": "mold-base",
+        "effect": "edit",
+        "input_schema": {
+          "x-solidcraft-icon": "assets/icons/mold-base.svg",
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Make Mold Base",
+          "properties": {
+            "sizes_table": {
+              "type": "string",
+              "title": "Table of sizes",
+              "description": "Your table, copied with its line of column names, in mm. One row for each size: Size, Width, Length, X GP, Y GP, Pin 25, UAS-X1, UAS-X2, UAS-X3, UAS-Y, Stripper Plate, Support Plate, and End as the last column. Places from the middle of the mold. Empty: the table from last time.",
+              "default": "",
+              "maxLength": 12000,
+              "x-solidcraft-section": "Size"
+            },
+            "size": {
+              "type": "string",
+              "title": "Size",
+              "description": "A row of the table, by its name. Its sizes replace the fields below. UAS-X2 and UAS-X3 empty: 4 clamping screws; UAS-X2 0 and UAS-X3 filled: 6; UAS-X2 with another value: 8.",
+              "default": "",
+              "maxLength": 60,
+              "x-solidcraft-choices": "hook"
+            },
+            "mold_width": {
+              "type": "number",
+              "title": "Mold width",
+              "description": "Width of all plates, along Y. The default sizes are made up, from no catalog.",
+              "default": 200,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "mold_length": {
+              "type": "number",
+              "title": "Mold length",
+              "description": "Length of all plates, along X. The risers lie this way.",
+              "default": 240,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "stock_table": {
+              "type": "string",
+              "title": "List of thicknesses",
+              "description": "The plates you can get, copied with the column names A, X-1, B, Riser, and End as the last column: a list under each, in mm. Empty: the list from last time.",
+              "default": "",
+              "maxLength": 4000,
+              "x-solidcraft-section": "Plates"
+            },
+            "plate_a_pick": {
+              "type": "string",
+              "title": "A plate",
+              "description": "From the column A of your list of thicknesses, or type it.",
+              "default": "",
+              "maxLength": 20,
+              "x-solidcraft-choices": "hook"
+            },
+            "plate_a": {
+              "type": "number",
+              "title": "A plate thickness",
+              "description": "Thickness of the A plate.",
+              "default": 50,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "plate_b_pick": {
+              "type": "string",
+              "title": "B plate",
+              "description": "From the column B of your list of thicknesses, or type it.",
+              "default": "",
+              "maxLength": 20,
+              "x-solidcraft-choices": "hook"
+            },
+            "plate_b": {
+              "type": "number",
+              "title": "B plate thickness",
+              "description": "Thickness of the B plate.",
+              "default": 60,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "riser_pick": {
+              "type": "string",
+              "title": "Riser",
+              "description": "From the column Riser of your list of thicknesses, or type it.",
+              "default": "",
+              "maxLength": 20,
+              "x-solidcraft-choices": "hook"
+            },
+            "riser": {
+              "type": "number",
+              "title": "Riser height",
+              "description": "Height of the risers.",
+              "default": 70,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "stripper": {
+              "type": "boolean",
+              "title": "Stripper plate",
+              "description": "A plate on the B plate that pushes the part off.",
+              "default": false
+            },
+            "stripper_plate": {
+              "type": "number",
+              "title": "Stripper plate thickness",
+              "description": "Used when the table has none for this size.",
+              "default": 22,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "stripper",
+                "eq": true
+              }
+            },
+            "support": {
+              "type": "boolean",
+              "title": "Support plate",
+              "description": "A plate under the B plate, on the risers.",
+              "default": false
+            },
+            "support_plate": {
+              "type": "number",
+              "title": "Support plate thickness",
+              "description": "Used when the table has none for this size.",
+              "default": 30,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "support",
+                "eq": true
+              }
+            },
+            "x1": {
+              "type": "boolean",
+              "title": "X-1 plate",
+              "description": "An extra plate under the A plate. Not part of a standard base.",
+              "default": false
+            },
+            "plate_x1_pick": {
+              "type": "string",
+              "title": "X-1",
+              "description": "From the column X-1 of your list of thicknesses, or type it.",
+              "default": "",
+              "maxLength": 20,
+              "x-solidcraft-choices": "hook",
+              "x-solidcraft-visible-when": {
+                "field": "x1",
+                "eq": true
+              }
+            },
+            "plate_x1": {
+              "type": "number",
+              "title": "X-1 plate thickness",
+              "description": "Thickness of the X-1 plate.",
+              "default": 20,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "x1",
+                "eq": true
+              }
+            },
+            "clamp_top": {
+              "type": "number",
+              "title": "Top clamp plate",
+              "description": "Thickness of the top clamp plate.",
+              "default": 25,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "clamp_bottom": {
+              "type": "number",
+              "title": "Bottom clamp plate",
+              "description": "Thickness of the bottom clamp plate.",
+              "default": 25,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "riser_width": {
+              "type": "number",
+              "title": "Riser width",
+              "description": "Width of each riser, along Y. The clamping screws go through the risers.",
+              "default": 35,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "guide_pin_dia": {
+              "type": "number",
+              "title": "Guide pin diameter",
+              "description": "Diameter of the four guide pins.",
+              "default": 18,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-section": "Guide pins"
+            },
+            "guide_pin_x": {
+              "type": "number",
+              "title": "Guide pins X",
+              "description": "From the middle of the mold, along its length.",
+              "default": 98,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "guide_pin_y": {
+              "type": "number",
+              "title": "Guide pins Y",
+              "description": "From the middle of the mold, across it.",
+              "default": 78,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "screw_dia": {
+              "type": "number",
+              "title": "Screw diameter",
+              "description": "Diameter of the clamping screws.",
+              "default": 12,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-section": "Clamping screws"
+            },
+            "screw_head_dia": {
+              "type": "number",
+              "title": "Screw head diameter",
+              "description": "Diameter of the screw heads.",
+              "default": 18,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "screw_head_height": {
+              "type": "number",
+              "title": "Screw head height",
+              "description": "Height of the heads, sunk in the bottom clamp plate.",
+              "default": 12,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "screw_depth": {
+              "type": "number",
+              "title": "Screw depth in B",
+              "description": "How far the screws go into the B plate.",
+              "default": 24,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "screws": {
+              "type": "string",
+              "title": "Clamping screws",
+              "description": "They go from below through the risers into the B plate.",
+              "default": "4",
+              "oneOf": [
+                {
+                  "const": "4",
+                  "title": "4: at X1 on both sides"
+                },
+                {
+                  "const": "6",
+                  "title": "6: at X1, in the middle and at X3"
+                },
+                {
+                  "const": "8",
+                  "title": "8: at X1 and X2 on both sides"
+                }
+              ]
+            },
+            "screw_x1": {
+              "type": "number",
+              "title": "Screws X1",
+              "description": "First place from the middle, along the length.",
+              "default": 60,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "screw_x2": {
+              "type": "number",
+              "title": "Screws X2",
+              "description": "Second place from the middle, along the length.",
+              "default": 20,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "screws",
+                "eq": "8"
+              }
+            },
+            "screw_x3": {
+              "type": "number",
+              "title": "Screws X3",
+              "description": "Third place from the middle, along the length: the other side is below 0.",
+              "default": -60,
+              "minimum": -2000,
+              "maximum": 2000,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "screws",
+                "eq": "6"
+              }
+            },
+            "screw_y": {
+              "type": "number",
+              "title": "Screws Y",
+              "description": "From the middle, across the mold: over the risers.",
+              "default": 82,
+              "minimum": 0.1,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "hole_clear": {
+              "type": "number",
+              "title": "Hole clearance",
+              "description": "Gap round the guide pins and screws, each side.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 10,
+              "unit": "mm"
+            },
+            "keep_tables": {
+              "type": "boolean",
+              "title": "Keep the tables",
+              "description": "Keeps your tables in SolidCraft's settings on this computer, so that next time you only choose. Off: forgets them.",
+              "default": true,
+              "x-solidcraft-section": "Next time"
+            }
+          }
+        },
+        "dialog_hook": true,
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Mold",
+            "label": "Mold Base"
+          }
+        ]
+      }
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Plastic & resin molds",
+        "icon": "assets/icons/injection-mold.svg",
+        "entries": [
+          "injection-mold",
+          "mold-base",
+          "blow-mold",
+          "vacuum-form",
+          "-",
+          "casting-mold",
+          "silicone-mold",
+          "silicone-box",
+          "modular-box",
+          "mold-ports",
+          "support-shell",
+          "shell-mold",
+          "color-amounts"
+        ]
+      },
+      {
+        "label": "Metal casting",
+        "icon": "assets/icons/sand-frames.svg",
+        "entries": [
+          "sand-pattern",
+          "sand-core",
+          "sand-frames"
         ]
       }
     ],

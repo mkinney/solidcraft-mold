@@ -1,0 +1,64 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-with-two-bosses.sc",
+  "params": {
+    "metal": "bronze",
+    "form": "board",
+    "board_thickness": 12
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board"
+        ],
+        "larger_percent": 1.563,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 6,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            165.1,
+            158.75
+          ],
+          "round": "Plate",
+          "sand_above_mm": 51.1,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 70.619,
+            "below": 88.9,
+            "side": 51.904
+          },
+          "sand_side_mm": 51.5
+        },
+        "sand_ready": {
+          "kg": 8.4,
+          "liters_rammed": 5.3
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 20.376
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Plate",
+          "volume_mm3": 19256.6371
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 572013.7013
+        }
+      ]
+    }
+  }
+}

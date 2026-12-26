@@ -37,6 +37,9 @@ const LEVEL: f64 = 0.1;
 const PRY: [f64; 3] = [12.0, 3.0, 1.5];
 const CORNER: f64 = 3.0;
 
+/// Said in every reply until somebody has made and used such a mold.
+const UNTRIED: &str = "Nobody has cut or used a mold from this tool yet: check every size before you cut metal.";
+
 /// What the dialog gives for the blocks alone; the wall, feed and gate are the injection mold's.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Choice {
@@ -382,7 +385,7 @@ impl Layout {
         let (top, bottom) = (r(self.w.1 - self.h), r(self.bottom()));
         let thick = if top == bottom { format!("both {top} mm thick") } else { format!("the top {top} mm thick, the bottom {bottom} mm") };
         let holes = if self.pins.is_empty() { String::new() } else { format!(" Clamp them together and drill two {} mm pin holes through both.", r(self.sizes.hole())) };
-        format!(" Saw two blocks {} x {} mm, {thick}.{holes}", r(length), r(width))
+        format!(" Saw two blocks {} x {} mm, {thick}.{holes} {UNTRIED}", r(length), r(width))
     }
 }
 
@@ -543,7 +546,7 @@ mod tests {
         assert_eq!(s["saw_mm"]["top"], json!([70.0, 50.0, 20.0]));
         assert_eq!(s["drill"]["pin_holes"], json!([{"along": 62.5, "across": 7.5}, {"along": 19.8, "across": 42.5}]));
         assert_eq!(s["drill"]["sprue"], json!({"across": 25.0, "diameter": 5.0, "deep": 15.0}));
-        assert_eq!(l.summary(), " Saw two blocks 70 x 50 mm, both 20 mm thick. Clamp them together and drill two 8.2 mm pin holes through both.");
+        assert_eq!(l.summary(), format!(" Saw two blocks 70 x 50 mm, both 20 mm thick. Clamp them together and drill two 8.2 mm pin holes through both. {UNTRIED}"));
         // The feed by hand: 5 mm sprue 15 long, 4 mm runner 8 long, 3 x 1 x 1.5 mm gate.
         let pi = std::f64::consts::PI;
         assert!((l.feed().0 - (6.25 * 15.0 * pi + 4.0 * 8.0 * pi + 4.5)).abs() < 1e-9);

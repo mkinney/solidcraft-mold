@@ -1,0 +1,6 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY"}},
+ {"command": "sketch.slot.center_to_center", "params": {"p0": [0, 0], "p1": [70, 0], "width": 40}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": 20, "body_name": "Round end bar"}}
+]}

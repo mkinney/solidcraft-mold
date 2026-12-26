@@ -1,0 +1,86 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-end-bar.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Round end bar",
+        "point": [
+          90,
+          0,
+          10
+        ]
+      }
+    ],
+    "allowance": 1.6
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 1.6,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 3,
+        "no_draft": [
+          {
+            "at": [
+              82.06,
+              17.92,
+              5.433
+            ],
+            "why": "SolidCraft can't tilt it, because of what is beside it"
+          }
+        ],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            222.25,
+            158.75
+          ],
+          "round": "Round end bar",
+          "sand_above_mm": 51.1,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 68.692,
+            "below": 88.9,
+            "side": 53.935
+          },
+          "sand_side_mm": 53.0
+        },
+        "sand_ready": {
+          "kg": 11.2,
+          "liters_rammed": 7.0
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 86.278
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Round end bar",
+          "volume_mm3": 81132.7412
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 86278.2853
+        }
+      ]
+    }
+  }
+}

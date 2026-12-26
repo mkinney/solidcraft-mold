@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XY","name":"Pan profile"}},
+ {"command":"sketch.line","params":{"points":[[0,0],[0,40],[30,50],[30,46],[4,37.3333],[4,0]],"closed":true}},
+ {"command":"sketch.finish"},
+ {"command":"solid.revolve","params":{"axis":"x","angle":360,"name":"Pan","body_name":"Pan","operation":"new"}},
+ {"command":"solid.move","params":{"bodies":["Pan"],"axis":[0,1,0],"angle":-90,"origin":[0,0,0]}}
+]}

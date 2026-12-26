@@ -1,0 +1,24 @@
+{
+  "entry": "sand-pattern",
+  "design": "tapered-round-block.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Tapered block",
+        "point": [
+          94.683,
+          74.683,
+          15
+        ]
+      }
+    ],
+    "allowance": 6.4
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "runs smoothly into a curved face that this tool can't take off and put back. Leave that face out of Faces to machine later"
+  }
+}

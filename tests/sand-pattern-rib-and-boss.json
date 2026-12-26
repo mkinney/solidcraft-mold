@@ -1,0 +1,65 @@
+{
+  "entry": "sand-pattern",
+  "design": "rib-and-boss.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 9,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            203.2,
+            184.15
+          ],
+          "round": "Rib and boss",
+          "sand_above_mm": 51.4,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 89.179,
+            "below": 88.9,
+            "side": 50.903
+          },
+          "sand_side_mm": 51.5
+        },
+        "sand_ready": {
+          "kg": 15.1,
+          "liters_rammed": 9.5
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 119.702
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Rib and boss",
+          "volume_mm3": 113198.4643
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 119701.8545
+        }
+      ]
+    }
+  }
+}

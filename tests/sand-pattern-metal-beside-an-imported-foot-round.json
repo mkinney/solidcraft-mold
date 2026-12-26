@@ -1,0 +1,86 @@
+{
+  "entry": "sand-pattern",
+  "design": "boss-foot-round-imported.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Imported boss",
+        "point": [
+          10,
+          40,
+          12
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 4,
+        "no_draft": [
+          {
+            "at": [
+              40.588,
+              44.815,
+              25.566
+            ],
+            "why": "it runs smoothly into a curved face, and SolidCraft can't tilt a wall there"
+          }
+        ],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            228.6,
+            184.15
+          ],
+          "round": "Imported boss",
+          "sand_above_mm": 51.3,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 97.262,
+            "below": 88.9,
+            "side": 51.39
+          },
+          "sand_side_mm": 51.7
+        },
+        "sand_ready": {
+          "kg": 16.9,
+          "liters_rammed": 10.6
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 186.361
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 186361.2382
+        },
+        {
+          "name": "Imported boss",
+          "volume_mm3": 153149.9528
+        }
+      ]
+    }
+  }
+}

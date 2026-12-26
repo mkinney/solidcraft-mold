@@ -1,0 +1,67 @@
+{
+  "entry": "sand-pattern",
+  "design": "tall-block.sc",
+  "params": {
+    "metal": "other",
+    "shrink": 10,
+    "parting": "height",
+    "parting_height": 0,
+    "sand_above": 10,
+    "form": "board"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board"
+        ],
+        "larger_percent": 10.0,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            177.8,
+            177.8
+          ],
+          "round": "Tall block",
+          "sand_above_mm": 20.0,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 29.7,
+            "below": 88.9,
+            "side": 53.98
+          },
+          "sand_side_mm": 55.8
+        },
+        "sand_ready": {
+          "kg": 12.1,
+          "liters_rammed": 7.6
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 507.58
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Tall block",
+          "volume_mm3": 360000.0
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 1523107.5931
+        }
+      ]
+    }
+  }
+}

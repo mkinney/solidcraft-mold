@@ -1,0 +1,5 @@
+{"commands":[
+ {"command": "solid.box", "params": {"length": 100, "width": 70, "height": 40, "corner": [0, 0, 0], "body_name": "Tight rim block"}},
+ {"command": "solid.fillet", "params": {"edges": [[0, 0, 20], [0, 70, 20], [100, 0, 20], [100, 70, 20]], "radius": 12}},
+ {"command": "solid.fillet", "params": {"edges": [[50, 0, 40], [50, 70, 40], [0, 35, 40], [100, 35, 40], [3.5147, 3.5147, 40], [3.5147, 66.4853, 40], [96.4853, 3.5147, 40], [96.4853, 66.4853, 40]], "radius": 4}}
+]}

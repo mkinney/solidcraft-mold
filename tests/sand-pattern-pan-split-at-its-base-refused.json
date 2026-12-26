@@ -1,0 +1,9 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-pan.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "At 30 mm only a pocket that opens at the split is in the way"
+  }
+}

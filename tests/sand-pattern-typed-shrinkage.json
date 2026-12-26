@@ -1,0 +1,63 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-corner-block.sc",
+  "params": {
+    "metal": "other",
+    "shrink": 2.5
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 2.5,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 7,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            165.1,
+            165.1
+          ],
+          "round": "Round corner block",
+          "sand_above_mm": 51.6,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 58.15,
+            "below": 88.9,
+            "side": 51.263
+          },
+          "sand_side_mm": 52.1
+        },
+        "sand_ready": {
+          "kg": 8.6,
+          "liters_rammed": 5.4
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 110.479
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Round corner block",
+          "volume_mm3": 100729.1945
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 110479.2953
+        }
+      ]
+    }
+  }
+}

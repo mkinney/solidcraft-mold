@@ -1,0 +1,9 @@
+{
+  "entry": "sand-pattern",
+  "design": "pocket-plate-32.sc",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "has too much detail: it has 5126 faces and 12300 edges, and this tool can read at most 2000 and 3500"
+  }
+}
