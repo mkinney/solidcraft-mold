@@ -1,0 +1,12 @@
+{
+ "entry": "mold-base",
+ "design": "empty.sc",
+ "params": {
+  "sizes_table": "Size,Width,Length,X GP,Y GP,Pin 25,UAS-X1,UAS-X2,UAS-X3,UAS-Y,Stripper Plate,Support Plate,Stripper Plate,End\nDemo 4,210,250,103,83,17,63,,,87,21,33,21,1\nDemo 6,230,310,133,93,19,97,0,,97,,,,1\nDemo 8,250,370,163,103,21,127,43,-127,107,23,37,23,1\n",
+  "size": "Demo 6"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "UAS-X2 is 0 (a screw in the middle) but UAS-X3 is empty"
+ }
+}

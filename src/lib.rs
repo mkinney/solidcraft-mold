@@ -26,7 +26,7 @@
 //! The layout (where things go) is worked out from numbers alone, in [`plan`] and the modules
 //! under it, and unit tested natively.
 
-wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
 mod base;
 mod binder;
@@ -47,6 +47,8 @@ mod look;
 mod mesh;
 mod mesh_part;
 mod modular;
+mod mold_base;
+mod mold_table;
 mod offset_guard;
 mod outline;
 mod parting;
@@ -100,7 +102,22 @@ fn make(entry: &str, params: &Value) -> Result<Value, PluginError> {
         "sand-core" => sandcore::make(&sandcore::Options::read(params)?),
         "shell-mold" => shell::make(&shell::Options::read(params)?),
         "color-amounts" => color::make(&color::Options::read(params)?),
+        "mold-base" => mold_base::make(&mold_base::Options::read(params)?),
         _ => Err(invalid("entry", format!("no entry `{entry}`"))),
+    }
+}
+
+/// The fields of a dialog that depend on what is in other fields, for the entries with a
+/// `dialog_hook` in the manifest. SolidCraft calls it as the dialog changes, and once before a
+/// script's run. It can't change the design or the settings.
+impl exports::craft::plugin::dialog_provider::Guest for Plugin {
+    fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+        host::start_run();
+        let values: Value = serde_json::from_str(&values).map_err(|e| invalid("values", e))?;
+        match entry.as_str() {
+            "mold-base" => Ok(mold_base::dialog(&values)?.to_string()),
+            _ => Ok("{}".into()),
+        }
     }
 }
 
@@ -122,7 +139,7 @@ mod tests {
     fn the_defaults_in_the_code_are_the_ones_in_the_schema() {
         let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).unwrap();
         let entries = manifest["runtime"]["entries"].as_array().unwrap();
-        assert_eq!(entries.len(), 14);
+        assert_eq!(entries.len(), 15);
         for entry in entries {
             let name = entry["name"].as_str().unwrap();
             let defaults: serde_json::Map<String, Value> = entry["input_schema"]["properties"]
@@ -147,6 +164,7 @@ mod tests {
                 "sand-core" => format!("{:?}", sandcore::Options::read(p)),
                 "shell-mold" => format!("{:?}", shell::Options::read(p)),
                 "color-amounts" => format!("{:?}", color::Options::read(p)),
+                "mold-base" => format!("{:?}", mold_base::Options::read(p)),
                 other => panic!("no entry `{other}` in the test"),
             };
             assert_eq!(read(&bare), read(&full), "`{name}` reads different defaults than its schema declares");

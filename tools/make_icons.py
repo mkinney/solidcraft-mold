@@ -288,6 +288,20 @@ def support_shell():
     return i
 
 
+def mold_base():
+    # A mold base opened: clamp plate, two risers and the B plate below with its guide pins (blue)
+    # standing in it, and the A plate lifted off.
+    i = Icon("Mold base", 2.6, 32, 26)
+    i.box(0, 0, -14, 13, 13, 2)                                 # bottom clamp plate
+    i.box(0, 0, -12, 3, 13, 4)                                  # risers
+    i.box(10, 0, -12, 3, 13, 4)
+    i.box(0, 0, -8, 13, 13, 5)                                  # B plate
+    for x, y in ((1.5, 1.5), (9.5, 1.5), (1.5, 9.5), (9.5, 9.5)):
+        i.box(x, y, -3, 2, 2, 4, faces=(A1, A2, A3))            # guide pins
+    i.box(0, 0, 5, 13, 13, 5)                                   # A plate, lifted
+    return i
+
+
 def check_part():
     # The part (blue) under a magnifying glass: looked at before any mold is made.
     i = Icon("Check the part first", 2.7, 32, 27)
@@ -311,7 +325,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     for name, make in (("injection-mold", injection), ("casting-mold", casting), ("silicone-box", silicone), ("modular-box", modular), ("mold-ports", mold_ports),
                          ("blow-mold", blow_mold), ("vacuum-form", vacuum_form), ("sand-frames", sand_frames), ("sand-core", sand_core), ("shell-mold", shell),
-                         ("color-amounts", color_amounts), ("support-shell", support_shell), ("check-part", check_part)):
+                         ("color-amounts", color_amounts), ("support-shell", support_shell), ("check-part", check_part),
+                         ("mold-base", mold_base)):
         with open(os.path.join(out, name + ".svg"), "w") as f:
             f.write(make().svg())
 

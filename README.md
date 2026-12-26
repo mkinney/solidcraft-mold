@@ -760,6 +760,43 @@ would fill, so there is less resin. It changes nothing in the design. The help p
 [Adding color, and mold release](docs/color-and-release.md#color-amounts-in-moldcraft), says how
 to use the color and what is safe; your own resin's data sheet wins.
 
+## Mold base
+
+**Mold Base** (the `mold-base` entry) makes the plates, risers, guide pins and clamping screws of a mold base,
+with sizes that you can change afterwards. MoldCraft brings no catalog: the sizes come from your own table,
+or you type them. The default sizes are made up.
+
+1. **Table of sizes**: copy your table with its line of column names and paste it. Then choose a **Size**, a row
+   by its name. In mm, with places from the middle of the mold, X along its length:
+
+   | Column | Means |
+   |---|---|
+   | `Size` | the name of the row |
+   | `Width`, `Length` | of all plates |
+   | `X GP`, `Y GP`, `Pin 25` | the guide pins: places and diameter |
+   | `UAS-X1`, `UAS-X2`, `UAS-X3`, `UAS-Y` | the clamping screws. X2 and X3 empty: 4 screws. X2 is 0 and X3 filled: 6. X2 with another value: 8 |
+   | `Stripper Plate`, `Support Plate` | their thickness; if a column is there twice, the first one counts |
+   | `End` | the last column, with something in every row: it ends the row if the paste loses its line breaks |
+
+   Other columns are not used, and the reply names them.
+2. **List of thicknesses**: the plates you can get, as columns `A`, `X-1`, `B`, `Riser` and `End`. Then pick each
+   thickness from its list, or type it.
+3. **Stripper plate**, **Support plate** and **X-1 plate** are switches, all off at first.
+
+SolidCraft keeps the tables on your computer, so for the next mold you only choose. Switch **Keep the tables** off
+to forget them.
+
+- Each size is a parameter in the parameter table, group **Mold base** (`mold_width`, `plate_a`, `riser`,
+  `guide_pin_dia`, `screw_x1`, ...). Change one, and the plates and holes follow. The tool is not needed again.
+- The guide pins and screws have places of their own: they do not move when the plates get bigger.
+- A size that can't work makes a sketch named **CHECK ...** fail in the timeline, and the name says
+  what is wrong. The body you see then can be wrong too, so look there after a change.
+- Not in it yet: ejector plates, return pins, bushings, the guide pin that is moved so that the mold closes one way
+  only, clamp plates wider than the mold, and the screws between the top clamp plate and the A plate.
+- One base in a design. The number of screws and the switches are fixed once it is made.
+
+What could follow it: [the plan](docs/mold-base-plan.md).
+
 ## Example: a sand casting set
 
 ![The mold opened, with every piece labeled: cope and drag, core, casting, pattern halves and core box](docs/pipe-spool-set.png)
@@ -780,8 +817,8 @@ tab (or **Plugins › MoldCraft**).
 From an agent or a script, the entries are `solidcraft-mold.casting-mold`,
 `solidcraft-mold.injection-mold`, `solidcraft-mold.silicone-box`,
 `solidcraft-mold.modular-box`, `solidcraft-mold.silicone-mold`, `solidcraft-mold.mold-ports`,
-`solidcraft-mold.sand-frames`, `solidcraft-mold.sand-core`, `solidcraft-mold.shell-mold` and
-`solidcraft-mold.check-part`; their fields are in `plugin.json`.
+`solidcraft-mold.sand-frames`, `solidcraft-mold.sand-core`, `solidcraft-mold.shell-mold`,
+`solidcraft-mold.mold-base` and `solidcraft-mold.check-part`; their fields are in `plugin.json`.
 
 **Your first mold?** [What we wish we had known](docs/first-mold.md): short tips from real tries with silicone,
 sand casting and small injection molds. [Example parts](docs/examples.md): one for each kind of mold,

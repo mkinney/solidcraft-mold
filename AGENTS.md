@@ -65,6 +65,12 @@ No host calls, unit tested natively:
   mesh before it is asked, and the least silicone a right offset leaves (the silicone mold's
   Automatic layer).
 - `src/shell_charge.rs`: the shell mold's resin, measured on a grid through the part.
+- `src/mold_table.rs`: the mold maker's pasted tables for the mold base: cells, column names, a row by its
+  name, how many clamping screws its columns mean, the thicknesses in stock.
+- `src/mold_base.rs`: the mold base (#74), one entry, as sketches and extrudes on named parameters. Its
+  sizes, expressions, checks, volumes and what the dialog lists (`update_fields`) are pure and unit
+  tested; `make` draws them. `tools/mold_base_check.py` works all 24 combinations out by hand: it writes
+  their cases in `tests/`, and changes the parameters of the made bases and compares.
 - `src/binder.rs`: the sand core's binder, the amounts to weigh and its job sheet.
 - `src/ports.rs` (pure helpers: pour directions, port depth rules, the shared hole cutter used by
   both the silicone mold's manual/automatic ports and the stand-alone `mold-ports` entry).
@@ -97,6 +103,11 @@ Host calls (every command used must be in `plugin.json`'s `runtime.commands`):
   pure and unit tested; `make` builds the boxes and reads the bodies back.
 - `src/sandcore.rs`: the sand core, its seat and its core box, one entry: the numbers, volumes and
   checks on the hole are pure and unit tested; `make` builds the bodies and checks their volumes.
+
+The dialog hook (`update_fields` in `src/lib.rs`, for entries with `dialog_hook` in the manifest): lists
+choices and hides fields from what is in the other fields. SolidCraft also calls it before a script's run,
+and gives it 10 million fuel and 250 ms, whatever the manifest asks for: keep it cheap, and give no lists
+rather than fail (`MOST_CELLS`), because a hook that fails stops a script's run.
 
 A failed command ends the run on SolidCraft 0.68.0: the plugin never sees the error, so it cannot catch
 it, retry or reword it. (Unreleased host work, #25682, will hand the error back to the plugin; do not
