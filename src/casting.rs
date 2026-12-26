@@ -433,7 +433,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // The parts themselves, with the plane where it is on each: a cavity is grown about its middle.
     let on = |p: &Prepared| check::on_part(parting, f.local(p.min)[2], f.local(p.max)[2], o.shrink);
     let asked = prepared.iter().map(|p| (p.part.clone(), on(p))).collect();
-    let mut first = Check::new(o.check_first, Asked { parts: asked, frame: f, kind: Kind::Poured, own: Own::AsAsked, draft: Some(o.draft) }, |k, at, _| {
+    let mut first = Check::new(o.check_first, Asked { parts: asked, solid_copy: None, frame: f, kind: Kind::Poured, own: Own::AsAsked, draft: Some(o.draft) }, |k, at, _| {
         // Among all the cavities: what looks open on one part may be another's cavity.
         let own = local_bounds(std::slice::from_ref(&prepared[k]), f);
         check::seen_flat(&local, &own, parting, (f, o.shrink), prepared.len(), at)

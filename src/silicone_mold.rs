@@ -5960,7 +5960,6 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         host::hide(&[named])?;
     }
     if picked_mesh.is_some() {
-        run("solid.remove", json!({"bodies": [part]}))?;
         notes.extend(mesh_part::report(picked_mesh.as_slice()).1);
     }
     let mut made: Vec<&str> = vec![&top, &silicone];
@@ -5979,7 +5978,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         features::lay_out_bodies(&moving, f, &blk, parting)?;
     }
     // Specks the kernel leaves where cuts meet are not pieces of the mold: take them away.
-    let specks = host::specks(&before, layout::DEBRIS_MM3, &made)?;
+    let copy = picked_mesh.as_ref().map(|_| part.as_str());
+    let keep: Vec<&str> = made.iter().copied().chain(copy).collect();
+    let specks = host::specks(&before, layout::DEBRIS_MM3, &keep)?;
     if !specks.is_empty() {
         notes.push(format!("{} speck{} of under {} mmÂ³ left by the cuts removed", specks.len(), if specks.len() == 1 { "" } else { "s" }, layout::DEBRIS_MM3));
     }
@@ -5987,8 +5988,8 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // mold must come out the same with and without the check.
     let at = check::on_part(parting, bounds.min[2], bounds.max[2], 0.0);
     // No look: a silicone mold tells every undercut as a note anyway.
-    let mut first = Check::new(o.check_first, Asked { parts: vec![(part.clone(), at)], frame: f, kind: Kind::Silicone, own: Own::AsAsked, draft: None }, |_, _, _| Vec::new());
-    first.last(0.98, 3)?;
+    let mut first = Check::new(o.check_first, Asked { parts: vec![(named.clone(), at)], solid_copy: copy.map(str::to_string), frame: f, kind: Kind::Silicone, own: Own::AsAsked, draft: None }, |_, _, _| Vec::new());
+    first.last_then_remove_copy(0.98, 3)?;
     step(1.0, "Done")?;
     host::reveal(&made)?;
 

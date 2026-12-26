@@ -2,7 +2,7 @@
 //! mesh, progress, renaming.
 
 use crate::craft::plugin::types::PluginError;
-use crate::craft::plugin::{commands, control};
+use crate::craft::plugin::{commands, control, user_storage};
 use crate::invalid;
 use crate::mesh::Mesh;
 use serde_json::{Value, json};
@@ -99,8 +99,54 @@ pub fn placing_calls() -> usize {
 }
 
 /// Counts reading or writing the plugin's own settings.
-pub fn count_setting() {
+fn count_setting() {
     SETTINGS.with(|c| c.set(c.get() + 1));
+}
+
+/// One of the plugin's own settings; `None` too if it can't be read.
+pub fn setting(key: &str) -> Option<String> {
+    count_setting();
+    #[cfg(test)]
+    if let Some(reply) = stand_in::answer("setting", &json!(key)) {
+        return reply.ok()?.as_str().map(str::to_string);
+    }
+    user_storage::get(key).ok().flatten()
+}
+
+/// Keeps a setting, if it can be written.
+pub fn keep_setting(key: &str, text: &str) {
+    count_setting();
+    #[cfg(test)]
+    if stand_in::answer("keep_setting", &json!([key, text])).is_some() {
+        return;
+    }
+    let _ = user_storage::set(key, text);
+}
+
+/// Answers in SolidCraft's place in a unit test, where there is no SolidCraft.
+#[cfg(test)]
+pub mod stand_in {
+    use super::*;
+
+    type Answers = Box<dyn FnMut(&str, &Value) -> Result<Value, PluginError>>;
+
+    thread_local! {
+        static ANSWERS: RefCell<Option<Answers>> = const { RefCell::new(None) };
+    }
+
+    /// From here on `answers` is asked for each command, by its name and parameters, and for the settings
+    /// (`setting` and `keep_setting`), in this test's thread.
+    pub fn set(answers: impl FnMut(&str, &Value) -> Result<Value, PluginError> + 'static) {
+        ANSWERS.with(|a| a.replace(Some(Box::new(answers))));
+    }
+
+    pub fn clear() {
+        ANSWERS.with(|a| a.replace(None));
+    }
+
+    pub fn answer(command: &str, args: &Value) -> Option<Result<Value, PluginError>> {
+        ANSWERS.with(|a| a.borrow_mut().as_mut().map(|f| f(command, args)))
+    }
 }
 
 /// All that SolidCraft counts against the 256 a run may make: [`calls`], and the settings.
@@ -110,6 +156,10 @@ pub fn spent() -> usize {
 
 pub fn run(command: &str, args: Value) -> Result<Value, PluginError> {
     count_call()?;
+    #[cfg(test)]
+    if let Some(reply) = stand_in::answer(command, &args) {
+        return reply;
+    }
     let reply = commands::run(command, &args.to_string())?;
     serde_json::from_str(&reply).map_err(|e| PluginError::Trap(format!("{command} replied with something that is not JSON: {e}")))
 }
@@ -117,6 +167,10 @@ pub fn run(command: &str, args: Value) -> Result<Value, PluginError> {
 pub fn step(fraction: f32, message: &str) -> Result<(), PluginError> {
     // The host counts a progress call against the same budget as a command call.
     count_call()?;
+    #[cfg(test)]
+    if stand_in::answer("step", &json!(message)).is_some() {
+        return Ok(());
+    }
     if control::cancelled() {
         return Err(PluginError::Cancelled);
     }

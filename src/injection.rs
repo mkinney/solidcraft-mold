@@ -871,7 +871,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             }
         }
     };
-    let mut first = Check::new(o.check_first, Asked { parts: asked, frame: f, kind: Kind::Injection { slides: o.side_actions, lifters: o.lifters.is_some() }, own, draft: Some(o.draft) }, look);
+    let mut first = Check::new(o.check_first, Asked { parts: asked, solid_copy: None, frame: f, kind: Kind::Injection { slides: o.side_actions, lifters: o.lifters.is_some() }, own, draft: Some(o.draft) }, look);
     // Before the mold if the estimate leaves the calls for it, else at the end with what is left: it
     // takes none from the parting's rays or the side actions, so the mold is the same without it.
     let sliders = if slider_budget > 0 { slider_budget * per_slide + 3 } else { 0 };

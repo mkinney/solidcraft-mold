@@ -106,6 +106,13 @@ It is measured, not proven. If Moldability still fails on a part under the limit
   about, so if you changed parts in between, it is the new one that is left out.
 - Giving the folder again in the button asks about the part all the same. If that works, the part is off the list.
 
+## A part that is a mesh
+
+Moldability takes only solids; for a mesh body it answers `"checked": false`. The casting mold and the button pass that on in
+one line. The silicone mold asks about the solid copy of the mesh that it cuts with, and its note says so; a copy with over 500
+faces is not checked, like any other part so detailed. The copy is taken away only after the check
+(`Check::last_then_remove_copy`): SolidCraft ends a run that asks about a body that is gone.
+
 ## The same numbers on both sides
 
 | MoldCraft | Asked of Moldability |

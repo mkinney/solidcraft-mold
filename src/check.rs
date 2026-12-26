@@ -29,7 +29,6 @@
 
 use crate::casting::{self, flat_height};
 use crate::craft::plugin::types::PluginError;
-use crate::craft::plugin::user_storage;
 use crate::host::{self, Detail, run, step};
 use crate::invalid;
 use crate::look::{self, Closeness, Gap, Look, Place};
@@ -304,8 +303,7 @@ impl Kept {
 
     /// Settings that can't be read are none.
     fn load() -> Kept {
-        host::count_setting();
-        let text = user_storage::get(KEY).ok().flatten().unwrap_or_default();
+        let text = host::setting(KEY).unwrap_or_default();
         Kept::read(&serde_json::from_str(&text).unwrap_or(Value::Null))
     }
 
@@ -318,8 +316,7 @@ impl Kept {
 
     /// Settings that can't be written must not end a mold's run.
     fn save(&self) {
-        host::count_setting();
-        let _ = user_storage::set(KEY, &self.json().to_string());
+        host::keep_setting(KEY, &self.json().to_string());
     }
 }
 
@@ -442,11 +439,21 @@ impl Own {
 #[derive(Clone, Debug)]
 pub struct Asked {
     pub parts: Vec<(String, f64)>,
+    /// The solid copy asked about in place of the one part, a mesh: Moldability takes only solids. It has to be
+    /// there still when the check runs.
+    pub solid_copy: Option<String>,
     pub frame: Frame,
     pub kind: Kind,
     pub own: Own,
     /// The tool's own Least draft, degrees.
     pub draft: Option<f64>,
+}
+
+impl Asked {
+    /// The body to ask about for a part.
+    fn body<'a>(&'a self, part: &'a str) -> &'a str {
+        self.solid_copy.as_deref().unwrap_or(part)
+    }
 }
 
 /// A height on a cavity grown by `shrink` % about the middle of its box, back on the part itself.
@@ -737,8 +744,9 @@ impl Found {
             Kind::Silicone => "for undercuts".into(),
         };
         format!(
-            "Moldability {} checked {} {how}, opening along {}: {}.",
+            "Moldability {} checked {}{} {how}, opening along {}: {}.",
             self.version.as_deref().unwrap_or_default(),
+            if asked.solid_copy.is_some() { "a solid copy of the mesh " } else { "" },
             names.join(", "),
             asked.frame.axis_name(),
             self.counts()
@@ -807,7 +815,7 @@ fn ask(asked: &Asked, left: &[Option<Left>], approval: &str, folder: &str, mater
             if let Some(left) = left {
                 return Ok(left.answer());
             }
-            let params = json!({"process": "injection", "material": material, "pull": pull, "parting": h, "bodies": [part]});
+            let params = json!({"process": "injection", "material": material, "pull": pull, "parting": h, "bodies": [asked.body(part)]});
             let mut reply = run("plugin.run", json!({"path": folder, "approval": approval, "entry": ENTRY, "params": params, "named": true}))?;
             Ok(reply["result"].take())
         })
@@ -843,7 +851,7 @@ enum Came {
 impl<'a> Check<'a> {
     pub fn new(on: bool, asked: Asked, look: impl Fn(usize, &[Option<[f64; 3]>], &Taken) -> Vec<Undercuts> + 'a) -> Self {
         let read = host::details();
-        let known = asked.parts.iter().map(|(part, _)| read.iter().find(|r| r.0 == *part).map(|r| r.1)).collect();
+        let known = asked.parts.iter().map(|(part, _)| read.iter().find(|r| r.0 == asked.body(part)).map(|r| r.1)).collect();
         Check { asked, known, instead: read.into_iter().map(|r| r.1).collect(), look: Box::new(look), on, done: false, came: None }
     }
 
@@ -855,7 +863,7 @@ impl<'a> Check<'a> {
     /// How detailed each part is: one that this run has not meshed is measured.
     fn details(&self) -> Result<Vec<Detail>, PluginError> {
         let measured = |part: &str| Ok(detail_of(Detail::measured(&run("inspect.measure", json!({"bodies": [part], "summary": true}))?), &self.instead));
-        self.known.iter().zip(&self.asked.parts).map(|(d, (part, _))| d.map_or_else(|| measured(part), Ok)).collect()
+        self.known.iter().zip(&self.asked.parts).map(|(d, (part, _))| d.map_or_else(|| measured(self.asked.body(part)), Ok)).collect()
     }
 
     /// Checks, once, if this run has the host calls for it beside the `left` that the mold still
@@ -909,6 +917,16 @@ impl<'a> Check<'a> {
         if self.on && !self.done && host::spent() + 1 + left <= HOST_CALLS && Kept::load().ready().is_some() {
             let why = "The part was not checked first: this mold takes all the steps a run may make. Use Check the part first";
             self.came = Some(Came::Nothing(Found::nothing("no_steps_left", why.into())));
+        }
+        Ok(())
+    }
+
+    /// [`Check::last`], and only then takes away the solid copy it asks about, if there is one: also with the
+    /// check off.
+    pub fn last_then_remove_copy(&mut self, at: f32, left: usize) -> Result<(), PluginError> {
+        self.last(at, left + usize::from(self.asked.solid_copy.is_some()))?;
+        if let Some(copy) = &self.asked.solid_copy {
+            run("solid.remove", json!({"bodies": [copy]}))?;
         }
         Ok(())
     }
@@ -1041,7 +1059,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         Err(PluginError::InvalidInput(f)) => return Ok(not_checked("part", f.reason)),
         Err(e) => return Err(e),
     };
-    let asked = Asked { parts: vec![part], frame: o.frame, kind: o.kind, own: Own::AsAsked, draft: None };
+    let asked = Asked { parts: vec![part], solid_copy: None, frame: o.frame, kind: o.kind, own: Own::AsAsked, draft: None };
     step(0.4, "Checking the part with Moldability")?;
     let material = o.kind.material(&o.material);
     let detail = host::details().pop().map_or_else(|| Detail::measured(&Value::Null), |d| d.1);
@@ -1084,11 +1102,90 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::RefCell;
+    use std::rc::Rc;
 
     const BOTH: Kind = Kind::Injection { slides: true, lifters: true };
     const HASH: &str = "f7ea";
     const HELD: Undercuts = Undercuts::Held;
     const FREE: Undercuts = Undercuts::None { sees: 0.15 };
+
+    /// Runs the silicone mold's check on the mesh `Figure` with a stand-in for SolidCraft that has the mesh and
+    /// its solid copy of so many faces, refuses to work with a body that is not there, as SolidCraft does, and
+    /// has Moldability find one undercut on a solid. Gives the mold's reply, the bodies Moldability was asked
+    /// about, and those left at the end.
+    fn on_a_mesh(on: bool, faces: u64) -> (Value, Vec<String>, Vec<String>) {
+        let there = Rc::new(RefCell::new(vec!["Figure".to_string(), "Mesh as a solid".to_string()]));
+        let asked_about = Rc::new(RefCell::new(Vec::new()));
+        let (bodies, seen) = (there.clone(), asked_about.clone());
+        let kept = Kept { folder: Some("/p/moldability".into()), material: Some("pp".into()), package: PACKAGE.to_string(), ..Kept::default() };
+        host::start_run();
+        host::stand_in::set(move |command, args| {
+            let named = |list: &Value| -> Result<String, PluginError> {
+                let name = list[0].as_str().unwrap_or_default().to_string();
+                if bodies.borrow().contains(&name) { Ok(name) } else { Err(PluginError::Unsupported(format!("command {command} failed: unknown body name"))) }
+            };
+            Ok(match command {
+                "setting" => json!(kept.json().to_string()),
+                "plugin.list" => list("0.3.9", false),
+                "plugin.tools" => json!({"tools": [{"plugin": ID, "entry": ENTRY, "approval": HASH}]}),
+                "plugin.grants" => json!({"grants": [{"id": ID, "status": "current", "package_hash": HASH, "memory_mib": 512}]}),
+                "inspect.measure" => {
+                    let by = if named(&args["bodies"])? == "Figure" { "mesh" } else { "smlib" };
+                    json!({"bodies": [{"faces": faces, "area_mm2": 2000.0, "measured_by": by}]})
+                }
+                "plugin.run" => {
+                    let body = named(&args["params"]["bodies"])?;
+                    let solid = body != "Figure";
+                    seen.borrow_mut().push(body);
+                    json!({"result": if solid { window() } else { json!({"schema": 1, "checked": false, "error": "The body is a mesh"}) }})
+                }
+                "solid.remove" => {
+                    let gone = named(&args["bodies"])?;
+                    bodies.borrow_mut().retain(|b| *b != gone);
+                    json!({})
+                }
+                _ => json!({}),
+            })
+        });
+        let asked = Asked { parts: vec![("Figure".into(), 0.0)], solid_copy: Some("Mesh as a solid".into()), draft: None, ..asked(Kind::Silicone) };
+        let mut check = Check::new(on, asked, |_, _, _| Vec::new());
+        // What the mold meshed: the mesh, not its copy.
+        check.instead = vec![Detail { faces, area_mm2: 2000.0, triangles: faces, tolerance: 0.05, mesh: true }];
+        let ran = check.last_then_remove_copy(0.98, 3);
+        host::stand_in::clear();
+        ran.unwrap();
+        let mut reply = json!({"notes": ["the mold's own"]});
+        check.tell(&mut reply, &none_taken);
+        (reply, asked_about.take(), there.take())
+    }
+
+    #[test]
+    fn a_mesh_is_checked_as_its_solid_copy_which_is_taken_away_only_then() {
+        let (reply, asked_about, there) = on_a_mesh(true, 124);
+        assert_eq!(asked_about, ["Mesh as a solid"]);
+        assert_eq!(there, ["Figure"]);
+        assert_eq!(reply["notes"][0], "Moldability 0.3.9 checked a solid copy of the mesh `Figure` for undercuts, opening along Z: 1 note.");
+        // The user knows the mesh, not the copy, which is gone.
+        assert_eq!((&reply["moldability"]["checked"], &reply["moldability"]["parting"][0]["part"]), (&json!(["Figure"]), &json!("Figure")));
+        assert!(!reply.to_string().contains("Mesh as a solid"), "{reply}");
+    }
+
+    #[test]
+    fn a_mesh_too_detailed_to_check_still_gives_the_mold_and_one_line() {
+        let (reply, asked_about, there) = on_a_mesh(true, MOST_FACES + 1);
+        assert!(asked_about.is_empty());
+        assert_eq!(there, ["Figure"]);
+        let notes = reply["notes"].as_array().unwrap();
+        assert_eq!(notes.len(), 2, "{notes:?}");
+        assert!(notes[0].as_str().unwrap().starts_with("Moldability did not check `Figure`: it was not asked"), "{notes:?}");
+    }
+
+    #[test]
+    fn with_the_check_off_the_solid_copy_is_taken_away_too() {
+        let (reply, asked_about, there) = on_a_mesh(false, 124);
+        assert_eq!((reply, asked_about.len(), there), (json!({"notes": ["the mold's own"]}), 0, vec!["Figure".to_string()]));
+    }
 
     /// The same at every place.
     fn all(own: Undercuts) -> impl Fn(usize, &[Option<[f64; 3]>]) -> Vec<Undercuts> {
@@ -1103,7 +1200,7 @@ mod tests {
     }
 
     fn asked(kind: Kind) -> Asked {
-        Asked { parts: vec![("Box".into(), 0.0)], frame: Frame::new(2), kind, own: Own::AsAsked, draft: Some(1.0) }
+        Asked { parts: vec![("Box".into(), 0.0)], solid_copy: None, frame: Frame::new(2), kind, own: Own::AsAsked, draft: Some(1.0) }
     }
 
     /// Moldability's answer on the box with a window, shortened.
