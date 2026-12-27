@@ -1,0 +1,6 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY"}},
+ {"command": "sketch.rectangle.rounded", "params": {"p0": [0, 0], "p1": [100, 80], "radius": 15}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": 30, "taper": -5, "body_name": "Tapered block"}}
+]}

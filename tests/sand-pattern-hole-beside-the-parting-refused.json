@@ -1,0 +1,23 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 70,
+    "hole_face": [
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          0,
+          31.75,
+          0
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "set The pattern splits to At a height, 82.55 mm"
+  }
+}

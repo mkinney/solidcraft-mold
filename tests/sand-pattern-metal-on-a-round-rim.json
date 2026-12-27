@@ -1,0 +1,77 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-rim-block-tight.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Tight rim block",
+        "point": [
+          50,
+          35,
+          40
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 3.2,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            209.55,
+            177.8
+          ],
+          "round": "Tight rim block",
+          "sand_above_mm": 54.5,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 96.05,
+            "below": 88.9,
+            "side": 52.774
+          },
+          "sand_side_mm": 52.1
+        },
+        "sand_ready": {
+          "kg": 14.7,
+          "liters_rammed": 9.2
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 311.124
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Tight rim block",
+          "volume_mm3": 273978.1544
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 311123.5702
+        }
+      ]
+    }
+  }
+}

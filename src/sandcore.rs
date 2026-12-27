@@ -640,22 +640,16 @@ fn into_hole(p: &Plan, hole: &Hole, at: V3) -> [[f64; 4]; 3] {
     })
 }
 
-pub fn make(o: &Options) -> Result<Value, PluginError> {
+/// The hole whose wall the point is on, the core for it, and the part's triangles where they really are.
+/// Refuses a hole that the core does not fit, or whose prints would run into the part.
+pub fn find(part: &str, point: V3, min: V3, max: V3, o: &Options) -> Result<(Hole, Plan, Mesh), PluginError> {
     let r = plan::round;
-    let (picked, point) = o.face.as_ref().ok_or_else(|| invalid("hole_face", "pick the round wall inside the hole the core is for"))?;
-    let part = o.part.as_ref().unwrap_or(picked);
-    if part != picked {
-        return Err(invalid("hole_face", format!("that face is on `{picked}`, not on the part `{part}`: pick the hole's wall on the part")));
-    }
-
-    step(0.0, "Reading the hole")?;
-    let (min, max, _) = host::solid_box(part)?;
-    let hole = find_hole(&run("inspect.holes", json!({"body": part}))?, part, *point).map_err(|e| invalid("hole_face", e))?;
+    let hole = find_hole(&run("inspect.holes", json!({"body": part}))?, part, point).map_err(|e| invalid("hole_face", e))?;
     let at = |p: V3| json!({"type": "face", "body": part, "point": p});
-    let measured = run("inspect.measure", json!({"items": [at(*point), at(hole.inside(*point))]}))?;
+    let measured = run("inspect.measure", json!({"items": [at(point), at(hole.inside(point))]}))?;
     let faces = measured["items"].as_array().map_or(&[][..], |f| f);
     // A point on the end face can be close enough to the wall to find the hole.
-    if !hole.on_wall(*point) && faces.first().is_none_or(|f| f["round"] != "cylinder") {
+    if !hole.on_wall(point) && faces.first().is_none_or(|f| f["round"] != "cylinder") {
         return Err(invalid("hole_face", "that face is not a round wall: pick the round wall inside the hole"));
     }
     let hole = hole.exact(faces);
@@ -677,6 +671,33 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     if let Some((room, at)) = shortest {
         return Err(no_room(part, &hole, p.print, room, at, o));
     }
+    Ok((hole, p, mesh))
+}
+
+/// The core's seat, in place in the hole: the core grown by the clearance. It is made lying along X from
+/// `at`, then moved.
+pub fn seat(p: &Plan, hole: &Hole, at: V3) -> Result<String, PluginError> {
+    let c = p.clearance;
+    let reply = run("solid.cylinder", json!({
+        "diameter": 2.0 * (p.r + c), "height": p.length() + 2.0 * c, "base": [at[0] - c, at[1], at[2]], "axis": "X", "body_name": "Core seat"
+    }))?;
+    let seat = host::created(&reply, "solid.cylinder")?;
+    cut_flat(&seat, at, p.flat_from() + c, p.length() + c, p.flat() + c, p.r + c)?;
+    run("solid.move", json!({"bodies": [seat], "matrix": into_hole(p, hole, at)}))?;
+    Ok(seat)
+}
+
+pub fn make(o: &Options) -> Result<Value, PluginError> {
+    let r = plan::round;
+    let (picked, point) = o.face.as_ref().ok_or_else(|| invalid("hole_face", "pick the round wall inside the hole the core is for"))?;
+    let part = o.part.as_ref().unwrap_or(picked);
+    if part != picked {
+        return Err(invalid("hole_face", format!("that face is on `{picked}`, not on the part `{part}`: pick the hole's wall on the part")));
+    }
+
+    step(0.0, "Reading the hole")?;
+    let (min, max, _) = host::solid_box(part)?;
+    let (hole, p, mesh) = find(part, *point, min, max, o)?;
 
     // The box lies beside everything in the design, and clear of the core in the hole; its bottom
     // is level with the part's.
@@ -697,13 +718,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     run("solid.move", json!({"bodies": [core], "matrix": put}))?;
 
     step(0.4, "Making the seat")?;
-    let c = p.clearance;
-    let reply = run("solid.cylinder", json!({
-        "diameter": 2.0 * (p.r + c), "height": p.length() + 2.0 * c, "base": [at[0] - c, at[1], at[2]], "axis": "X", "body_name": "Core seat"
-    }))?;
-    let seat = host::created(&reply, "solid.cylinder")?;
-    cut_flat(&seat, at, p.flat_from() + c, p.length() + c, p.flat() + c, p.r + c)?;
-    run("solid.move", json!({"bodies": [seat], "matrix": put}))?;
+    let seat = seat(&p, &hole, at)?;
     // A tapered core can pass clear of something that stands in the hole: check the hole's whole
     // cylinder too, with a body that is taken away again.
     let bore = if p.narrow < p.r {

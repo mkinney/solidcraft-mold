@@ -1,0 +1,4 @@
+{"commands":[
+ {"command": "solid.box", "params": {"length": 60, "width": 60, "height": 60, "corner": [0, 0, 0], "body_name": "Recess block"}},
+ {"command": "solid.cylinder", "params": {"diameter": 20, "height": 6, "base": [30, 30, 55], "axis": [0, 0, 1], "operation": "cut", "targets": ["Recess block"]}}
+]}

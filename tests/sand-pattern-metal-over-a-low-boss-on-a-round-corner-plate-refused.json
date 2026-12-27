@@ -1,0 +1,24 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-corner-low-boss.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Round corner low boss",
+        "point": [
+          10,
+          40,
+          12
+        ]
+      }
+    ],
+    "allowance": 3.2
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "there is a step only 2 mm high: so much extra metal would run over it. Ways out: pick the top of that step too; or type at most 1.9 mm; or leave the lower face out"
+  }
+}

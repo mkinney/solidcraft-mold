@@ -1,0 +1,15 @@
+{
+  "entry": "sand-pattern",
+  "design": "post-270.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "metal": "other",
+    "shrink": 10,
+    "sand_above": 10
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "270 mm of the part, the 10 mm of sand you asked for, and 27 mm that the pattern is larger than the part for the shrinkage. The widest standard board, a 1 x 12, gives 285.75 mm. Less sand alone is not enough"
+  }
+}

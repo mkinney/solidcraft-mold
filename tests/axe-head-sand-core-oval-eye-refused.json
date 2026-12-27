@@ -1,0 +1,27 @@
+{
+  "entry": "sand-core",
+  "design": "axe-head.sc",
+  "params": {
+    "body": [
+      {
+        "type": "body",
+        "name": "Casting"
+      }
+    ],
+    "hole_face": [
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          22,
+          0,
+          6.5
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "that face is not the wall of a round hole in `Casting`"
+  }
+}

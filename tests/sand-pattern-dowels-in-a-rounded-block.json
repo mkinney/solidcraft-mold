@@ -1,0 +1,100 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-rim-block.sc",
+  "params": {
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern",
+          "Dowel 6 mm",
+          "Dowel 4 mm"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 20.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "dowels": {
+          "at": [
+            [
+              5.059,
+              21.055
+            ],
+            [
+              114.941,
+              58.945
+            ]
+          ],
+          "bodies": [
+            "Dowel 6 mm",
+            "Dowel 4 mm"
+          ],
+          "diameters_mm": [
+            6.0,
+            4.0
+          ],
+          "hole_depth_mm": 9.0,
+          "least_wall_mm": 2.2,
+          "length_mm": 17.0
+        },
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 20.0,
+          "inside_mm": [
+            228.6,
+            184.15
+          ],
+          "round": "Round rim block",
+          "sand_above_mm": 51.1,
+          "sand_below_mm": 51.1,
+          "sand_left_mm": {
+            "above": 68.692,
+            "below": 68.692,
+            "side": 51.306
+          },
+          "sand_side_mm": 51.8
+        },
+        "sand_ready": {
+          "kg": 12.8,
+          "liters_rammed": 8.0
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 375.694
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Round rim block",
+          "volume_mm3": 361333.0131
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 186884.2069
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 188030.8893
+        },
+        {
+          "name": "Dowel 6 mm",
+          "volume_mm3": 480.6637
+        },
+        {
+          "name": "Dowel 4 mm",
+          "volume_mm3": 213.6283
+        }
+      ]
+    }
+  }
+}

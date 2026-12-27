@@ -1,0 +1,27 @@
+{
+  "entry": "sand-pattern",
+  "design": "two-heights.sc",
+  "params": {
+    "body": [
+      {
+        "type": "body",
+        "name": "Low"
+      }
+    ],
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "High",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "one of the faces is on `High`, not on the part `Low`"
+  }
+}

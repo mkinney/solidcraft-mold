@@ -1,0 +1,87 @@
+{
+  "entry": "sand-pattern",
+  "design": "raised-face-flange.sc",
+  "params": {
+    "metal": "aluminum",
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Flange",
+        "point": [
+          35,
+          0,
+          21.6
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Flange",
+        "point": [
+          60,
+          0,
+          20
+        ]
+      }
+    ],
+    "allowance": 1.6
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.302,
+        "machining_mm": 1.6,
+        "parting_z": 0.0,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 3,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            260.35,
+            260.35
+          ],
+          "round": "Flange",
+          "sand_above_mm": 52.8,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 65.398,
+            "below": 88.9,
+            "side": 53.816
+          },
+          "sand_side_mm": 52.2
+        },
+        "sand_ready": {
+          "kg": 20.9,
+          "liters_rammed": 13.1
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 363.557
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Flange",
+          "volume_mm3": 321196.4329
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 363557.3229
+        }
+      ]
+    }
+  }
+}

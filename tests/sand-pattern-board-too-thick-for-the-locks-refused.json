@@ -1,0 +1,12 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "form": "board",
+    "board_thickness": 45
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "their locks would hold only 5.8 mm: use a board of at most 40.8 mm"
+  }
+}

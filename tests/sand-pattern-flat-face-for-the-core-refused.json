@@ -1,0 +1,22 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "parting": "middle",
+    "hole_face": [
+      {
+        "type": "face",
+        "body": "Casting",
+        "point": [
+          84.1375,
+          0,
+          60
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "that face is not the wall of a round hole"
+  }
+}

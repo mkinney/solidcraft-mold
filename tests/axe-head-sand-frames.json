@@ -1,0 +1,45 @@
+{
+  "entry": "sand-frames",
+  "design": "axe-head-set.sc",
+  "params": {
+    "body": [
+      {
+        "type": "body",
+        "name": "Head with core prints"
+      }
+    ],
+    "parting": "height",
+    "parting_height": 12.0,
+    "sand_side": 52.1,
+    "sand_above": 51.0,
+    "sand_below": 51.0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "inside_mm": [
+          222.25,
+          273.05
+        ],
+        "checked": {
+          "open": [
+            "Drag top opening",
+            "Drag bottom opening",
+            "Drag sand groove 1",
+            "Drag sand groove 2",
+            "Drag lock slot 1",
+            "Drag lock slot 2",
+            "Cope top opening",
+            "Cope bottom opening",
+            "Cope sand groove 1",
+            "Cope sand groove 2"
+          ],
+          "overlap": false
+        }
+      }
+    },
+    "model": {
+      "body_count": 7
+    }
+  }
+}

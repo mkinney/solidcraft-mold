@@ -1,0 +1,124 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "parting": "middle",
+    "rework_rounds": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern",
+          "Dowel 6 mm",
+          "Dowel 4 mm"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 5,
+        "no_draft": [
+          {
+            "at": [
+              63.5,
+              70.991,
+              0.308
+            ]
+          },
+          {
+            "at": [
+              -63.5,
+              62.088,
+              -8.228
+            ]
+          }
+        ],
+        "dowels": {
+          "at": [
+            [
+              -135.371,
+              -23.459
+            ],
+            [
+              135.371,
+              23.459
+            ]
+          ],
+          "bodies": [
+            "Dowel 6 mm",
+            "Dowel 4 mm"
+          ],
+          "diameters_mm": [
+            6.0,
+            4.0
+          ],
+          "hole_depth_mm": 9.0,
+          "least_wall_mm": 3.324,
+          "length_mm": 17.0
+        },
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 6",
+          "height_mm": 83.409896,
+          "inside_mm": [
+            406.4,
+            273.05
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 50.8,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 56.29,
+            "below": 56.29,
+            "side": 53.115
+          },
+          "sand_side_mm": 51.4
+        },
+        "sand_ready": {
+          "kg": 51.5,
+          "liters_rammed": 32.2
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 2001.919
+      }
+    },
+    "model": {
+      "body_count": 7,
+      "bodies": [
+        {
+          "name": "Casting",
+          "volume_mm3": 983623.484
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 1007933.7364
+        },
+        {
+          "name": "Part for Sand core",
+          "volume_mm3": 1014683.0196
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 1971137.7053
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 993206.124
+        },
+        {
+          "name": "Dowel 6 mm",
+          "volume_mm3": 480.6637
+        },
+        {
+          "name": "Dowel 4 mm",
+          "volume_mm3": 213.6283
+        }
+      ]
+    }
+  }
+}

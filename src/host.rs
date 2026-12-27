@@ -2,7 +2,7 @@
 //! mesh, progress, renaming.
 
 use crate::craft::plugin::types::PluginError;
-use crate::craft::plugin::{commands, control};
+use crate::craft::plugin::{commands, control, user_storage};
 use crate::invalid;
 use crate::mesh::Mesh;
 use serde_json::{Value, json};
@@ -21,6 +21,8 @@ thread_local! {
     static SAG: Cell<f64> = const { Cell::new(0.0) };
     /// What [`part_mesh`] read in this run, by body.
     static READ: RefCell<Vec<(String, Detail)>> = const { RefCell::new(Vec::new()) };
+    /// Whether [`part_mesh`] looks first how fine a mesh the body can have ([`look_before_meshing`]).
+    static LOOK: Cell<bool> = const { Cell::new(false) };
 }
 
 /// How detailed a body is, as SolidCraft measured and meshed it.
@@ -65,6 +67,13 @@ pub fn start_run() {
     LIMIT.with(|l| l.replace(None));
     SAG.with(|c| c.set(0.0));
     READ.with(|r| r.borrow_mut().clear());
+    LOOK.with(|l| l.set(false));
+}
+
+/// From here on [`part_mesh`] reads a body coarsely first, and then only as fine as fits in what SolidCraft hands
+/// over: one or two more calls for each body.
+pub fn look_before_meshing() {
+    LOOK.with(|l| l.set(true));
 }
 
 /// From here on the run ends with `refusal` instead of making a call past [`MAX_CALLS`], where
@@ -103,6 +112,52 @@ pub fn count_setting() {
     SETTINGS.with(|c| c.set(c.get() + 1));
 }
 
+/// One of the plugin's own settings; `None` too if it can't be read.
+pub fn setting(key: &str) -> Option<String> {
+    count_setting();
+    #[cfg(test)]
+    if let Some(reply) = stand_in::answer("setting", &json!(key)) {
+        return reply.ok()?.as_str().map(str::to_string);
+    }
+    user_storage::get(key).ok().flatten()
+}
+
+/// Keeps a setting, if it can be written.
+pub fn keep_setting(key: &str, text: &str) {
+    count_setting();
+    #[cfg(test)]
+    if stand_in::answer("keep_setting", &json!([key, text])).is_some() {
+        return;
+    }
+    let _ = user_storage::set(key, text);
+}
+
+/// Answers in SolidCraft's place in a unit test, where there is no SolidCraft.
+#[cfg(test)]
+pub mod stand_in {
+    use super::*;
+
+    type Answers = Box<dyn FnMut(&str, &Value) -> Result<Value, PluginError>>;
+
+    thread_local! {
+        static ANSWERS: RefCell<Option<Answers>> = const { RefCell::new(None) };
+    }
+
+    /// From here on `answers` is asked for each command, by its name and parameters, and for the settings
+    /// (`setting` and `keep_setting`), in this test's thread.
+    pub fn set(answers: impl FnMut(&str, &Value) -> Result<Value, PluginError> + 'static) {
+        ANSWERS.with(|a| a.replace(Some(Box::new(answers))));
+    }
+
+    pub fn clear() {
+        ANSWERS.with(|a| a.replace(None));
+    }
+
+    pub fn answer(command: &str, args: &Value) -> Option<Result<Value, PluginError>> {
+        ANSWERS.with(|a| a.borrow_mut().as_mut().map(|f| f(command, args)))
+    }
+}
+
 /// All that SolidCraft counts against the 256 a run may make: [`calls`], and the settings.
 pub fn spent() -> usize {
     calls() + SETTINGS.with(Cell::get)
@@ -110,13 +165,53 @@ pub fn spent() -> usize {
 
 pub fn run(command: &str, args: Value) -> Result<Value, PluginError> {
     count_call()?;
+    #[cfg(test)]
+    if let Some(reply) = stand_in::answer(command, &args) {
+        return reply;
+    }
     let reply = commands::run(command, &args.to_string())?;
     serde_json::from_str(&reply).map_err(|e| PluginError::Trap(format!("{command} replied with something that is not JSON: {e}")))
+}
+
+/// A step that SolidCraft made ([`attempt`]): its place in the timeline, and what SolidCraft remarks on it.
+#[derive(Clone, Debug)]
+pub struct Made {
+    pub feature: u64,
+    pub warning: Option<String>,
+}
+
+/// Makes a step that SolidCraft may refuse. A refused command ends the run with SolidCraft's own message, which
+/// the plugin never sees. A step added to the timeline (`timeline.add`, written as `timeline.inspect` shows it)
+/// gives its error back instead. Then it is taken out again, the design is as before, and the inner error is
+/// SolidCraft's reason: to decide by, not to show. Lengths and angles are texts with their unit, as a bare number
+/// there counts in the design's own unit.
+pub fn attempt(feature: Value) -> Result<Result<Made, String>, PluginError> {
+    let reply = run("timeline.add", json!({"feature": feature}))?;
+    let id = reply["feature"].as_u64().ok_or_else(|| PluginError::Trap("timeline.add did not say which step it made".into()))?;
+    match reply["error"].as_str() {
+        None => Ok(Ok(Made { feature: id, warning: reply["warning"].as_str().map(str::to_string) })),
+        Some(why) => {
+            take_back(&[id])?;
+            Ok(Err(why.to_string()))
+        }
+    }
+}
+
+/// Takes steps made by [`attempt`] out of the timeline again.
+pub fn take_back(features: &[u64]) -> Result<(), PluginError> {
+    if !features.is_empty() {
+        run("timeline.delete", json!({"features": features}))?;
+    }
+    Ok(())
 }
 
 pub fn step(fraction: f32, message: &str) -> Result<(), PluginError> {
     // The host counts a progress call against the same budget as a command call.
     count_call()?;
+    #[cfg(test)]
+    if stand_in::answer("step", &json!(message)).is_some() {
+        return Ok(());
+    }
     if control::cancelled() {
         return Err(PluginError::Cancelled);
     }
@@ -311,6 +406,7 @@ pub fn part_mesh(part: &str, min: [f64; 3], max: [f64; 3]) -> Result<Mesh, Plugi
         251..=800 => 0.3,
         _ => COARSEST,
     }) * coarser(size);
+    let tolerance = if LOOK.with(Cell::get) && !detail.mesh { fine_enough(part, &measured["bodies"][0], tolerance)? } else { tolerance };
     SAG.with(|c| c.set(c.get().max(tolerance)));
     let m = run("model.mesh", json!({"body": part, "tolerance": tolerance}))?;
     let mut mesh = Mesh::from_reply(&m).ok_or_else(|| PluginError::Trap(format!("model.mesh gave no triangles for `{part}`")))?;
@@ -340,6 +436,66 @@ pub fn part_mesh(part: &str, min: [f64; 3], max: [f64; 3]) -> Result<Mesh, Plugi
 
 /// The most triangles SolidCraft's `model.mesh` gives a plugin.
 pub const MESH_LIMIT: u64 = 16384;
+
+/// The most faces and edges that [`look_before_meshing`] lets a body have. A reply to a plugin holds at most 1 MiB,
+/// and `model.faces` and `model.edges` took up to 380 and 260 bytes for each on the test parts; names get longer as
+/// a body is worked on.
+const MOST_FACES: u64 = 2000;
+const MOST_EDGES: u64 = 3500;
+
+/// How many times as many triangles a mesh has at the finer steps (times the tolerance), at the most, as at 8 and
+/// at 4 times the tolerance: the largest growth seen on the 220 solids in tests/ (10.6, 4.7 and 3.7; 4.2 and 3.2),
+/// and a little more. Those that the body's own corners need are not counted: they stay as many.
+const GROWTH: [&[(f64, f64)]; 2] = [&[(1.0, 11.0), (2.0, 5.0), (4.0, 3.8)], &[(1.0, 4.3), (2.0, 3.25)]];
+
+/// The finest of the finer steps that is sure to fit, from the triangles of a coarse mesh and the `least` of them
+/// that the body's corners need.
+fn finest(triangles: u64, least: u64, growth: &[(f64, f64)]) -> Option<f64> {
+    let least = least.min(triangles) as f64;
+    // A little under the limit: there is one on the corners too, half as many.
+    growth.iter().find(|g| least + (triangles as f64 - least) * g.1 <= (MESH_LIMIT - 20) as f64).map(|g| g.0)
+}
+
+/// The least triangles a body can have: two for each corner, and eight for each edge that closes in itself, as a
+/// hole's rim does, which has four corners at the least.
+fn least_triangles(corners: u64, closed: u64) -> u64 {
+    (2 * corners + 8 * closed).saturating_sub(4)
+}
+
+/// The finest mesh of a body, from `tolerance` up, that SolidCraft hands over. A finer one would end the run with
+/// SolidCraft's own message, and only a mesh tells how many triangles there are: so a coarse one is read first.
+fn fine_enough(part: &str, body: &Value, tolerance: f64) -> Result<f64, PluginError> {
+    let corners = body["vertices"].as_u64().unwrap_or(0);
+    let too_much = |what: String| PluginError::Unsupported(format!(
+        "`{part}` has too much detail: it has {what}. Use a simpler body: take off lettering, texture and small holes or pockets first, and drill or cut those in the casting"
+    ));
+    let (faces, edges) = (body["faces"].as_u64().unwrap_or(0), body["edges"].as_u64().unwrap_or(0));
+    if faces > MOST_FACES || edges > MOST_EDGES {
+        return Err(too_much(format!("{faces} faces and {edges} edges, and this tool can read at most {MOST_FACES} and {MOST_EDGES}")));
+    }
+    // Up to that many faces, even holes only have few enough.
+    let least = if faces > 800 {
+        let edges = run("model.edges", json!({"body": part}))?;
+        let closed = edges["edges"].as_array().into_iter().flatten().filter(|e| e["start"].is_array() && e["start"] == e["end"]).count();
+        least_triangles(corners, closed as u64)
+    } else {
+        0
+    };
+    if least > MESH_LIMIT - 20 {
+        return Err(too_much(format!("so many holes and corners that it takes about {least} triangles, and this tool can read at most {MESH_LIMIT}")));
+    }
+    let count = |times: f64| -> Result<u64, PluginError> {
+        Ok(run("model.mesh", json!({"body": part, "tolerance": tolerance * times}))?["triangles"].as_array().map_or(0, |t| t.len() as u64))
+    };
+    let corners = least_triangles(corners, 0);
+    let from_8 = finest(count(8.0)?, corners, GROWTH[0]);
+    let times = match from_8 {
+        Some(1.0) => 1.0,
+        Some(_) => finest(count(4.0)?, corners, GROWTH[1]).unwrap_or(4.0),
+        None => 8.0,
+    };
+    Ok(tolerance * times)
+}
 
 /// Selects what a run made and frames it: the app applies the run's last view command when the
 /// run is kept, and `view.fit` frames the selection, so the result is never off screen.
@@ -452,6 +608,20 @@ mod tests {
         // A reply that goes round in a circle ends too.
         let round = json!({"components": [{"id": 1, "occurrences": [{"id": 2, "parent": 1}]}]});
         assert_eq!(path_to(&round, 1), None);
+    }
+
+    /// Triangles as SolidCraft counted them: a ball, a plate with 25 balls (too fine as asked: 20,134), a plate with
+    /// 1,024 square pockets (16,396 at any fineness) and one with 81 holes (1,632 at the coarsest).
+    #[test]
+    fn a_mesh_is_as_fine_as_fits() {
+        assert_eq!(finest(384, 0, GROWTH[0]), Some(1.0));
+        assert_eq!([finest(2396, 212, GROWTH[0]), finest(5112, 212, GROWTH[1])], [Some(2.0), Some(2.0)]);
+        // Many small flat faces and few round ones: the flat ones stay as they are.
+        assert_eq!([finest(4974, 4194, GROWTH[0]), finest(4974, 0, GROWTH[0])], [Some(1.0), None]);
+        assert_eq!(finest(6000, 0, GROWTH[1]), None);
+        assert_eq!(least_triangles(8200, 0), 16396);
+        assert_eq!(least_triangles(8 + 2 * 81, 2 * 81), 1632);
+        assert_eq!(least_triangles(1, 0), 0);
     }
 
     #[test]

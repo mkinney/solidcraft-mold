@@ -1,0 +1,24 @@
+{
+  "entry": "sand-pattern",
+  "design": "slot-block.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "finish_faces": [
+      {
+        "type": "face",
+        "body": "Slot block",
+        "point": [
+          25,
+          30,
+          20
+        ]
+      }
+    ],
+    "allowance": 12
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "it would close the gap or the hole in front of it. Way out: leave that face out"
+  }
+}

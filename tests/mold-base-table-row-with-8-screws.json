@@ -1,0 +1,348 @@
+{
+ "entry": "mold-base",
+ "design": "empty.sc",
+ "params": {
+  "sizes_table": "Size,Width,Length,X GP,Y GP,Pin 25,UAS-X1,UAS-X2,UAS-X3,UAS-Y,Stripper Plate,Support Plate,Stripper Plate,End\nDemo 4,210,250,103,83,17,63,,,87,21,33,21,1\nDemo 6,230,310,133,93,19,97,0,-97,97,,,,1\nDemo 8,250,370,163,103,21,127,43,-127,107,23,37,23,1\n",
+  "size": "Demo 8",
+  "riser_width": 41,
+  "stripper": true
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "screws": 8,
+    "sizes_mm": {
+     "mold_width": 250,
+     "mold_length": 370,
+     "plate_a": 50,
+     "plate_b": 60,
+     "riser": 70,
+     "stripper_plate": 23,
+     "clamp_top": 25,
+     "clamp_bottom": 25,
+     "riser_width": 41,
+     "guide_pin_dia": 21,
+     "guide_pin_x": 163,
+     "guide_pin_y": 103,
+     "screw_dia": 12,
+     "screw_head_dia": 18,
+     "screw_head_height": 12,
+     "screw_depth": 24,
+     "screw_x1": 127,
+     "screw_x2": 43,
+     "screw_y": 107,
+     "hole_clear": 0.1
+    }
+   }
+  },
+  "model": {
+   "body_count": 19,
+   "bodies": [
+    {
+     "name": "Bottom clamp plate",
+     "volume_mm3": 2275367.631,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       0
+      ],
+      "max": [
+       185.0,
+       125.0,
+       25
+      ]
+     }
+    },
+    {
+     "name": "Riser front",
+     "volume_mm3": 1029168.374,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       25
+      ],
+      "max": [
+       185.0,
+       -84.0,
+       95
+      ]
+     }
+    },
+    {
+     "name": "Riser back",
+     "volume_mm3": 1029168.374,
+     "bbox": {
+      "min": [
+       -185.0,
+       84.0,
+       25
+      ],
+      "max": [
+       185.0,
+       125.0,
+       95
+      ]
+     }
+    },
+    {
+     "name": "B plate",
+     "volume_mm3": 5443567.867,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       95
+      ],
+      "max": [
+       185.0,
+       125.0,
+       155
+      ]
+     }
+    },
+    {
+     "name": "Stripper plate",
+     "volume_mm3": 2095024.98,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       155
+      ],
+      "max": [
+       185.0,
+       125.0,
+       178
+      ]
+     }
+    },
+    {
+     "name": "A plate",
+     "volume_mm3": 4554402.13,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       178
+      ],
+      "max": [
+       185.0,
+       125.0,
+       228
+      ]
+     }
+    },
+    {
+     "name": "Top clamp plate",
+     "volume_mm3": 2312500,
+     "bbox": {
+      "min": [
+       -185.0,
+       -125.0,
+       228
+      ],
+      "max": [
+       185.0,
+       125.0,
+       253
+      ]
+     }
+    },
+    {
+     "name": "Guide pin 1",
+     "volume_mm3": 46065.958,
+     "bbox": {
+      "min": [
+       152.5,
+       92.5,
+       95
+      ],
+      "max": [
+       173.5,
+       113.5,
+       228
+      ]
+     }
+    },
+    {
+     "name": "Guide pin 2",
+     "volume_mm3": 46065.958,
+     "bbox": {
+      "min": [
+       152.5,
+       -113.5,
+       95
+      ],
+      "max": [
+       173.5,
+       -92.5,
+       228
+      ]
+     }
+    },
+    {
+     "name": "Guide pin 3",
+     "volume_mm3": 46065.958,
+     "bbox": {
+      "min": [
+       -173.5,
+       92.5,
+       95
+      ],
+      "max": [
+       -152.5,
+       113.5,
+       228
+      ]
+     }
+    },
+    {
+     "name": "Guide pin 4",
+     "volume_mm3": 46065.958,
+     "bbox": {
+      "min": [
+       -173.5,
+       -113.5,
+       95
+      ],
+      "max": [
+       -152.5,
+       -92.5,
+       228
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 1",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       118.0,
+       98.0,
+       0
+      ],
+      "max": [
+       136.0,
+       116.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 2",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       118.0,
+       -116.0,
+       0
+      ],
+      "max": [
+       136.0,
+       -98.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 3",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       34.0,
+       98.0,
+       0
+      ],
+      "max": [
+       52.0,
+       116.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 4",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       34.0,
+       -116.0,
+       0
+      ],
+      "max": [
+       52.0,
+       -98.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 5",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       -52.0,
+       98.0,
+       0
+      ],
+      "max": [
+       -34.0,
+       116.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 6",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       -52.0,
+       -116.0,
+       0
+      ],
+      "max": [
+       -34.0,
+       -98.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 7",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       -136.0,
+       98.0,
+       0
+      ],
+      "max": [
+       -118.0,
+       116.0,
+       119
+      ]
+     }
+    },
+    {
+     "name": "Clamping screw 8",
+     "volume_mm3": 15155.043,
+     "bbox": {
+      "min": [
+       -136.0,
+       -116.0,
+       0
+      ],
+      "max": [
+       -118.0,
+       -98.0,
+       119
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

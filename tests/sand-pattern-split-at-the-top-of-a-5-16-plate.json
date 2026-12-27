@@ -1,0 +1,81 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-five-sixteenths.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 7.9375
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 7.938,
+        "moved_up_mm": 0.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "dowels": null,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 7.9375,
+          "inside_mm": [
+            165.1,
+            165.1
+          ],
+          "round": "Plate",
+          "sand_above_mm": 50.8,
+          "sand_below_mm": 50.9,
+          "sand_left_mm": {
+            "above": 88.9,
+            "below": 80.88,
+            "side": 52.098
+          },
+          "sand_side_mm": 51.3
+        },
+        "sand_ready": {
+          "kg": 8.7,
+          "liters_rammed": 5.5
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 29.614,
+        "job_sheet": [
+          "WORDS. Pattern: the shape you press into sand; the metal fills the hollow it leaves. Drag: the lower frame of sand. Cope: the upper one. Parting: where they meet. Draft: a slight slope on the walls, so the pattern comes out without tearing the sand.",
+          "MAKE THE PATTERN. Print or mill `Drag pattern`. Do not scale it again: it is already 1.042 % larger than the part, because cast iron shrinks as it cools. Make it smooth and seal it, so the sand does not stick.",
+          "FRAMES. Run Sand frames with the part `Plate`, Frames meet: At a height, 7.9375 mm. Set Sand round, above and below to 51.3, 50.8 and 50.9 mm: what you asked for here, plus what the pattern is larger than the body you pick there. Keep the lock blocks at 38.1 x 50.8 mm and the play at 0.508 mm, as here. The inside comes out 165.1 x 165.1 mm.",
+          "SAND. Have about 8.7 kg ready (5.5 liters rammed), spare included.",
+          "STEP 1. Ram the drag: lay the pattern on a flat board, its flat side down. Put the drag frame round it, upside down. Fill it with sand in layers, press each one firmly, and scrape it level.",
+          "STEP 2. Turn it over with a flat board on top. Dust the face with parting powder, so the cope does not stick to it.",
+          "STEP 3. Ram the cope: Set the cope frame on it, the letters C and D on the same side. Keep a round stick upright in the sand beside the pattern, for the hole you pour into. Fill and ram as before.",
+          "STEP 4. Lift the cope straight up and lay it on its back.",
+          "STEP 5. Draw the pattern: tap it lightly to loosen it, and lift it straight out of the sand.",
+          "STEP 6. Cut the runner and the gate, the way from the pouring hole to the part, into the sand by hand. Blow out loose sand.",
+          "STEP 7. Close: put the cope back on the drag, the letters on the same side. Clamp the frames or put weights on top, because the metal can lift them.",
+          "WARNING. Molten metal can kill. This sheet does not teach melting or pouring and gives no pouring temperature: learn that from somebody trained, and follow your metal supplier's instructions. Damp cores, damp tools and water can make molten metal erupt.",
+          "WARNING. The pattern must be out of the mold before you pour. Metal must never touch the frames or the pattern: they only shape and hold the sand.",
+          "Nobody has cast from a pattern of this tool yet, so nothing here promises a good casting. Try a small one first and measure it."
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Plate",
+          "volume_mm3": 28575.0
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 29613.648
+        }
+      ]
+    }
+  }
+}

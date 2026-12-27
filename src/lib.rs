@@ -26,7 +26,7 @@
 //! The layout (where things go) is worked out from numbers alone, in [`plan`] and the modules
 //! under it, and unit tested natively.
 
-wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
 mod base;
 mod binder;
@@ -49,6 +49,8 @@ mod look;
 mod mesh;
 mod mesh_part;
 mod modular;
+mod mold_base;
+mod mold_table;
 mod offset_guard;
 mod outline;
 mod parting;
@@ -58,6 +60,7 @@ mod pourbox;
 mod press;
 mod ring;
 mod sandcore;
+mod sandpattern;
 mod shell;
 mod shell_charge;
 mod silicone;
@@ -101,9 +104,25 @@ fn make(entry: &str, params: &Value) -> Result<Value, PluginError> {
         "vacuum-form" => vacuum::make(&vacuum::Options::read(params)?),
         "sand-frames" => flask::make(&flask::Options::read(params)?),
         "sand-core" => sandcore::make(&sandcore::Options::read(params)?),
+        "sand-pattern" => sandpattern::make(&sandpattern::Options::read(params)?),
         "shell-mold" => shell::make(&shell::Options::read(params)?),
         "color-amounts" => color::make(&color::Options::read(params)?),
+        "mold-base" => mold_base::make(&mold_base::Options::read(params)?),
         _ => Err(invalid("entry", format!("no entry `{entry}`"))),
+    }
+}
+
+/// The fields of a dialog that depend on what is in other fields, for the entries with a
+/// `dialog_hook` in the manifest. SolidCraft calls it as the dialog changes, and once before a
+/// script's run. It can't change the design or the settings.
+impl exports::craft::plugin::dialog_provider::Guest for Plugin {
+    fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+        host::start_run();
+        let values: Value = serde_json::from_str(&values).map_err(|e| invalid("values", e))?;
+        match entry.as_str() {
+            "mold-base" => Ok(mold_base::dialog(&values)?.to_string()),
+            _ => Ok("{}".into()),
+        }
     }
 }
 
@@ -125,7 +144,7 @@ mod tests {
     fn the_defaults_in_the_code_are_the_ones_in_the_schema() {
         let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).unwrap();
         let entries = manifest["runtime"]["entries"].as_array().unwrap();
-        assert_eq!(entries.len(), 14);
+        assert_eq!(entries.len(), 16);
         for entry in entries {
             let name = entry["name"].as_str().unwrap();
             let defaults: serde_json::Map<String, Value> = entry["input_schema"]["properties"]
@@ -148,12 +167,32 @@ mod tests {
                 "vacuum-form" => format!("{:?}", vacuum::Options::read(p)),
                 "sand-frames" => format!("{:?}", flask::Options::read(p)),
                 "sand-core" => format!("{:?}", sandcore::Options::read(p)),
+                "sand-pattern" => format!("{:?}", sandpattern::Options::read(p)),
                 "shell-mold" => format!("{:?}", shell::Options::read(p)),
                 "color-amounts" => format!("{:?}", color::Options::read(p)),
+                "mold-base" => format!("{:?}", mold_base::Options::read(p)),
                 other => panic!("no entry `{other}` in the test"),
             };
             assert_eq!(read(&bare), read(&full), "`{name}` reads different defaults than its schema declares");
         }
+    }
+
+    /// The Model tab's two buttons (`ribbon_groups`) hold every tool once, but for the check, which has
+    /// its own button because it is for both. The sand tools stand in the order they are used in.
+    #[test]
+    fn every_tool_is_in_one_ribbon_group() {
+        let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).unwrap();
+        let runtime = &manifest["runtime"];
+        let names = |list: &Value| -> Vec<String> { list.as_array().unwrap().iter().map(|n| n.as_str().unwrap().to_string()).collect() };
+        let groups = runtime["ribbon_groups"].as_array().unwrap();
+        let mut grouped: Vec<String> = groups.iter().flat_map(|g| names(&g["entries"])).filter(|n| n != "-").collect();
+        let entries = runtime["entries"].as_array().unwrap();
+        let mut tools: Vec<String> = entries.iter().map(|e| e["name"].as_str().unwrap().to_string()).filter(|n| n != "check-part").collect();
+        grouped.sort();
+        tools.sort();
+        assert_eq!(grouped, tools);
+        let metal = groups.iter().find(|g| g["label"] == "Metal casting").unwrap();
+        assert_eq!(names(&metal["entries"]), ["sand-pattern", "sand-core", "sand-frames"]);
     }
 
     #[test]

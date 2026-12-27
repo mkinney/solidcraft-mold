@@ -1,0 +1,127 @@
+{
+  "entry": "sand-pattern",
+  "design": "box-on-a-corner.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern",
+          "Dowel 6 mm",
+          "Dowel 4 mm"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 49.999,
+        "walls_with_draft": 0,
+        "no_draft": [
+          {
+            "at": [
+              19.161,
+              -0.007,
+              39.153
+            ]
+          },
+          {
+            "at": [
+              30.007,
+              8.067,
+              41.925
+            ]
+          },
+          {
+            "at": [
+              10.857,
+              19.989,
+              60.845
+            ]
+          },
+          {
+            "at": [
+              0.01,
+              11.915,
+              58.074
+            ]
+          }
+        ],
+        "dowels": {
+          "at": [
+            [
+              6.004,
+              5.251
+            ],
+            [
+              24.013,
+              14.732
+            ]
+          ],
+          "bodies": [
+            "Dowel 6 mm",
+            "Dowel 4 mm"
+          ],
+          "diameters_mm": [
+            6.0,
+            4.0
+          ],
+          "hole_depth_mm": 9.0,
+          "least_wall_mm": 2.111,
+          "length_mm": 17.0
+        },
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 6",
+          "height_mm": 50.004362,
+          "inside_mm": [
+            133.35,
+            158.75
+          ],
+          "round": "Box",
+          "sand_above_mm": 51.4,
+          "sand_below_mm": 51.4,
+          "sand_left_mm": {
+            "above": 89.175,
+            "below": 89.175,
+            "side": 51.51
+          },
+          "sand_side_mm": 51.0
+        },
+        "sand_ready": {
+          "kg": 10.5,
+          "liters_rammed": 6.6
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": null,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 61.895
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Box",
+          "volume_mm3": 60000.0
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 30579.7332
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 30536.0493
+        },
+        {
+          "name": "Dowel 6 mm",
+          "volume_mm3": 480.6637
+        },
+        {
+          "name": "Dowel 4 mm",
+          "volume_mm3": 213.6283
+        }
+      ]
+    }
+  }
+}

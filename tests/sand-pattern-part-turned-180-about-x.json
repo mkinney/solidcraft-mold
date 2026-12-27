@@ -1,0 +1,60 @@
+{
+  "entry": "sand-pattern",
+  "design": "post-slab-turned-180-about-x.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 8,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 35.0,
+          "inside_mm": [
+            146.05,
+            158.75
+          ],
+          "round": "Part",
+          "sand_above_mm": 50.8,
+          "sand_below_mm": 51.2,
+          "sand_left_mm": {
+            "above": 88.9,
+            "below": 53.535,
+            "side": 52.64
+          },
+          "sand_side_mm": 51.2
+        },
+        "sand_ready": {
+          "kg": 7.5,
+          "liters_rammed": 4.7
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 18.487
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 18486.8283
+        },
+        {
+          "name": "Part",
+          "volume_mm3": 17600.0
+        }
+      ]
+    }
+  }
+}

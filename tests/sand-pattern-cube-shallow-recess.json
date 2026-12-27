@@ -1,0 +1,64 @@
+{
+  "entry": "sand-pattern",
+  "design": "cube-shallow-recess.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 0,
+    "allowance": 3
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 0.0,
+        "walls_with_draft": 5,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 6",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            165.1,
+            165.1
+          ],
+          "round": "Recess block",
+          "sand_above_mm": 51.5,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 79.075,
+            "below": 88.9,
+            "side": 51.179
+          },
+          "sand_side_mm": 52.2
+        },
+        "sand_ready": {
+          "kg": 10.8,
+          "liters_rammed": 6.8
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 229.098
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Recess block",
+          "volume_mm3": 214429.2037
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 229097.5009
+        }
+      ]
+    }
+  }
+}

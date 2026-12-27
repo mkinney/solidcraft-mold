@@ -1,0 +1,12 @@
+{
+  "entry": "sand-pattern",
+  "design": "axe-head.sc",
+  "params": {
+    "metal": "brass",
+    "parting": "middle"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "2 faces of both halves hang over sand"
+  }
+}

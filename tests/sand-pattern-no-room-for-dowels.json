@@ -1,0 +1,67 @@
+{
+  "entry": "sand-pattern",
+  "design": "block-10.sc",
+  "params": {
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern"
+        ],
+        "larger_percent": 1.042,
+        "machining_mm": 0.0,
+        "parting_z": 5.0,
+        "walls_with_draft": 4,
+        "no_draft": [],
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 5.0,
+          "inside_mm": [
+            114.3,
+            158.75
+          ],
+          "round": "Small block",
+          "sand_above_mm": 50.9,
+          "sand_below_mm": 50.9,
+          "sand_left_mm": {
+            "above": 83.848,
+            "below": 83.848,
+            "side": 52.01
+          },
+          "sand_side_mm": 51.0
+        },
+        "sand_ready": {
+          "kg": 5.9,
+          "liters_rammed": 3.7
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "volume_cm3": 1.05
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Small block",
+          "volume_mm3": 1000.0
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 524.8438
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 524.8438
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "entry": "injection-mold",
+  "design": "insert-rules-block.sc",
+  "params": {"body": ["Block round a square"], "insert": ["Square bar"]},
+  "expect": {"reply": {"result": {"insert": {"round": false, "diameter_mm": null, "round_checks": null}}}}
+}

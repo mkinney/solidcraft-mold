@@ -1,0 +1,12 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-pan.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 30
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "The sand in it would have to hang from the other half of the mold. Such patterns exist, but this tool does not make them. The middle and both ends of the part do not work"
+  }
+}

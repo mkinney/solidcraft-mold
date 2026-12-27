@@ -1,0 +1,5 @@
+{"commands":[
+ {"command": "solid.cylinder", "params": {"diameter": 150, "height": 20, "base": [0, 0, 0], "axis": "Z", "operation": "new", "body_name": "Flange"}},
+ {"command": "solid.cylinder", "params": {"diameter": 90, "height": 1.6, "base": [0, 0, 20], "axis": "Z", "operation": "join", "targets": ["Flange"]}},
+ {"command": "solid.cylinder", "params": {"diameter": 50, "height": 30, "base": [0, 0, -1], "axis": "Z", "operation": "cut", "targets": ["Flange"]}}
+]}

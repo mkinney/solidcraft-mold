@@ -1,0 +1,4 @@
+{"commands":[
+ {"command": "solid.box", "params": {"length": 100, "width": 80, "height": 10, "corner": [0, 0, 0], "body_name": "Low boss plate"}},
+ {"command": "solid.cylinder", "params": {"diameter": 30, "height": 2, "base": [50, 40, 10], "axis": "Z", "operation": "join", "targets": ["Low boss plate"]}}
+]}

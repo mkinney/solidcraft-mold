@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Sand pattern</title>
+  <path d="M20.00 44.47L32.00 51.40L32.00 42.16L20.00 35.23Z" fill="#328bd3"/>
+  <path d="M44.00 44.47L32.00 51.40L32.00 42.16L44.00 35.23Z" fill="#236ead"/>
+  <path d="M32.00 28.30L44.00 35.23L32.00 42.16L20.00 35.23Z" fill="#b9ddf8"/>
+  <path d="M32.00 28.30L44.00 35.23L44.00 44.47L32.00 51.40L20.00 44.47L20.00 35.23Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.00 35.23L32.00 42.16L44.00 35.23" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.00 42.16L32.00 51.40" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M4.00 35.23L32.00 51.40L32.00 47.24L4.00 31.08Z" fill="#b8c3cf"/>
+  <path d="M60.00 35.23L32.00 51.40L32.00 47.24L60.00 31.08Z" fill="#8e9faf"/>
+  <path d="M32.00 14.91L60.00 31.08L32.00 47.24L4.00 31.08Z" fill="#e2e8ef"/>
+  <path d="M32.00 14.91L60.00 31.08L60.00 35.23L32.00 51.40L4.00 35.23L4.00 31.08Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M4.00 31.08L32.00 47.24L60.00 31.08" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.00 47.24L32.00 51.40" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.60 34.31L50.00 36.85L42.00 41.47L37.60 38.93Z" fill="#8e9faf"/>
+  <path d="M45.60 34.31L50.00 36.85L42.00 41.47L37.60 38.93Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.00 31.08L32.00 38.00L32.00 26.46L20.00 19.53Z" fill="#328bd3"/>
+  <path d="M44.00 31.08L32.00 38.00L32.00 26.46L44.00 19.53Z" fill="#236ead"/>
+  <path d="M32.00 12.60L44.00 19.53L32.00 26.46L20.00 19.53Z" fill="#b9ddf8"/>
+  <path d="M32.00 12.60L44.00 19.53L44.00 31.08L32.00 38.00L20.00 31.08L20.00 19.53Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.00 19.53L32.00 26.46L44.00 19.53" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.00 26.46L32.00 38.00" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

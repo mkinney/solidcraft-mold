@@ -1,0 +1,9 @@
+{
+  "entry": "sand-pattern",
+  "design": "two-islands.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "loose pieces that nothing keeps in place: choose Both halves on a board"
+  }
+}
