@@ -1,0 +1,82 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-with-two-bosses.sc",
+  "params": {
+    "metal": "aluminum",
+    "sprue": true,
+    "basin": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Cope pattern",
+          "Sprue pattern"
+        ],
+        "parting_z": 0.0,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            165.1,
+            171.45
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 51.1,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 70.666,
+            "below": 88.9,
+            "side": 51.516
+          },
+          "sand_side_mm": 50.8
+        },
+        "vent_here": [],
+        "pouring": {
+          "basin": null,
+          "feeder": null,
+          "gates": null,
+          "metal_height_mm": 88.9,
+          "runner": null,
+          "sprue": {
+            "at": [
+              5.0,
+              -26.772
+            ],
+            "foot_mm": 8.0,
+            "foot_mm2": 50.265,
+            "top_mm": 13.0
+          }
+        },
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "host_calls": 44
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Plate",
+          "volume_mm3": 19256.637
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 20219.245
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 21791.318
+        },
+        {
+          "name": "Sprue pattern",
+          "volume_mm3": 7843.326
+        }
+      ]
+    }
+  }
+}

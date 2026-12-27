@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":60,"height":30,"corner":[0,0,0],"body_name":"L plate"}},
+ {"command":"solid.box","params":{"length":59,"width":49,"height":40,"corner":[31,-10,-5],"operation":"cut","targets":["L plate"]}}
+]}

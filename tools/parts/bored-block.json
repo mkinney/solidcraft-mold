@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":50,"height":60,"corner":[0,0,0],"name":"Block","body_name":"Bored block"}},
+ {"command":"solid.cylinder","params":{"diameter":30,"height":60,"base":[40,-5,30],"axis":"Y","operation":"cut","targets":["Bored block"],"name":"Bore"}}
+]}

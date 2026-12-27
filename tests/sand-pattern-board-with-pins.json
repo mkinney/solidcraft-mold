@@ -1,0 +1,57 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-with-two-bosses.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "align": "pins"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board"
+        ],
+        "parting_z": 0.0,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 0.0,
+          "inside_mm": [
+            165.1,
+            133.35
+          ],
+          "round": "Plate",
+          "sand_above_mm": 51.1,
+          "sand_below_mm": 50.8,
+          "sand_left_mm": {
+            "above": 70.666,
+            "below": 88.9,
+            "side": 51.303
+          },
+          "sand_side_mm": 51.4
+        },
+        "vent_here": [],
+        "checked": {
+          "halves_meet_within_mm": null,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "host_calls": 45
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "bodies": [
+        {
+          "name": "Plate",
+          "volume_mm3": 19256.637
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 927045.508
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "entry": "sand-pattern",
+  "design": "pipe-spool.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "the part weighs about 2.66 kg in aluminum"
+  }
+}

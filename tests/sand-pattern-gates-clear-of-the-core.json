@@ -1,0 +1,27 @@
+{
+  "entry": "sand-pattern",
+  "design": "bored-block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle",
+    "gate_side": "left",
+    "gates": 2,
+    "gate_width": 12
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pouring": {
+          "gates": {
+            "count": 2,
+            "width_mm": 12.0
+          }
+        }
+      }
+    }
+  }
+}

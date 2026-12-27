@@ -58,6 +58,10 @@ const LEAST_CLEARANCE: f64 = 0.05;
 const LEAST_VENT: f64 = 0.5;
 const LEAST_KEY: f64 = 1.0;
 const LEAST_BOLT: f64 = 1.0;
+/// Metals as they lie round the core, liquid, at their melting points (g/cm³): Wikipedia's data for the pure
+/// metals, https://en.wikipedia.org/wiki/Template:Infobox_aluminium and the same for iron and copper. An
+/// alloy differs a little; bronze and brass are mostly copper, steel and cast iron mostly iron.
+pub const LIQUID: [(&str, &str, f64); 3] = [("aluminum", "aluminum", 2.375), ("iron_or_steel", "iron or steel", 6.98), ("brass_or_bronze", "brass or bronze", 8.02)];
 const CORE_COLOUR: &str = "#d9b36c";
 const SEAT_COLOUR: &str = "#c0504d";
 const TOP_COLOUR: &str = "#5b8def";
@@ -148,6 +152,22 @@ pub struct Hole {
     pub depth: f64,
 }
 
+/// How hard a metal lifts a core, in grams: the metal it pushes aside, less the sand that is in its place
+/// (volumes in mm³, densities in g/cm³). Less than 0 when the core is the heavier and sinks.
+fn lift(pushed_aside: f64, sand: f64, metal: f64, density: f64) -> f64 {
+    (pushed_aside * metal - sand * density) / 1000.0
+}
+
+/// [`lift`] for each metal of [`LIQUID`]: its key, its name and whole grams.
+fn lifts(pushed_aside: f64, sand: f64, density: f64) -> [(&'static str, &'static str, f64); 3] {
+    LIQUID.map(|(key, name, metal)| (key, name, lift(pushed_aside, sand, metal, density).round() + 0.0))
+}
+
+/// The lifts as a sentence has them: a sinking core pushes down.
+fn lifts_said(all: &[(&str, &str, f64)]) -> String {
+    all.iter().map(|(_, name, g)| if *g < 0.0 { format!("{} g down in {name} (it sinks)", -g) } else { format!("{g} g in {name}") }).collect::<Vec<_>>().join(", ")
+}
+
 /// The hole whose wall the point is on, from `inspect.holes`' reply.
 fn find_hole(reply: &Value, part: &str, point: V3) -> Result<Hole, String> {
     if let Some(reason) = reply["unchecked"].as_array().and_then(|u| u.first()).and_then(|u| u["reason"].as_str()) {
@@ -171,7 +191,11 @@ fn find_hole(reply: &Value, part: &str, point: V3) -> Result<Hole, String> {
         return Err(format!("that face is not the wall of a round hole in `{part}`: pick the round wall inside the hole"));
     };
     if h["through"] != true {
-        return Err("the hole is blind (closed at one end), so the core would have a print at one end only and nothing to hold the other: this tool makes cores for through holes".into());
+        let v = disc(hole.diameter / 2.0) * hole.depth;
+        return Err(format!(
+            "the hole is blind (closed at one end), so the core would have a print at one end only and nothing to hold the other, while the metal lifts it by about {}: this tool makes cores for through holes",
+            lifts_said(&lifts(v, v, binder::SAND_DENSITY))
+        ));
     }
     for (key, what) in [("counterbore", "counterbore"), ("countersink", "countersink or chamfer")] {
         if h[key].is_object() {
@@ -564,6 +588,18 @@ impl Plan {
         let (r, n) = (self.r, self.narrow);
         2.0 * disc(r) * self.print + PI * self.hole / 3.0 * (r * r + r * n + n * n) - segment(r, self.flat()) * (1.0 - COLLAR) * self.print
     }
+    /// The core between its prints, which the metal goes round: what it pushes aside, and the sand in it. No
+    /// metal gets into the vent.
+    fn in_metal(&self) -> (f64, f64) {
+        let (r, n) = (self.r, self.narrow);
+        let whole = PI * self.hole / 3.0 * (r * r + r * n + n * n);
+        (whole, whole - self.vent.map_or(0.0, |d| disc(d / 2.0) * self.hole))
+    }
+    /// How hard liquid metal of a density (g/cm³) lifts this core, in grams.
+    pub fn lift(&self, metal: f64, density: f64) -> f64 {
+        let (whole, sand) = self.in_metal();
+        lift(whole, sand, metal, density)
+    }
     /// How much of the part the seat takes when the hole's wall is whole: the clearance round it.
     fn wall_volume(&self) -> f64 {
         (disc(self.r + self.clearance) - disc(self.r)) * self.hole
@@ -817,6 +853,12 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         notes.push(format!("a taper of {}° takes less than {LEAST_STEP} mm off this core's radius, so the core is made straight", o.taper));
     }
     notes.push("no shrink allowance is added: the core has the hole's size as drawn".into());
+    let (whole, sand) = p.in_metal();
+    let lifts = lifts(whole, sand, o.sand_density);
+    notes.push(format!(
+        "liquid metal lifts the core by about {}: between its prints it pushes metal aside and weighs less than that metal. Counted with your packed sand density and the pure metals' densities at their melting points, without the prints' own weight. Both prints hold the core down, so ram the sand above them firmly. HELD AT ONE END ONLY IT TIPS UP: do not cut a print off or leave its seat open. The US Navy Foundry Manual (NAVSHIPS 250-0334, 1958, page 63) says that a core tends to float in all metals but aluminum and the light alloys",
+        lifts_said(&lifts)
+    ));
     let sheet = binder::sheet(volumes[0] / 1000.0, o.sand_density, o.hardening, r(slender), p.vent.is_some());
     notes.push(sheet.note);
     let size = [0, 1, 2].map(|i| r(blk.size(i)));
@@ -841,6 +883,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "keys": key_at.len(),
         "bolt_holes": bolt_holes,
         "vent_diameter_mm": p.vent,
+        "lift_g": lifts.iter().map(|l| (l.0.to_string(), json!(l.2))).collect::<serde_json::Map<_, _>>(),
         "binder": sheet.figures,
         "job_sheet": sheet.lines,
         "host_calls": host::calls(),
@@ -969,6 +1012,26 @@ mod tests {
         // Three keys. The square one: half a 6 mm cube is 108, half a 6.4 mm socket 131.072. Two
         // round ones: half a 6 mm ball is 56.5487, half a 6.4 mm socket 68.6291.
         near(p.box_volume(Some((6.0, 0.2)), None), 159377.49 - 23.072 - 2.0 * 12.0804, 0.01);
+    }
+
+    /// The 16 x 60 mm hole is 12063.72 mm³: 12.0637 cm³ x (2.375 - 1.6) = 9.349 g, x 5.38 = 64.903, x 6.42 =
+    /// 77.449. The vent's 424.115 mm³ hold no sand and no metal: 0.679 g more.
+    #[test]
+    fn the_metal_lifts_the_core_by_what_was_worked_out_by_hand() {
+        let grams = |extra: Value| {
+            let p = Plan::new(16.0, 60.0, &options(extra)).unwrap();
+            LIQUID.map(|l| p.lift(l.2, 1.6))
+        };
+        for (got, want) in grams(json!({})).into_iter().zip([9.349, 64.903, 77.449]) {
+            near(got, want, 1e-3);
+        }
+        near(grams(json!({"vent": true}))[0], 9.349 + 0.679, 1e-3);
+        // Sand heavier than aluminum: the core sinks.
+        let l = lifts(12063.72, 12063.72, 3.0);
+        assert_eq!(l.map(|x| x.2), [-8.0, 48.0, 61.0]);
+        assert!(lifts_said(&l).starts_with("8 g down in aluminum (it sinks), 48 g in iron"), "{}", lifts_said(&l));
+        let blind = find_hole(&reply(json!({"through": false})), "Pipe", [8.0, 0.0, 30.0]).unwrap_err();
+        assert!(blind.contains("a print at one end only") && blind.contains("9 g in aluminum, 65 g in iron or steel, 77 g in brass or bronze"), "{blind}");
     }
 
     #[test]

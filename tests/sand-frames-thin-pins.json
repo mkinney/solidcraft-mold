@@ -1,0 +1,77 @@
+{
+  "entry": "sand-frames",
+  "design": "block.sc",
+  "params": {
+    "align": "pins",
+    "pin_diameter": 8,
+    "play": 0.3
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "inside_mm": [
+          133.35,
+          127.0
+        ],
+        "pins": {
+          "bodies": [
+            "Frame pin 8 mm",
+            "Frame pin 5.333 mm"
+          ],
+          "diameters_mm": [
+            8.0,
+            5.333
+          ],
+          "length_mm": 99.6,
+          "round_hole_mm": 8.6,
+          "slot_mm": [
+            11.933,
+            5.933
+          ]
+        },
+        "checked": {
+          "open": [
+            "Drag top opening",
+            "Drag bottom opening",
+            "Drag sand groove 1",
+            "Drag sand groove 2",
+            "Drag pin hole below the round pin hole",
+            "Drag pin hole below the pin slot",
+            "Cope top opening",
+            "Cope bottom opening",
+            "Cope sand groove 1",
+            "Cope sand groove 2",
+            "Cope round pin hole",
+            "Cope pin slot"
+          ],
+          "overlap": false
+        }
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 6000.0
+        },
+        {
+          "name": "Drag",
+          "volume_mm3": 1110017.468
+        },
+        {
+          "name": "Cope",
+          "volume_mm3": 1107281.001
+        },
+        {
+          "name": "Frame pin 8 mm",
+          "volume_mm3": 5006.442
+        },
+        {
+          "name": "Frame pin 5.333 mm",
+          "volume_mm3": 2225.085
+        }
+      ]
+    }
+  }
+}

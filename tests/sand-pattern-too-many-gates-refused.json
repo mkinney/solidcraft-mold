@@ -1,0 +1,18 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle",
+    "gate_thickness": 3,
+    "gates": 3
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "3 gates of 16.9 mm do not fit side by side"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "entry": "sand-frames",
+  "design": "plaque.sc",
+  "params": {
+    "align": "pins",
+    "screw_holes": true
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "pins take the locks' place: turn the screw holes off"
+  }
+}

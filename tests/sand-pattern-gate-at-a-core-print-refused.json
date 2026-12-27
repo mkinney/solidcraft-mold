@@ -1,0 +1,16 @@
+{
+  "entry": "sand-pattern",
+  "design": "bored-block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "would close the gate, so the part would not fill. On which side: choose Left (-X) or Right (+X)"
+  }
+}

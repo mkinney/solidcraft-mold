@@ -1,0 +1,14 @@
+{
+  "entry": "sand-pattern",
+  "design": "plate-with-two-bosses.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "align": "pins",
+    "board_thickness": 40.8
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "their pins would hold only 9 mm: use a board of at most 39.8 mm"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "entry": "sand-frames",
+  "design": "plaque.sc",
+  "params": {
+    "align": "pins",
+    "pin_diameter": 30
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "use at most 25.084 mm"
+  }
+}

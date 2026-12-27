@@ -1,0 +1,19 @@
+{
+  "entry": "sand-pattern",
+  "design": "bored-block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "basin": false,
+    "sprue_top": 40,
+    "gate_length": 10,
+    "gate_side": "left",
+    "parting": "middle"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "mm of sand would be left between the sprue and the pattern"
+  }
+}

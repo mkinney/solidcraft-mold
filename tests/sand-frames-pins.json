@@ -1,0 +1,81 @@
+{
+  "entry": "sand-frames",
+  "design": "plaque.sc",
+  "params": {
+    "align": "pins"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "inside_mm": [
+          279.4,
+          279.4
+        ],
+        "pins": {
+          "bodies": [
+            "Frame pin 12 mm",
+            "Frame pin 8 mm"
+          ],
+          "diameters_mm": [
+            12.0,
+            8.0
+          ],
+          "length_mm": 99.6,
+          "round_hole_mm": 13.016,
+          "slot_mm": [
+            15.016,
+            9.016
+          ]
+        },
+        "sand_ready": {
+          "allowance_percent": 10.0,
+          "kg": 23.4,
+          "liters_rammed": 14.6
+        },
+        "checked": {
+          "open": [
+            "Drag top opening",
+            "Drag bottom opening",
+            "Drag sand groove 1",
+            "Drag sand groove 2",
+            "Drag pin hole below the round pin hole",
+            "Drag pin hole below the pin slot",
+            "Cope top opening",
+            "Cope bottom opening",
+            "Cope sand groove 1",
+            "Cope sand groove 2",
+            "Cope round pin hole",
+            "Cope pin slot"
+          ],
+          "overlap": false
+        },
+        "host_calls": 43
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Plaque",
+          "volume_mm3": 802966.136
+        },
+        {
+          "name": "Drag",
+          "volume_mm3": 2068147.016
+        },
+        {
+          "name": "Cope",
+          "volume_mm3": 2062931.822
+        },
+        {
+          "name": "Frame pin 12 mm",
+          "volume_mm3": 11264.495
+        },
+        {
+          "name": "Frame pin 8 mm",
+          "volume_mm3": 5006.442
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "entry": "injection-mold",
+  "design": "insert-rules-block.sc",
+  "params": {"body": ["Block round a disc"], "insert": ["Disc"]},
+  "expect": {"reply": {"result": {"shrink_percent": 0.0, "insert": {"round": true, "diameter_mm": 16}}}}
+}

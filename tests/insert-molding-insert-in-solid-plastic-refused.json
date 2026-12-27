@@ -1,0 +1,6 @@
+{
+  "entry": "injection-mold",
+  "design": "insert-rules-block.sc",
+  "params": {"body": ["Plain block"], "insert": ["Pin through solid"]},
+  "expect": {"error": "invalid_input", "message": "lies inside `Plain block`'s solid plastic (360 mm³ of it)"}
+}

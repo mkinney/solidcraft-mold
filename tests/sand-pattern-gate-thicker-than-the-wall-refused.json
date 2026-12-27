@@ -1,0 +1,17 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle",
+    "gate_width": 5
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "only 5.065 mm high where the gate meets it: use a gate at most 4.9 mm thick"
+  }
+}

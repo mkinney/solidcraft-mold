@@ -1,0 +1,6 @@
+{
+  "entry": "injection-mold",
+  "design": "insert-rules-block.sc",
+  "params": {"body": ["Block round a disc"], "insert": ["Disc"], "gate": "direct"},
+  "expect": {"error": "invalid_input", "message": "the direct sprue would come down on `Disc`'s metal"}
+}

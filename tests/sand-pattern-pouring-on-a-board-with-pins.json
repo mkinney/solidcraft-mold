@@ -1,0 +1,116 @@
+{
+  "entry": "sand-pattern",
+  "design": "ball.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "align": "pins",
+    "gate_side": "left",
+    "gates": 1
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board",
+          "Sprue and basin pattern",
+          "Feeder pattern"
+        ],
+        "parting_z": 20.0,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 15.0,
+          "inside_mm": [
+            184.15,
+            228.6
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 51.0,
+          "sand_below_mm": 51.0,
+          "sand_left_mm": {
+            "above": 73.705,
+            "below": 73.705,
+            "side": 50.9
+          },
+          "sand_side_mm": 50.8
+        },
+        "vent_here": [],
+        "pouring": {
+          "basin": {
+            "depth_mm": 30.0,
+            "ridge_mm": 7.5,
+            "width_mm": 32.0
+          },
+          "feeder": {
+            "at": [
+              4.525,
+              5.475,
+              35.165
+            ],
+            "diameter_mm": 45.482,
+            "peg": true,
+            "place_is_thick_mm": 30.321,
+            "touches_mm": 14.0
+          },
+          "gates": {
+            "count": 1,
+            "section_mm2": 151.172,
+            "thickness_mm": 6.0,
+            "width_mm": 25.3
+          },
+          "metal_height_mm": 88.9,
+          "runner": {
+            "depth_mm": 12.0,
+            "past_the_last_gate_mm": 25.0,
+            "section_mm2": 151.086,
+            "width_mm": 12.8
+          },
+          "sprue": {
+            "at": [
+              -36.595,
+              -40.65
+            ],
+            "foot_mm": 8.0,
+            "foot_mm2": 50.265,
+            "top_mm": 13.0
+          }
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": null,
+          "locks_in_the_sand": false
+        },
+        "host_calls": 86
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "bodies": [
+        {
+          "name": "Ball",
+          "volume_mm3": 14137.167
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 23756.231
+        },
+        {
+          "name": "Sprue and basin pattern",
+          "volume_mm3": 52016.98
+        },
+        {
+          "name": "Feeder pattern",
+          "volume_mm3": 108992.271
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 1544089.817
+        }
+      ]
+    }
+  }
+}

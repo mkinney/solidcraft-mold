@@ -236,9 +236,11 @@ The mesh can be in a component, turned or moved any way, and that component can 
   where it goes, and the plastic is molded round it. The mold seats the insert, closes on its bare
   faces and fills its holes, so plastic stays out of a thread; the shot leaves the metal out. It
   parts flat, with one cavity, and applies no shrink allowance (the plastic cannot shrink freely
-  onto the metal, and grown pins would no longer fit the insert's holes). An insert closed inside
-  the plastic, which nothing would hold, or one that does not touch the part, is refused. For a
-  round insert it checks the boss round it (at least 1.5 times its diameter) and the plastic
+  onto the metal, and grown pins would no longer fit the insert's holes; the reply's shrink is 0). An
+  insert closed inside the plastic, which nothing would hold, one that does not touch the part, one
+  drawn inside the part's solid plastic with no pocket for it, and a direct sprue that would come
+  down on the metal are refused. For a round insert (its outline as wide both ways and filling
+  its circle, not a square) it checks the boss round it (at least 1.5 times its diameter) and the plastic
   under it (at least a sixth), from DuPont's design guide; no limits are claimed for other shapes.
 - **Overmolding**: the same, with **The insert is: Plastic**: the insert is a plastic part
   molded before (the first shot, the substrate) and the part is the second plastic molded onto
@@ -716,6 +718,11 @@ top and bottom, sized round the pattern or part. Up is +Z.
 - **Locks** on the two ends: a long block on the cope drops between two blocks on the drag. One
   lock is off center and narrower than the other, so the cope does not close turned end for end.
   The locks do not stop a quarter turn: match the letters. **Screw holes** through them, if you like.
+- Or **two round pins** in place of the locks: tight in the drag, a round hole and a slot in the cope. The
+  slot takes up what the pins' distance is off, so any cope and any pattern board fits any drag. Two pins of
+  12 mm and a hole and a slot are one founder's practice ([pins](https://youtu.be/cX2u6S5qV3Q?t=52),
+  [slot](https://youtu.be/TEcmhvR2tOE?t=1376)); the second pin is thinner, our choice, so the cope does not
+  close turned end for end.
 - The frames are marked **C** and **D**: keep both letters on the same side. The result
   gives the **cut list** and how much **sand** to have ready, 10% spare included.
 - The frames hold only the sand. **Metal must never touch wood**, so keep enough sand on every
@@ -753,6 +760,9 @@ the hole.
   before you open the box.
 - The result gives the core's volume and its **length to diameter** between the prints. A long thin
   core can bend or break. The tool has no limit to check this against.
+- **How hard the metal lifts the core**, in grams, for aluminum, iron or steel, and brass or bronze: the metal
+  it pushes aside between its prints, less its own sand. Only the sand over the prints holds it down. A core
+  held at one end only tips up; the tool makes a print at both ends, and refuses a blind hole.
 - **Core hardening**, with CO2 or dried in the air, says which sodium silicate to use: Type N or plain
   water glass generally does not set with CO2. The result gives the **amounts to weigh** for aluminum
   and for brass or bronze, 10% spare included, from the core's volume and your **packed sand density**
@@ -783,15 +793,39 @@ metal. Up is +Z, and the pattern is drawn out of the sand along Z.
 - **The sand you ask for is what is left** round the finished pattern, on all six sides. The pattern is larger
   than the part, so the job sheet gives slightly larger numbers to type in Sand frames.
 - **Two loose halves**, with two dowels of different sizes as far apart as they go (page 341), so they close
-  one way only, with at least 2 mm of pattern round each hole (our choice). Or **both halves on a board** that lies between the Sand frames. The frames have locks and
-  no pins, so the board has a notch for each lock. The board's size comes from the frames' own numbers.
+  one way only, with at least 2 mm of pattern round each hole (our choice). Or **both halves on a board** that lies between the Sand frames.
+  The board has a notch for each of the frames' locks, or, for frames with **two pins**, one round hole and one
+  slot. The board's size comes from the frames' own numbers. Pins do not stop a board that lies wrong side up,
+  so this one has a **D** cut in its drag side: that side goes to the drag.
 - The result has a **job sheet**: what to print or mill, how to set Sand frames and Sand core, the sand to
-  have ready, the steps in order, and the warnings.
+  have ready, the steps in order (vents, a trial closing, blow out, look down the sprue, close), where thin
+  sand between two faces needs a vent, and the warnings.
 
-The pages are those of the US Navy course *Patternmaker 3 & 2*, NAVTRA 10578-C (1973). **Not made:**
-sprue, runner, gates, risers and vents. No rule for a small part was found for them, so they are cut in the
-sand by hand; the result names a place that is much thicker than the rest, which may need a riser. It gives
-no pouring temperature. **Nobody has cast from one of these patterns yet.**
+**Pouring patterns, for small aluminum parts in green sand only.** Each is a choice, off by default, and each
+size is a starting value to change. For another metal, or a part above 2 kg, the tool says that it has no
+numbers. "One founder" is one person's public videos, with no second source; "manual" is the US Navy *Foundry
+Manual*, NAVSHIPS 250-0334 (1958), [this part of it](https://legacy.maritime.org/doc/foundry/part2.php).
+
+![A ball's pattern on a board for frames with two pins: the sprue under its basin and the feeder stand on it, the gate leads to the runner on the other side](docs/sand-pouring.png)
+
+| Pattern | Starting value | Source |
+|---|---|---|
+| **Sprue**, a loose piece, thin end down | 8 mm at the foot, 13 mm at the top | [one founder](https://youtu.be/m6W71s-cd_0?t=248); thinner toward the casting: manual, page 95 |
+| **Basin** on the sprue, with a low ridge before it | 32 mm wide, 30 mm deep, ridge 7.5 mm above the floor | [one founder](https://youtu.be/m6W71s-cd_0?t=504); its length is our choice |
+| **Runner** in the drag, below the gates and past the last one | 3 times the sprue foot's cross-section | below and past: [one founder](https://youtu.be/99n1fDkBEPw?t=279); 1:3:3: manual, page 96; 12 mm deep, 25 mm past: our choice |
+| **Gates** in the cope, 0 to 4, on the side you pick | together 3 times the sprue foot's | manual, page 96; 6 mm thick, 20 mm long: our choice |
+| **Feeder** on the thickest place, a loose piece | 1 1/2 times as wide as the place is thick | [place](https://youtu.be/XrIK-8stoiE?t=1084): one founder; width: manual, page 101. The result says when it is lower than 1 1/2 times its width (page 100) |
+
+Runner and gates need the board, which holds them in place. A side where a gate would meet a **core print** is
+refused, because the core would close the gate; the tool names the sides that work. A gate that is only
+partly in front of a wall also fills the recess beside it: the result says where, how much metal that is, and which
+sides are free of it. Leave more sand round them: the job sheet gives the
+sand to set in Sand frames, with a hidden body, *Part for Sand frames*, that is as wide as all of it.
+
+The other pages are those of the US Navy course *Patternmaker 3 & 2*, NAVTRA 10578-C (1973). **Not made:**
+vents, and for other metals and larger parts sprue, runner, gates and risers: cut them in the sand by hand.
+The result names a place that is much thicker than the rest, which may need a riser. The tool computes no flow
+and no filling time, and gives no pouring temperature. **Nobody has cast from one of these patterns yet.**
 
 ## Shell mold
 
@@ -928,7 +962,7 @@ with the settings and the numbers to expect.
   roughly. Check the undercut report.
 - The sand frames are for wood: they are not checked against a 3D printer's size. The sand is not
   made as a body, so **Pour & Vents** has nothing to cut there: the sprue, gates, risers and vents
-  are yours to make in the sand.
+  are yours to make in the sand, or, for a small aluminum part, with Sand pattern's pouring patterns.
 - A sand core is for one straight round through hole a run, ending on flat faces square to it.
   Blind, stepped, chamfered or slanted holes are refused, and so are core prints that would run
   into the part, and a part that sticks into the hole. A side hole or groove inside the hole is not
@@ -950,6 +984,9 @@ with the settings and the numbers to expect.
 - A sand pattern can't have a **pocket that opens at the split**, as in a pan or a cover split at its rim: its
   sand would have to hang from the other half, and the tool refuses that. A pocket that opens away from the
   split works, if the outside walls do not get wider toward its mouth.
+- A sand pattern makes no **odd-side block** (a bed that holds a part whose parting is not flat while the drag
+  is rammed): the pattern itself splits flat only. It needs a parting surface that follows the part, both
+  halves split and given draft along it, and only then a block cut to that surface.
 - The shot numbers are estimates: the clamp force uses the pressure you give, not a flow
   simulation.
 - Only the casting mold and the silicone mold make a mesh into a solid. For the other tools, run

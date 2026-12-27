@@ -1,0 +1,19 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true,
+    "parting": "middle",
+    "gate_thickness": 3,
+    "gate_width": 5,
+    "basin_depth": 80
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "only 16.4 mm of sprue under the basin: make the basin at most 76.4 mm deep"
+  }
+}

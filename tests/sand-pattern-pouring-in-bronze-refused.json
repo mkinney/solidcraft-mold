@@ -1,0 +1,15 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "metal": "bronze",
+    "form": "board",
+    "sprue": true,
+    "runner": true,
+    "feeder": true
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "only for small aluminum parts in green sand, and none for another metal"
+  }
+}

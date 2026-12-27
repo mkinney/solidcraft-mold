@@ -1,0 +1,116 @@
+{
+  "entry": "sand-pattern",
+  "design": "ball.sc",
+  "params": {
+    "metal": "aluminum",
+    "sprue": true,
+    "feeder": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Drag pattern",
+          "Cope pattern",
+          "Dowel 6 mm",
+          "Dowel 4 mm",
+          "Sprue and basin pattern",
+          "Feeder pattern"
+        ],
+        "parting_z": 20.0,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 15.0,
+          "inside_mm": [
+            222.25,
+            184.15
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 51.0,
+          "sand_below_mm": 51.0,
+          "sand_left_mm": {
+            "above": 73.705,
+            "below": 73.705,
+            "side": 50.894
+          },
+          "sand_side_mm": 50.8
+        },
+        "vent_here": [],
+        "pouring": {
+          "basin": {
+            "depth_mm": 30.0,
+            "ridge_mm": 7.5,
+            "width_mm": 32.0
+          },
+          "feeder": {
+            "at": [
+              4.525,
+              5.475,
+              35.165
+            ],
+            "diameter_mm": 45.482,
+            "peg": true,
+            "place_is_thick_mm": 30.321,
+            "touches_mm": 14.0
+          },
+          "gates": null,
+          "metal_height_mm": 88.9,
+          "runner": null,
+          "sprue": {
+            "at": [
+              -42.0,
+              -36.595
+            ],
+            "foot_mm": 8.0,
+            "foot_mm2": 50.265,
+            "top_mm": 13.0
+          }
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": null,
+          "locks_in_the_sand": false
+        },
+        "host_calls": 78
+      }
+    },
+    "model": {
+      "body_count": 8,
+      "bodies": [
+        {
+          "name": "Ball",
+          "volume_mm3": 14137.167
+        },
+        {
+          "name": "Cope pattern",
+          "volume_mm3": 7038.805
+        },
+        {
+          "name": "Drag pattern",
+          "volume_mm3": 7074.144
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 22848.578
+        },
+        {
+          "name": "Sprue and basin pattern",
+          "volume_mm3": 51966.714
+        },
+        {
+          "name": "Feeder pattern",
+          "volume_mm3": 108992.271
+        },
+        {
+          "name": "Dowel 6 mm",
+          "volume_mm3": 311.01767
+        },
+        {
+          "name": "Dowel 4 mm",
+          "volume_mm3": 138.23008
+        }
+      ]
+    }
+  }
+}

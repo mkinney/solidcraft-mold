@@ -1,0 +1,12 @@
+{
+  "entry": "sand-pattern",
+  "design": "block.sc",
+  "params": {
+    "metal": "aluminum",
+    "runner": true
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "choose Both halves on a board, or turn it off"
+  }
+}

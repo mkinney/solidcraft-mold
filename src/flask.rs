@@ -6,6 +6,11 @@
 //! off center alone is not enough, because equal tongues swap slots when the turned cope is slid
 //! over by the offset. Nothing stops a quarter turn: the letters C and D on the front boards tell.
 //!
+//! As a choice, two round pins take the locks' place ([`Pins`]): a block on each end of both frames, the
+//! pins tight in the drag's, a round hole in the cope's on the -X end and a slot along X on the +X end. The
+//! slot takes up what the pins' distance is off, so any cope and any pattern board fits any drag. The pin in
+//! the slot is thinner, so the cope does not close turned end for end.
+//!
 //! The sizes are worked out from numbers alone ([`layout`]), and so are the boxes the frames are
 //! made of ([`Layout::boxes`]), their volumes and the cut list; [`make`] builds them, then reads
 //! the bodies back (volume, overlap, openings) before it reports anything.
@@ -48,16 +53,25 @@ const NARROW_TONGUE: f64 = 2.0 / 3.0;
 /// off. Our choice.
 const SAND_ALLOWANCE: f64 = 10.0;
 
+/// The thinner pin's diameter over the thicker one's, how far a pin can be off along the slot each way (mm),
+/// and the least wood round a hole (mm). Our choices.
+const THIN_PIN: f64 = 2.0 / 3.0;
+const SLOT_ROOM: f64 = 3.0;
+const PIN_WOOD: f64 = 6.0;
+/// How much shorter than its two holes a pin is at each end (mm). Our choice.
+const PIN_SHORT: f64 = 1.0;
+
 /// The marks (C and D) on the front (-Y) board: height, width, stroke and depth. Our choice.
 const MARK_HEIGHT: f64 = INCH;
 const MARK_WIDTH: f64 = 0.7 * INCH;
 const MARK_STROKE: f64 = 0.2 * INCH;
-const MARK_DEPTH: f64 = 0.1 * THICKNESS;
+pub const MARK_DEPTH: f64 = 0.1 * THICKNESS;
 
 const GRID: usize = 32;
 const MAX_GROOVES: u64 = 6;
 const COPE_COLOUR: &str = "#d9b27c";
 const DRAG_COLOUR: &str = "#a9793f";
+const PIN_COLOUR: &str = "#8a8f98";
 
 /// A setting that can't work: its field, and the reason with the fix.
 type Refusal = (&'static str, String);
@@ -74,6 +88,8 @@ pub struct Sizes {
     pub block_height: f64,
     pub play: f64,
     pub screw: Option<f64>,
+    /// The thicker pin's diameter, when pins take the locks' place.
+    pub pin: Option<f64>,
 }
 
 impl Sizes {
@@ -84,6 +100,12 @@ impl Sizes {
         LOCK_OFFSET.min(NARROW_TONGUE * self.block_width)
     }
 
+    /// How far what lines the frames up reaches into each frame from where they meet: a pin is shorter than its
+    /// holes.
+    pub fn reach(&self) -> f64 {
+        self.block_height - if self.pin.is_some() { PIN_SHORT } else { 0.0 }
+    }
+
     fn wide_tongue(&self) -> f64 {
         WIDE_TONGUE * self.block_width
     }
@@ -91,6 +113,16 @@ impl Sizes {
     fn narrow_tongue(&self) -> f64 {
         NARROW_TONGUE * self.block_width
     }
+}
+
+/// The two pins, the thick one on the -X end first, and what they go into above the drag.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pins {
+    pub at: [[f64; 2]; 2],
+    pub diameter: [f64; 2],
+    /// The round hole's diameter, and the slot's length (X) and width (Y).
+    pub hole: f64,
+    pub slot: [f64; 2],
 }
 
 #[derive(Clone, Debug)]
@@ -115,6 +147,14 @@ impl Options {
             "height" => Parting::Height(num(p, "parting_height", 10.0)),
             other => return Err(invalid("parting", format!("`{other}` is not widest, middle or height"))),
         };
+        let pin = match p.get("align").and_then(Value::as_str).unwrap_or("locks") {
+            "locks" => None,
+            "pins" => Some(within(p, "pin_diameter", 12.0, 5.0, 30.0)?),
+            other => return Err(invalid("align", format!("`{other}` is not locks or pins"))),
+        };
+        if pin.is_some() && flag(p, "screw_holes", false) {
+            return Err(invalid("screw_holes", "the screws go through the locks, and pins take the locks' place: turn the screw holes off, and clamp or weight the frames"));
+        }
         Ok(Options {
             body: host::picked_bodies(p, "body")?,
             parting,
@@ -129,6 +169,7 @@ impl Options {
                 block_height: within(p, "block_height", 50.8, 10.0, 300.0)?,
                 play: within(p, "play", 0.508, 0.1, 3.0)?,
                 screw: if flag(p, "screw_holes", false) { Some(positive(p, "screw_hole_diameter", 4.5)?) } else { None },
+                pin,
             },
             density: within(p, "sand_density", 1.6, 0.5, 5.0)?,
         })
@@ -246,11 +287,26 @@ pub fn layout(s: Sizes, min: [f64; 3], max: [f64; 3], parting: f64) -> Result<La
     if s.block_height > lowest + ROUND_UP_TOLERANCE {
         return Err(("block_height", format!("the lock blocks are higher than the lowest frame: make them at most {} mm high", r(lowest))));
     }
+    if let Some(d) = s.pin {
+        // The blocks stick out by two boards. Along X the slot is the longest, across them the round hole the widest.
+        let (out, room) = (2.0 * THICKNESS, 2.0 * (s.play + PIN_WOOD));
+        let most = (s.block_width - room).min(out - room).min((out - room - 2.0 * SLOT_ROOM) / THIN_PIN);
+        if d > most + ROUND_UP_TOLERANCE {
+            return Err(("pin_diameter", format!("a {} mm pin leaves less than {PIN_WOOD} mm of wood round its hole or slot, in a block {} x {} mm: use at most {} mm", r(d), r(out), r(s.block_width), at_most(most))));
+        }
+        // Turned end for end, the thick pin must not go into the slot.
+        let loose = d * (1.0 - THIN_PIN) / 2.0 - 0.1;
+        if s.play > loose + ROUND_UP_TOLERANCE {
+            return Err(("play", format!("with so much play the {} mm pin would also go into the slot for the thinner one, and the cope would close turned end for end: use at most {} mm", r(d), at_most(loose))));
+        }
+    }
     // Each piece is cut from its own frame's board: the blocks from the drag's, the tongues from
-    // the cope's.
-    let (from_drag, from_cope) = (drag.1, cope.1 / WIDE_TONGUE);
+    // the cope's. With pins, both frames have blocks.
+    let (from_drag, from_cope) = (drag.1, if s.pin.is_some() { cope.1 } else { cope.1 / WIDE_TONGUE });
     if s.block_width > from_drag.min(from_cope) + ROUND_UP_TOLERANCE {
-        return Err(("block_width", if from_drag < from_cope {
+        return Err(("block_width", if s.pin.is_some() {
+            format!("the pin blocks are wider than the lowest frame's board, which they are cut from: make them at most {} mm wide", at_most(from_drag.min(from_cope)))
+        } else if from_drag < from_cope {
             format!("the lock blocks are wider than the drag's board, which they are cut from: make them at most {} mm wide", at_most(from_drag))
         } else {
             format!("the cope's wide tongue, a third wider than the lock blocks, is wider than the cope's board, which it is cut from: make the blocks at most {} mm wide", at_most(from_cope))
@@ -266,7 +322,7 @@ pub fn layout(s: Sizes, min: [f64; 3], max: [f64; 3], parting: f64) -> Result<La
     // Both locks have to fit on the end boards, which are as long as the inside is wide.
     let wanted = round_up(max[1] - min[1] + 2.0 * s.side, LENGTH_STEP);
     let reach = (s.wide_tongue() / 2.0).max(s.lock_offset() + s.narrow_tongue() / 2.0);
-    let locks = round_up(2.0 * (reach + s.play + s.block_width), LENGTH_STEP);
+    let locks = round_up(if s.pin.is_some() { s.block_width } else { 2.0 * (reach + s.play + s.block_width) }, LENGTH_STEP);
     Ok(Layout {
         s,
         centre: [(min[0] + max[0]) / 2.0, (min[1] + max[1]) / 2.0],
@@ -293,6 +349,8 @@ pub struct Fit {
     pub outer: [f64; 2],
     /// The cope's two tongues where they pass the parting: lower and upper corner in X and Y.
     pub tongues: [([f64; 2], [f64; 2]); 2],
+    /// The pins, when they take the tongues' place.
+    pub pins: Option<Pins>,
     /// The boards of the drag and the cope, and how high they are.
     pub boards: [&'static str; 2],
     pub heights: [f64; 2],
@@ -305,8 +363,9 @@ impl Layout {
         Fit {
             centre: self.centre,
             inside: self.inside,
-            outer: [self.inside[0] / 2.0 + 2.0 * THICKNESS, self.inside[1] / 2.0 + THICKNESS],
+            outer: [self.inside[0] / 2.0 + if self.s.pin.is_some() { 3.0 } else { 2.0 } * THICKNESS, self.inside[1] / 2.0 + THICKNESS],
             tongues: self.locks().map(|l| ([l.x.0, l.y - l.tongue / 2.0], [l.x.1, l.y + l.tongue / 2.0])),
+            pins: self.pins(),
             boards: [self.drag.0, self.cope.0],
             heights: [self.drag.1, self.cope.1],
             ready: self.sand(pattern) * (1.0 + SAND_ALLOWANCE / 100.0) / 1e6,
@@ -337,6 +396,27 @@ impl Layout {
         ]
     }
 
+    /// The pins, on the frames' middle line along X, in the middle of their blocks.
+    fn pins(&self) -> Option<Pins> {
+        let d = self.s.pin?;
+        let ([cx, cy], out, thin) = (self.centre, self.inside[0] / 2.0 + 2.0 * THICKNESS, d * THIN_PIN);
+        let wide = thin + 2.0 * self.s.play;
+        Some(Pins { at: [[cx - out, cy], [cx + out, cy]], diameter: [d, thin], hole: d + 2.0 * self.s.play, slot: [wide + 2.0 * SLOT_ROOM, wide] })
+    }
+
+    /// The pins' lower end and length.
+    fn pin_reach(&self) -> (f64, f64) {
+        (self.parting - self.s.reach(), 2.0 * self.s.reach())
+    }
+
+    /// The pins' round holes: the frame, the middle, the height each starts at and its diameter. Each goes
+    /// right through its block, and 1 mm past it both ways.
+    fn pin_holes(&self) -> Vec<(Half, [f64; 2], f64, f64)> {
+        let Some(p) = self.pins() else { return Vec::new() };
+        let low = self.parting - self.s.block_height - 1.0;
+        vec![(Half::Drag, p.at[0], low, p.diameter[0]), (Half::Drag, p.at[1], low, p.diameter[1]), (Half::Cope, p.at[0], self.parting - 1.0, p.hole)]
+    }
+
     /// A box centred on the frames, `grow` bigger than the inside on each side.
     fn ring(&self, half: Half, op: Op, grow: f64, z: (f64, f64)) -> Piece {
         let [cx, cy] = self.centre;
@@ -356,7 +436,17 @@ impl Layout {
                 all.push(self.ring(half, Op::Cut, s.groove_depth, (z0 + h - s.groove_width / 2.0, z0 + h + s.groove_width / 2.0)));
             }
         }
-        for Lock { x, y, tongue } in self.locks() {
+        if let Some(p) = self.pins() {
+            let h = s.block_height;
+            for (half, z) in [(Half::Drag, (self.parting - h, self.parting)), (Half::Cope, (self.parting, self.parting + h))] {
+                for [x, y] in p.at {
+                    all.push(Piece { half, op: Op::Join, min: [x - THICKNESS, y - s.block_width / 2.0, z.0], max: [x + THICKNESS, y + s.block_width / 2.0, z.1] });
+                }
+            }
+            let ([x, y], [long, wide]) = (p.at[1], p.slot);
+            all.push(Piece { half: Half::Cope, op: Op::Cut, min: [x - long / 2.0, y - wide / 2.0, self.parting - 1.0], max: [x + long / 2.0, y + wide / 2.0, self.parting + h + 1.0] });
+        }
+        for Lock { x, y, tongue } in self.locks().into_iter().filter(|_| s.pin.is_none()) {
             let mut join = |half, y0: f64, width: f64, z1: f64| {
                 all.push(Piece { half, op: Op::Join, min: [x.0, y0, self.parting - s.block_height], max: [x.1, y0 + width, z1] });
             };
@@ -376,6 +466,12 @@ impl Layout {
 
     /// What the locks stop, and what they don't.
     fn lock_note(&self) -> String {
+        if let Some(p) = self.pins() {
+            return format!(
+                "two round pins, tight in the drag's blocks: {} in a round hole of the cope, and {} in a slot along the frames' length. The slot takes up what the pins' distance is off, so any cope and any pattern board of these sizes fits any drag. Each pin is {} long. The pin in the slot is thinner, so the cope does not close turned end for end. Pins do not tell a quarter turn: keep the C and the D on the same side. One founder's practice: a hole and a slot (https://youtu.be/TEcmhvR2tOE?t=1376) and 12 mm pins (https://youtu.be/cX2u6S5qV3Q?t=52). The thinner pin and the slot's length are our choice",
+                length(p.diameter[0]), length(p.diameter[1]), length(self.pin_reach().1)
+            );
+        }
         format!("the lock on the +X end is {} off center and its tongue is narrower ({}, the other {}), so the cope does not close turned end for end. The locks do not stop a quarter turn: keep the C and the D on the same side", length(self.s.lock_offset()), length(self.s.narrow_tongue()), length(self.s.wide_tongue()))
     }
 
@@ -398,6 +494,12 @@ impl Layout {
         let [x, y] = self.inside;
         let s = &self.s;
         let boards = ((x + 2.0 * THICKNESS) * (y + 2.0 * THICKNESS) - x * y) * self.height(half);
+        if let Some(p) = self.pins() {
+            // Two blocks each, two boards thick; the drag's holes are the pins' own.
+            let round = |d: f64| PI / 4.0 * d * d;
+            let open = if half == Half::Drag { round(p.diameter[0]) + round(p.diameter[1]) } else { round(p.hole) + p.slot[0] * p.slot[1] };
+            return boards - self.groove_volume() + (4.0 * THICKNESS * s.block_width - open) * s.block_height - mark_area(half) * MARK_DEPTH;
+        }
         // The same wood in both: four blocks, or two tongues, two blocks wide together and twice
         // as long.
         let locks = 4.0 * THICKNESS * s.block_width * s.block_height;
@@ -414,15 +516,23 @@ impl Layout {
         let long = self.inside[0] + 2.0 * THICKNESS;
         let (w, h) = (self.s.block_width, self.s.block_height);
         let cut = |piece, count, (board, height): (&'static str, f64), length| Cut { piece, count, board, size: [THICKNESS, height, length] };
-        vec![
+        let mut all = vec![
             cut("drag side", 2, self.drag, long),
             cut("drag end", 2, self.drag, self.inside[1]),
             cut("cope side", 2, self.cope, long),
             cut("cope end", 2, self.cope, self.inside[1]),
+        ];
+        if self.s.pin.is_some() {
+            // Two boards glued face to face make a block.
+            all.extend([cut("drag pin block piece", 4, (self.drag.0, w), h), cut("cope pin block piece", 4, (self.cope.0, w), h)]);
+            return all;
+        }
+        all.extend([
             cut("drag lock block", 4, (self.drag.0, w), h),
             cut("wide cope lock tongue", 1, (self.cope.0, self.s.wide_tongue()), 2.0 * h),
             cut("narrow cope lock tongue", 1, (self.cope.0, self.s.narrow_tongue()), 2.0 * h),
-        ]
+        ]);
+        all
     }
 
     /// The places to read back from the finished bodies.
@@ -439,7 +549,16 @@ impl Layout {
                 probe(half, format!("sand groove {}", i + 1), [x, cy, z + g], true);
             }
         }
-        for (i, Lock { x, y, .. }) in self.locks().into_iter().enumerate() {
+        if let Some(p) = self.pins() {
+            let half = self.s.block_height / 2.0;
+            for ([x, y], what) in p.at.into_iter().zip(["round pin hole", "pin slot"]) {
+                probe(Half::Cope, what.into(), [x, y, self.parting + half], true);
+                // The wood beside it.
+                probe(Half::Cope, format!("block round the {what}"), [x, y + (p.hole + self.s.block_width) / 4.0, self.parting + half], false);
+                probe(Half::Drag, format!("pin hole below the {what}"), [x, y, self.parting - half], true);
+            }
+        }
+        for (i, Lock { x, y, .. }) in self.locks().into_iter().enumerate().filter(|_| self.s.pin.is_none()) {
             let at = [(x.0 + x.1) / 2.0, y, self.parting - 0.25 * self.s.block_height];
             probe(Half::Drag, format!("lock slot {}", i + 1), at, true);
             probe(Half::Cope, format!("lock tongue {}", i + 1), at, false);
@@ -461,6 +580,13 @@ fn mark(half: Half) -> Vec<([f64; 2], [f64; 2])> {
         strokes.push(([w - s, s / 2.0], [w, h - s / 2.0]));
     }
     strokes
+}
+
+/// The D for something flat that lies between the frames, seen from below, where the drag is: its strokes round
+/// `middle`, 25.4 mm along X and 17.8 along Y, and its area.
+pub fn drag_mark(middle: [f64; 2]) -> (Vec<([f64; 2], [f64; 2])>, f64) {
+    let at = |p: [f64; 2]| [middle[0] + p[1] - MARK_HEIGHT / 2.0, middle[1] + p[0] - MARK_WIDTH / 2.0];
+    (mark(Half::Drag).into_iter().map(|(a, b)| (at(a), at(b))).collect(), mark_area(Half::Drag))
 }
 
 /// The area of a frame's letter, its strokes' overlaps counted once.
@@ -535,13 +661,27 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             ports::cut_port(&[&cope], along_x, (y, z), x - THICKNESS / 2.0 - 1.0, x + THICKNESS / 2.0, d, false)?;
         }
     }
+    for (half, [x, y], z, d) in lay.pin_holes() {
+        run("solid.cylinder", json!({"diameter": d, "height": o.sizes.block_height + 2.0, "base": [x, y, z], "axis": "Z", "operation": "cut", "targets": [if half == Half::Drag { &drag } else { &cope }]}))?;
+    }
+    let mut pins: Vec<String> = Vec::new();
+    if let Some(p) = lay.pins() {
+        let (z, long) = lay.pin_reach();
+        for ([x, y], d) in p.at.into_iter().zip(p.diameter) {
+            let reply = run("solid.cylinder", json!({"diameter": d, "height": long, "base": [x, y, z], "axis": "Z", "body_name": format!("Frame pin {} mm", r(d))}))?;
+            pins.push(host::created(&reply, "solid.cylinder")?);
+        }
+    }
 
     step(0.8, "Checking the frames")?;
-    let (volumes, open) = read_back(&lay, &drag, &cope)?;
+    let (volumes, open) = read_back(&lay, &drag, &cope, &pins)?;
+    for pin in &pins {
+        host::colour(pin, PIN_COLOUR)?;
+    }
     host::colour(&drag, DRAG_COLOUR)?;
     host::colour(&cope, COPE_COLOUR)?;
     step(1.0, "Done")?;
-    host::reveal(&[&drag, &cope])?;
+    host::reveal(&[&drag, &cope].into_iter().chain(&pins).map(String::as_str).collect::<Vec<_>>())?;
 
     let cuts = lay.cut_list();
     let ready = lay.sand(part_volume) * (1.0 + SAND_ALLOWANCE / 100.0) / 1e6;
@@ -565,7 +705,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
     notes.push(lay.lock_note());
     if lay.widened {
-        notes.push(format!("the frames are {} wide inside, more than the sand you asked for, so that the locks fit on the end boards", length(lay.inside[1])));
+        notes.push(format!("the frames are {} wide inside, more than the sand you asked for, so that the {} fit on the end boards", length(lay.inside[1]), if pins.is_empty() { "locks" } else { "pin blocks" }));
     }
     let screw_under = o.sizes.screw.map(|_| 2.0 * THICKNESS - if o.sizes.grooves > 0 { o.sizes.groove_depth } else { 0.0 });
     if let Some(under) = screw_under {
@@ -574,7 +714,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     notes.push("the frames hold only the sand: metal must never touch wood, so keep enough sand on every side. The sand thicknesses are your settings, not a checked rule".into());
     notes.push("clamp or weight the frames before pouring, because they can lift, and stand the mold on fire bricks, not on plywood (from a user's own castings)".into());
 
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made {drag} and {cope} round {part}, {} x {} mm inside, the drag from {} and the cope from {} boards. Have about {} kg of sand ready ({} liters rammed; that includes {SAND_ALLOWANCE}% spare, our choice).",
             r(lay.inside[0]), r(lay.inside[1]), lay.drag.0, lay.cope.0, tenth_up(ready * o.density), tenth_up(ready)
@@ -590,13 +730,17 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "sand_ready": {"kg": tenth_up(ready * o.density), "liters_rammed": tenth_up(ready), "allowance_percent": SAND_ALLOWANCE},
         "checked": {"overlap": false, "open": open},
         "notes": notes,
-    }))
+    });
+    if let Some(p) = lay.pins() {
+        reply["pins"] = json!({"bodies": pins, "diameters_mm": p.diameter.map(r), "length_mm": r(lay.pin_reach().1), "round_hole_mm": r(p.hole), "slot_mm": p.slot.map(r)});
+    }
+    Ok(reply)
 }
 
 /// Reads the two frames back: each has the volume worked out for it, they share none, and every
 /// opening is open. Gives the volumes measured and the openings by name; anything else is an
 /// error, so a wrong frame is never reported as made.
-fn read_back(lay: &Layout, drag: &str, cope: &str) -> Result<([f64; 2], Vec<String>), PluginError> {
+fn read_back(lay: &Layout, drag: &str, cope: &str, pins: &[String]) -> Result<([f64; 2], Vec<String>), PluginError> {
     let wrong = |what: String| PluginError::Trap(format!("the frames did not come out right: {what}"));
     let halves = [(Half::Drag, drag), (Half::Cope, cope)];
     let m = run("inspect.measure", json!({"bodies": [drag, cope]}))?;
@@ -610,8 +754,11 @@ fn read_back(lay: &Layout, drag: &str, cope: &str) -> Result<([f64; 2], Vec<Stri
         }
         volumes[i] = made;
     }
-    let shared = run("inspect.interference", json!({"bodies": [drag, cope]}))?;
-    if shared["count"] != 0 || shared["unchecked"].as_array().is_none_or(|u| !u.is_empty()) {
+    let all: Vec<&str> = [drag, cope].into_iter().chain(pins.iter().map(String::as_str)).collect();
+    let shared = run("inspect.interference", json!({"bodies": all}))?;
+    // A pin fills its hole in the drag exactly: touching is not sharing.
+    let clear = shared["count"] == 0 || (!pins.is_empty() && shared["interferences"].as_array().is_some_and(|i| i.iter().all(|p| p["volume_mm3"].as_f64().is_some_and(|v| v < 0.01))));
+    if !clear || shared["unchecked"].as_array().is_none_or(|u| !u.is_empty()) {
         return Err(wrong(format!("`{drag}` and `{cope}` overlap, or could not be checked")));
     }
     let probes = lay.probes();
@@ -805,6 +952,36 @@ mod tests {
         let field = &entries[entries.find("Two blocks on each end of the drag").unwrap()..];
         let hint = &field[..field.find('"').unwrap()];
         assert!(!hint.contains("one way only") && hint.contains("C and D"), "{hint}");
+    }
+
+    /// Pins: the volumes by hand, the wood in the cut list, and a cope that does not close turned end for end.
+    #[test]
+    fn pins_take_the_locks_place() {
+        let with = |pin: f64, play: f64| Sizes { pin: Some(pin), play, ..sizes() };
+        let l = plaque(with(12.0, 0.5)).unwrap();
+        let p = l.pins().unwrap();
+        // In the middle of blocks two boards thick, past the 11 in inside and the end boards.
+        close(p.at[1][0] - p.at[0][0], (11.0 + 1.5 + 1.5) * INCH);
+        assert_eq!((p.diameter, p.hole, p.slot), ([12.0, 8.0], 13.0, [15.0, 9.0]));
+        // The default frames' boards and grooves, 117.75 in³, and two blocks of 1.5 x 1.5 x 2 in.
+        let wood = (117.75 + 9.0) * IN3;
+        close(l.volume(Half::Drag), wood - 0.5 * 0.075 * IN3 - PI / 4.0 * (144.0 + 64.0) * 50.8);
+        close(l.volume(Half::Cope), wood - 0.4 * 0.075 * IN3 - (PI / 4.0 * 169.0 + 135.0) * 50.8);
+        let blocks: f64 = l.cut_list()[4..].iter().map(|c| c.count as f64 * c.size.iter().product::<f64>()).sum();
+        close(blocks, 18.0 * IN3);
+        assert!(l.lock_note().contains("quarter turn") && !l.widened);
+        close(l.s.reach(), 49.8);
+        close(l.pin_reach().1, 2.0 * 49.8);
+        close(sizes().reach(), 50.8);
+        // Turned end for end the thick pin meets the slot, which is narrower.
+        assert!(p.diameter[0] > p.slot[1]);
+        let most = |r: Refusal| (r.0, r.1.split("at most ").nth(1).unwrap().split(' ').next().unwrap().parse::<f64>().unwrap());
+        let (field, d) = most(plaque(with(28.0, 0.5)).unwrap_err());
+        assert!(field == "pin_diameter" && plaque(with(d, 0.5)).is_ok(), "{field} {d}");
+        let (field, play) = most(plaque(with(12.0, 3.0)).unwrap_err());
+        assert!(field == "play" && plaque(with(12.0, play)).is_ok(), "{field} {play}");
+        assert!(Options::read(&json!({"align": "pins", "screw_holes": true})).is_err() && Options::read(&json!({"align": "glue"})).is_err());
+        assert_eq!(sizes().pin, None);
     }
 
     /// The size a refusal gives as the most has to be taken when the user types it in.

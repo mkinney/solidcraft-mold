@@ -307,6 +307,12 @@ pub fn hits(min: [f64; 3], max: [f64; 3], points: &[(f64, f64)], r: f64) -> bool
     points.iter().any(|&(u, v)| u > min[0] - r && u < max[0] + r && v > min[1] - r && v < max[1] + r)
 }
 
+/// Whether the part's runs fill more than half of `lo` to `hi` along their line.
+pub fn mostly_filled(runs: &[(f64, f64)], lo: f64, hi: f64) -> bool {
+    let filled: f64 = runs.iter().map(|&(a, b)| (b.min(hi) - a.max(lo)).max(0.0)).sum();
+    filled > (hi - lo) / 2.0
+}
+
 /// Whether a side action can pull along `way`: on a line along it, the part's runs (along the
 /// line, increasing) from where the block starts (`start`, the block's back face) out: the
 /// action is blocked if mold lies before any of the part's material, or between two pieces of
@@ -621,6 +627,13 @@ pub fn foot(path: ([f64; 3], [f64; 3]), way: Way, body: f64, around: &Around, be
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_line_mostly_in_the_wall_is_mostly_filled() {
+        assert!(mostly_filled(&[(17.73, 20.09)], 17.59, 20.1));
+        assert!(!mostly_filled(&[(-20.0, -17.5)], 17.59, 20.1));
+        assert!(!mostly_filled(&[(17.6, 18.5)], 17.59, 20.1));
+    }
 
     #[test]
     fn the_sprue_past_the_inserts_is_counted_below_the_seats() {

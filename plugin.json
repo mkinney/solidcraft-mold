@@ -3757,6 +3757,35 @@
               "maximum": 9.525,
               "unit": "mm"
             },
+            "align": {
+              "type": "string",
+              "title": "Frames line up by",
+              "description": "Locks: blocks on both ends that drop into each other. Pins: two round pins in the drag, one in a round hole and one in a slot of the cope, so any cope and pattern board fits any drag. The lock block sizes are then the pin blocks', and the play is the pins'.",
+              "default": "locks",
+              "oneOf": [
+                {
+                  "const": "locks",
+                  "title": "Wooden locks"
+                },
+                {
+                  "const": "pins",
+                  "title": "Two pins, a hole and a slot"
+                }
+              ]
+            },
+            "pin_diameter": {
+              "type": "number",
+              "title": "Thicker pin",
+              "description": "12 mm is one founder's practice. The pin in the slot is two thirds as thick, so the cope does not close turned end for end.",
+              "default": 12,
+              "minimum": 5,
+              "maximum": 30,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "align",
+                "eq": "pins"
+              }
+            },
             "block_width": {
               "type": "number",
               "title": "Lock block width",
@@ -4226,6 +4255,223 @@
                 "eq": true
               }
             },
+            "sprue": {
+              "type": "boolean",
+              "title": "Sprue",
+              "default": false,
+              "x-solidcraft-section": "Pouring (small aluminum parts)",
+              "description": "The hole you pour into, as a loose pattern. These pieces have numbers only for aluminum parts up to 2 kg in green sand. Nobody has cast with them yet."
+            },
+            "sprue_foot": {
+              "type": "number",
+              "title": "Sprue, across the foot",
+              "description": "One founder's practice for small aluminum parts.",
+              "default": 8,
+              "minimum": 4,
+              "maximum": 19.05,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "sprue_top": {
+              "type": "number",
+              "title": "Sprue, across the top",
+              "description": "One founder's practice for small aluminum parts.",
+              "default": 13,
+              "minimum": 5,
+              "maximum": 40,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "basin": {
+              "type": "boolean",
+              "title": "Basin beside the sprue",
+              "default": true,
+              "description": "A pool that you pour into, with a low ridge before the sprue. One piece with the sprue.",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "basin_width": {
+              "type": "number",
+              "title": "Basin width",
+              "description": "One founder's practice. The pool is as long as it is wide, our choice.",
+              "default": 32,
+              "minimum": 15,
+              "maximum": 100,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "basin_depth": {
+              "type": "number",
+              "title": "Basin depth",
+              "description": "One founder's practice.",
+              "default": 30,
+              "minimum": 10,
+              "maximum": 80,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "basin_ridge": {
+              "type": "number",
+              "title": "Ridge above the basin's floor",
+              "description": "Counted up from the floor, not down from the top. One founder's practice is 5 to 10 mm.",
+              "default": 7.5,
+              "minimum": 2,
+              "maximum": 40,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "sprue",
+                "eq": true
+              }
+            },
+            "runner": {
+              "type": "boolean",
+              "title": "Runner and gates",
+              "default": false,
+              "description": "The way from the sprue to the part: the runner in the drag, the gates above it in the cope. Only with both halves on a board."
+            },
+            "gate_side": {
+              "type": "string",
+              "title": "On which side",
+              "default": "front",
+              "description": "Choose a side that you machine later: the gates are sawn off there. The sprue stands on this side too. Not a side where a core comes out: the core would close the gate.",
+              "oneOf": [
+                {
+                  "const": "front",
+                  "title": "Front (-Y)"
+                },
+                {
+                  "const": "back",
+                  "title": "Back (+Y)"
+                },
+                {
+                  "const": "left",
+                  "title": "Left (-X)"
+                },
+                {
+                  "const": "right",
+                  "title": "Right (+X)"
+                }
+              ]
+            },
+            "runner_depth": {
+              "type": "number",
+              "title": "Runner depth",
+              "description": "Our choice.",
+              "default": 12,
+              "minimum": 4,
+              "maximum": 50,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "runner_width": {
+              "type": "number",
+              "title": "Runner width",
+              "description": "0: from the sprue's foot, three times its cross-section (US Navy Foundry Manual, 1958, page 96, for an aluminum plate).",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "runner_past": {
+              "type": "number",
+              "title": "Runner past the last gate",
+              "description": "That it goes on is one founder's practice; how far is our choice.",
+              "default": 25,
+              "minimum": 5,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "gates": {
+              "type": "integer",
+              "title": "Gates",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 4,
+              "description": "0: cut them in the sand by hand.",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "gate_thickness": {
+              "type": "number",
+              "title": "Gate thickness",
+              "description": "The pattern's wall must be higher than this above the split. Our choice.",
+              "default": 6,
+              "minimum": 1,
+              "maximum": 25,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "gate_width": {
+              "type": "number",
+              "title": "Gate width",
+              "description": "0: from the sprue's foot, three times its cross-section for all gates together (page 96).",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "runner",
+                "eq": true
+              }
+            },
+            "gate_length": {
+              "type": "number",
+              "title": "Pattern to runner",
+              "description": "The gates' length, and how far the sprue stands off, with at least 10 mm of sand to it. Our choice.",
+              "default": 20,
+              "minimum": 10,
+              "maximum": 200,
+              "unit": "mm"
+            },
+            "feeder": {
+              "type": "boolean",
+              "title": "Feeder on the thickest place",
+              "default": false,
+              "description": "A store of metal, open at the top, that feeds this place while it sets. A loose pattern."
+            },
+            "feeder_diameter": {
+              "type": "number",
+              "title": "Feeder diameter",
+              "description": "0: one and a half times as thick as the place (US Navy Foundry Manual, 1958, page 101).",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "feeder",
+                "eq": true
+              }
+            },
             "sand_side": {
               "type": "number",
               "title": "Sand round the pattern",
@@ -4251,6 +4497,35 @@
               "minimum": 10,
               "maximum": 1000,
               "unit": "mm"
+            },
+            "align": {
+              "type": "string",
+              "title": "Frames line up by",
+              "description": "The same as in Sand Frames. For locks the pattern board has two notches; for pins it has a round hole, a slot, and a D on its drag side.",
+              "default": "locks",
+              "oneOf": [
+                {
+                  "const": "locks",
+                  "title": "Wooden locks"
+                },
+                {
+                  "const": "pins",
+                  "title": "Two pins, a hole and a slot"
+                }
+              ]
+            },
+            "pin_diameter": {
+              "type": "number",
+              "title": "Thicker pin",
+              "description": "The same as in Sand Frames.",
+              "default": 12,
+              "minimum": 5,
+              "maximum": 30,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "align",
+                "eq": "pins"
+              }
             },
             "block_width": {
               "type": "number",

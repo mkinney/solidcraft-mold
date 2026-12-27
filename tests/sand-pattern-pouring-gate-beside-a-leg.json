@@ -1,0 +1,45 @@
+{
+  "entry": "sand-pattern",
+  "design": "l-plate-long-leg.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "parting": "height",
+    "parting_height": 0,
+    "sprue": true,
+    "runner": true,
+    "feeder": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board",
+          "Sprue and basin pattern",
+          "Feeder pattern"
+        ],
+        "pouring": {
+          "gates": {
+            "count": 1,
+            "width_mm": 25.3,
+            "recesses": [
+              {
+                "at": [
+                  42.408,
+                  18.885
+                ],
+                "deep_mm": 39.606,
+                "volume_mm3": 5082.046
+              }
+            ],
+            "sides_without": [
+              "Back (+Y)",
+              "Left (-X)"
+            ]
+          }
+        },
+        "host_calls": 72
+      }
+    }
+  }
+}

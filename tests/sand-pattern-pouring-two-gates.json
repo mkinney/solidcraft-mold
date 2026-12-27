@@ -1,0 +1,82 @@
+{
+  "entry": "sand-pattern",
+  "design": "round-corner-block.sc",
+  "params": {
+    "metal": "aluminum",
+    "form": "board",
+    "runner": true,
+    "gates": 2,
+    "parting": "middle",
+    "gate_side": "back"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "bodies": [
+          "Pattern board"
+        ],
+        "parting_z": 15.0,
+        "frames": {
+          "cope_board": "1 x 4",
+          "drag_board": "1 x 4",
+          "height_mm": 15.0,
+          "inside_mm": [
+            203.2,
+            196.85
+          ],
+          "round": "Part for Sand frames",
+          "sand_above_mm": 51.0,
+          "sand_below_mm": 51.0,
+          "sand_left_mm": {
+            "above": 73.705,
+            "below": 73.705,
+            "side": 51.369
+          },
+          "sand_side_mm": 50.8
+        },
+        "vent_here": [],
+        "pouring": {
+          "basin": null,
+          "feeder": null,
+          "gates": {
+            "count": 2,
+            "section_mm2": 151.143,
+            "thickness_mm": 6.0,
+            "width_mm": 12.7
+          },
+          "metal_height_mm": 88.9,
+          "runner": {
+            "depth_mm": 12.0,
+            "past_the_last_gate_mm": 25.0,
+            "section_mm2": 151.086,
+            "width_mm": 12.8
+          },
+          "sprue": null
+        },
+        "checked": {
+          "halves_meet_within_mm": 0.0,
+          "least_draft_deg": 1.0,
+          "locks_in_the_sand": false
+        },
+        "host_calls": 65
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Round corner block",
+          "volume_mm3": 100729.194
+        },
+        {
+          "name": "Part for Sand frames",
+          "volume_mm3": 106595.317
+        },
+        {
+          "name": "Pattern board",
+          "volume_mm3": 1347159.023
+        }
+      ]
+    }
+  }
+}

@@ -40,8 +40,10 @@ pub struct Insert {
 /// Host calls [`molded_with`] makes.
 pub const CALLS: usize = 9;
 
-/// A round insert's outline fills at least this share of its circle (a nut's hexagon fills 83 %).
+/// A round insert's outline fills at least this share of its circle (a nut's hexagon fills 83 %)...
 const ROUND: f64 = 0.86;
+/// ...and at most this: a square as wide fills 127 % of it (#24), a circle drawn in facets about 100 %.
+const ROUND_MOST: f64 = 1.06;
 
 /// The part and the insert joined, ready to mold like a part: its cavity and mesh, with the
 /// volume of the plastic alone.
@@ -87,6 +89,19 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64, overmold: bo
         ));
     }
     let (min, max, uvol) = host::solid_box_of(&joined, &mu)?;
+    // The insert in the part's solid plastic, with no pocket drawn for it: the joined body is
+    // smaller than the two apart. Drawn so, the plastic would have to be where the metal is (#24).
+    let pvol = mp["volume_mm3"].as_f64().unwrap_or(0.0);
+    let overlap = pvol + ivol - uvol;
+    if overlap > 1e-3 * ivol + 0.01 {
+        return Err(invalid(
+            "insert",
+            format!(
+                "`{insert}` lies inside `{part}`'s solid plastic ({} mm³ of it): draw the part with a pocket where the insert goes, so the plastic stops at its faces",
+                plan::round(overlap)
+            ),
+        ));
+    }
     let mesh = host::part_mesh(&joined, min, max)?;
 
     // Round: an outline across the opening that fills its circle, as wide one way as the other.
@@ -107,7 +122,7 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64, overmold: bo
         .sum();
     let cells = cells as f64;
     let fill = cells * (du / fine as f64) * (dv / fine as f64) / (std::f64::consts::PI * d * d / 4.0);
-    let round = !overmold && (du - dv).abs() <= 0.02 * d && fill >= ROUND;
+    let round = !overmold && (du - dv).abs() <= 0.02 * d && (ROUND..=ROUND_MOST).contains(&fill);
 
     // The insert's middle, and the part beyond its two ends there: plastic under it, or bare.
     let mid = [0, 1, 2].map(|i| (imin[i] + imax[i]) / 2.0);
