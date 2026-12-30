@@ -22,6 +22,7 @@ use crate::craft::plugin::types::PluginError;
 use crate::features;
 use crate::host::{self, run, step};
 use crate::invalid;
+use crate::mesh_part;
 use crate::plan::{self, Bounds, Frame};
 use crate::survey::Survey;
 use serde_json::{Value, json};
@@ -32,6 +33,8 @@ const B_COLOUR: &str = "#e8a33d";
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     /// The bottle's axis (world 0 X, 1 Y, 2 Z), its neck toward +.
     pub axis: usize,
     /// The opening direction, across the axis; None: the bottle's narrower way.
@@ -69,6 +72,7 @@ impl Options {
         }
         let o = Options {
             body: host::picked_bodies(p, "body")?,
+            reduce_within: crate::casting::reduce_within(p)?,
             axis: axis_,
             pull,
             wall: positive(p, "wall", 15.0)?,
@@ -139,10 +143,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let part = &names[0];
     let axis_name = ["X", "Y", "Z"][o.axis];
     step(0.0, "Reading the bottle")?;
-    let measured = host::measured(part)?;
-    host::refuse_mesh(part, &measured)?;
-    let (min, max, volume) = host::solid_box_of(part, &measured)?;
-    let mesh = host::part_mesh(part, min, max)?;
+    let ready = mesh_part::Ready::read(part, "Blow cavity", o.reduce_within, true)?;
+    let (min, max, volume) = (ready.min, ready.max, ready.volume);
+    let mesh = ready.mesh.as_ref().ok_or_else(|| PluginError::Trap(format!("`{part}` has no triangles")))?;
 
     // Along the bottle's axis: its middle column must have a base at the low end.
     let g = Frame::new(o.axis);
@@ -166,7 +169,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let neck_d = if neck.is_empty() { 0.0 } else { (nu1 - nu0).max(nv1 - nv0) };
 
     step(0.2, "Reading the bottle's outside")?;
-    let cavity = host::copy(part, "Blow cavity")?;
+    let cavity = ready.copy()?;
     let k = 1.0 + o.shrink / 100.0;
     let mid = [0, 1, 2].map(|i| (min[i] + max[i]) / 2.0);
     if o.shrink > 0.0 {
@@ -336,7 +339,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
     host::reveal(&[&a_half, &b_half])?;
     let r = plan::round;
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made Blow mold half A and B for {part}, a {} x {} x {} mm block, opening along {}.",
             r(b1[0] - b0[0]), r(b1[1] - b0[1]), r(b1[2] - b0[2]), f.axis_name()
@@ -361,7 +364,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "cooling_lines": lines,
         "notes": notes,
         "host_calls": host::calls(),
-    }))
+    });
+    ready.tell(&mut reply, o.wall);
+    Ok(reply)
 }
 
 #[cfg(test)]

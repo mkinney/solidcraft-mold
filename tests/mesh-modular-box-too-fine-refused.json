@@ -1,0 +1,11 @@
+{
+  "entry": "modular-box",
+  "design": "mesh-figure-20000.sc",
+  "params": {
+    "reduce_within": 0.001
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "You allow 0.001 mm"
+  }
+}

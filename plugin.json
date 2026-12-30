@@ -585,6 +585,15 @@
               },
               "x-solidcraft-section": "Part"
             },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
+            },
             "pull": {
               "type": "string",
               "title": "Opens along",
@@ -1957,6 +1966,15 @@
               },
               "x-solidcraft-section": "Part"
             },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
+            },
             "gap": {
               "type": "number",
               "title": "Silicone thickness",
@@ -3280,6 +3298,15 @@
               },
               "x-solidcraft-section": "Bottle"
             },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
+            },
             "axis": {
               "type": "string",
               "title": "Axis, neck up",
@@ -3488,6 +3515,15 @@
                 ]
               },
               "x-solidcraft-section": "Part"
+            },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
             },
             "kind": {
               "type": "string",
@@ -4609,6 +4645,15 @@
               },
               "x-solidcraft-section": "Part"
             },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
+            },
             "pull": {
               "type": "string",
               "title": "Opens along",
@@ -5323,6 +5368,15 @@
                 ]
               },
               "x-solidcraft-section": "Part"
+            },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
             },
             "pour_side": {
               "type": "string",

@@ -20,6 +20,7 @@ use crate::casting::{flag, num, positive};
 use crate::craft::plugin::types::PluginError;
 use crate::host::{self, run, step};
 use crate::invalid;
+use crate::mesh_part;
 use crate::mesh::{Columns, Mesh, cross, dot, sub};
 use crate::plan::{self, Bounds, Frame};
 use serde_json::{Value, json};
@@ -45,6 +46,8 @@ pub enum Kind {
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     pub kind: Kind,
     /// Where the sheet comes from (world 0 X, 1 Y, 2 Z), toward +.
     pub up: usize,
@@ -77,6 +80,7 @@ impl Options {
         };
         let o = Options {
             body: host::picked_bodies(p, "body")?,
+            reduce_within: crate::casting::reduce_within(p)?,
             kind,
             up,
             base: positive(p, "base_height", 10.0)?,
@@ -461,10 +465,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let names = host::parts(&o.body, false)?;
     let part = &names[0];
     step(0.0, "Reading the part")?;
-    let measured = host::measured(part)?;
-    host::refuse_mesh(part, &measured)?;
-    let (min, max, volume) = host::solid_box_of(part, &measured)?;
-    let mesh = host::part_mesh(part, min, max)?;
+    let ready = mesh_part::Ready::read(part, "Vacuum form shape", o.reduce_within, true)?;
+    let (min, max, volume) = (ready.min, ready.max, ready.volume);
+    let mesh = ready.mesh.clone().ok_or_else(|| PluginError::Trap(format!("`{part}` has no triangles")))?;
     let k = 1.0 + o.shrink / 100.0;
     let mid = [0, 1, 2].map(|i| (min[i] + max[i]) / 2.0);
     let grow = |p: [f64; 3]| [0, 1, 2].map(|i| mid[i] + (p[i] - mid[i]) * k);
@@ -517,7 +520,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 
     step(0.4, "Making the mold")?;
     let (b0, b1) = world_box(&blk);
-    let shape = host::copy(part, "Vacuum form shape")?;
+    let shape = ready.copy()?;
     if o.shrink > 0.0 {
         run("solid.scale", json!({"bodies": [shape], "factor": k, "origin": mid}))?;
     }
@@ -606,7 +609,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 
     let up_name = ["X", "Y", "Z"][o.up];
     let fmt = |p: Option<[f64; 3]>| p.map(|q| f.world(q[0], q[1], q[2]).map(plan::round));
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made a {} for vacuum forming `{part}`: {} x {} x {} mm, {} vent{}.",
             if o.kind == Kind::Male { "male plug" } else { "female mold" },
@@ -635,7 +638,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "bed": if o.bed.iter().any(|&x| x > 0.0) { json!({"fits": true, "bed_mm": o.bed.map(plan::round)}) } else { Value::Null },
         "shrink_percent": o.shrink,
         "notes": notes,
-    }))
+    });
+    ready.tell(&mut reply, o.margin.max(o.base));
+    Ok(reply)
 }
 
 #[cfg(test)]

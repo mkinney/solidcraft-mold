@@ -1,0 +1,16 @@
+{
+  "entry": "injection-mold",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "insert": [
+      "Block"
+    ]
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "`Figure` is a mesh, and this tool needs a solid"
+  }
+}

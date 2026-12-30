@@ -9,6 +9,7 @@
 use crate::casting::{flag, num, positive};
 use crate::craft::plugin::types::PluginError;
 use crate::host::{self, run, step};
+use crate::mesh_part;
 use crate::plan;
 use serde_json::{Value, json};
 
@@ -222,6 +223,8 @@ fn count(n: usize, what: &str) -> String {
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     pub gap: f64,
     pub density: f64,
     /// Work out the silicone that fillers could save ([`corner_ml`]). Off, the part's triangles are
@@ -233,6 +236,7 @@ impl Options {
     pub fn read(p: &Value) -> Result<Self, PluginError> {
         Ok(Options {
             body: host::picked_bodies(p, "body")?,
+            reduce_within: crate::casting::reduce_within(p)?,
             gap: positive(p, "gap", 12.7)?,
             density: num(p, "density", 1.1).clamp(0.5, 3.0),
             estimate_filler: flag(p, "estimate_filler", false),
@@ -245,7 +249,8 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let parts = host::parts(&o.body, false)?;
     let part = &parts[0];
     step(0.0, "Reading the part")?;
-    let (min, max, part_volume) = host::solid_part(part)?;
+    let ready = mesh_part::Ready::read(part, "Mold box part", o.reduce_within, false)?;
+    let (min, max, part_volume) = (ready.min, ready.max, ready.volume);
 
     // The part stands on the base plate: the box's inside is the silicone thickness all round and
     // over it, and the layers follow the fill height.
@@ -257,7 +262,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // over ends the run, so they are read only when the user asks for it. A part `part_mesh`
     // refuses (one with too many faces) still gets its box, and a note instead of the number.
     let corners_ml = if o.estimate_filler {
-        match host::part_mesh(part, min, max) {
+        match ready.mesh.clone().map_or_else(|| host::part_mesh(part, min, max), Ok) {
             Ok(mesh) => Some(corner_ml(
                 lay.inside_x,
                 lay.inside_y,
@@ -308,9 +313,11 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // can have hundreds of hollows, and a run has 256 calls), and use the survivor's own name for
     // everything after (colour, rename, report).
     let before = host::names()?;
+    // A mesh is cut out with its solid copy, which the cut uses up.
+    let tool = if ready.is_mesh() { ready.copy()? } else { part.clone() };
     run(
         "solid.combine",
-        json!({"target": silicone, "tools": [part], "operation": "cut", "keep_tools": true}),
+        json!({"target": silicone, "tools": [tool], "operation": "cut", "keep_tools": !ready.is_mesh()}),
     )?;
     let after = host::names()?;
     let pieces: Vec<String> = after.iter().filter(|n| !before.contains(n)).cloned().collect();
@@ -427,7 +434,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             "how much silicone the box's corners take could not be worked out for this part, most likely because it has too many faces".to_string(),
         ),
     }
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made a {} x {} mm box, {} ({} mm high), round {part}: {}, {}, {}, {}; mix {} ml (10 % extra) of silicone",
             r(lay.inside_x), r(lay.inside_y), count(lay.layers, "layer"), r(lay.box_height), count(lay.corners, "corner"), count(lay.two_inch_blocks, "two-inch block"), count(lay.one_inch_blocks, "one-inch block"), count(lay.kits, "kit"), mixed
@@ -449,7 +456,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "silicone_g": (ml * o.density).round(),
         "corner_ml": corners_ml.map(|w| (w * 10.0).round() / 10.0),
         "notes": notes,
-    }))
+    });
+    ready.tell(&mut reply, o.gap);
+    Ok(reply)
 }
 
 #[cfg(test)]

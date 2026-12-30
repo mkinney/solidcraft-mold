@@ -170,6 +170,19 @@ nearly always has undercuts, and two rigid halves lock on them: read the undercu
 
 The mesh can be in a component, turned or moved any way, and that component can be the active one.
 
+**The other tools** take a mesh the same way, with the same limits and refusals: Injection Mold, Blow Mold,
+Vacuum Form, Shell Mold, Round Mold and Modular Box. What is different:
+
+- **Injection Mold**: not with an insert or a changeable core; those compare and join solids. It has no threads
+  to read on a mesh. The 20,000-triangle test mesh, reduced to 8,000, took nearly two minutes.
+- **Shell Mold**: a mesh of at most 200 faces as a solid (facets that lie flat with each other are one face).
+  Growing a part by the wall is what SolidCraft does slowest: 146 faces took about a minute, and 382 were
+  refused after 24 s.
+- **Blow Mold**: SolidCraft could not split the mold round the 20,000-triangle figure; a bottle of 384 triangles
+  came out the same as from a solid.
+- Sand Frames, Silicone Box and Color Amounts only measure the part, and take a mesh as it is.
+- **Sand Pattern** and **Sand Core** work on the faces you pick, and a mesh has none: run Convert Mesh first.
+
 ## Injection mold
 
 ![Four cavities of a lid, parted at their rims, fed from one sprue: the core insert seen from above](docs/four-cavities.png)
@@ -1016,7 +1029,7 @@ plug out. Use a release agent: a hollow with straight walls grips the plug, and 
 **Not for molten metal**: the mold is printed plastic. A big pour of resin can get hot enough to soften it too.
 
 Some parts are refused before anything is made: a part whose outside or hollow would hold a piece on
-(the message says where), one with a hole through its side, a mesh (run Convert Mesh first), and one too shallow for the bolts through its
+(the message says where), one with a hole through its side, and one too shallow for the bolts through its
 joints (under about 25 mm deep with M6 bolts and 8 mm flanges): the message says which smaller bolt fits, or to
 clamp the joints.
 
@@ -1117,8 +1130,7 @@ with the settings and the numbers to expect.
   halves split and given draft along it, and only then a block cut to that surface.
 - The shot numbers are estimates: the clamp force uses the pressure you give, not a flow
   simulation.
-- Only the casting mold and the silicone mold make a mesh into a solid. For the other tools, run
-  Convert Mesh first.
+- Sand Pattern, Sand Core, insert molding and a changeable core need a solid: run Convert Mesh on a mesh first.
 - The analysis reads the part's triangles at 0.05 mm (coarser for very detailed parts), so very
   thin features can be missed.
 - Slides have an angle pin hole and a heel, but no wear plates or gib rails; lifters sit in a

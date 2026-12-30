@@ -1,0 +1,9 @@
+{
+  "entry": "blow-mold",
+  "design": "mesh-hollow-cube.sc",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "is a mesh of 2 separate closed surfaces"
+  }
+}

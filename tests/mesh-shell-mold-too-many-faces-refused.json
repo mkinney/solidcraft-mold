@@ -1,0 +1,9 @@
+{
+  "entry": "shell-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "growing it by the wall takes 200 at most on a mesh"
+  }
+}

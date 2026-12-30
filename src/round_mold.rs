@@ -13,6 +13,7 @@ use crate::casting::{flag, num, positive};
 use crate::craft::plugin::types::PluginError;
 use crate::host::{self, run, step};
 use crate::invalid;
+use crate::mesh_part;
 use crate::mesh::{Mesh, cross, dot, sub};
 use crate::plan::round;
 use crate::printbed::{self, Printer, Room};
@@ -600,6 +601,8 @@ pub enum Refusal {
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     /// The axis of the open face, and whether it is at its + end.
     pub open: (usize, bool),
     pub wall: f64,
@@ -654,6 +657,7 @@ impl Options {
         let printer = Printer::read(p)?;
         let o = Options {
             body: host::picked_bodies(p, "body")?,
+            reduce_within: crate::casting::reduce_within(p)?,
             open,
             wall: positive(p, "wall", 12.0)?,
             plate: positive(p, "plate", 12.0)?,
@@ -737,10 +741,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let names = host::parts(&o.body, false)?;
     let part = &names[0];
     step(0.0, "Reading the part")?;
-    let measured = host::measured(part)?;
-    host::refuse_mesh(part, &measured)?;
-    let (min, max, volume) = host::solid_box_of(part, &measured)?;
-    let mesh = host::part_mesh(part, min, max)?;
+    let ready = mesh_part::Ready::read(part, "Round mold shape", o.reduce_within, true)?;
+    let (min, max, volume, measured) = (ready.min, ready.max, ready.volume, &ready.body);
+    let mesh = ready.mesh.clone().ok_or_else(|| PluginError::Trap(format!("`{part}` has no triangles")))?;
     let seat = Seat::new(o.open.0, o.open.1, min, max);
     // Where the triangles truly are: `part_mesh` moves them to the corner of the part's box, which puts
     // a round part's off its axis.
@@ -881,7 +884,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
 
     step(0.6, "Cutting the part and parting the jacket from the plate")?;
-    let shape = host::copy(part, "Round mold shape")?;
+    let shape = ready.copy()?;
     whole(&run("solid.combine", json!({"target": block, "tools": [shape], "operation": "cut"}))?, "the mold")?;
     // The plug's side: inside the part's wall up to the jacket's end, and everything past it.
     let mut from = -5.0;
@@ -969,7 +972,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         })
     });
     let count = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
-    Ok(json!({
+    let mut reply = json!({
         "summary": format!(
             "Made a round mold for `{part}`: {} and {}, for {} L.",
             count(jackets.len(), "jacket sector", "jacket sectors"),
@@ -990,7 +993,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "printer_mm": o.printer.size.map(round),
         "notes": notes,
         "host_calls": host::calls(),
-    }))
+    });
+    ready.tell(&mut reply, o.wall);
+    Ok(reply)
 }
 
 fn side(open: (usize, bool)) -> String {

@@ -1,0 +1,4 @@
+{"commands":[
+  {"command":"file.insert_mesh","params":{"path":"target/mesh-parts/mesh-box-50-x-40.obj"}},
+  {"command":"solid.box","params":{"length":10,"width":10,"height":10,"corner":[20,15,0],"body_name":"Block"}}
+]}

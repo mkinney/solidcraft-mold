@@ -1,0 +1,52 @@
+{
+  "entry": "blow-mold",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "bolts": false,
+    "keys": false,
+    "vents": false,
+    "cooling": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "plastic_cm3": 60,
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 12,
+            "size_mm": [
+              50,
+              40,
+              30
+            ]
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 1000
+        },
+        {
+          "name": "Blow mold half B",
+          "volume_mm3": 110936.2
+        },
+        {
+          "name": "Blow mold half A",
+          "volume_mm3": 110936.2
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}

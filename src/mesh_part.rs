@@ -1,5 +1,5 @@
 //! Parts that are mesh bodies (an STL, OBJ or 3MF inserted in the design). SolidCraft's booleans
-//! need a solid, so the casting mold and the silicone mold make their *copy* of such a part into one (Convert Mesh);
+//! need a solid, so the tools that cut with a *copy* of the part make that copy into one (Convert Mesh; [`Ready`]);
 //! the picked mesh stays as it is. A mesh that can't go through is refused, with what gets it ready.
 
 use crate::craft::plugin::types::PluginError;
@@ -273,6 +273,10 @@ fn too_far(part: &str, triangles: u64, within: f64, nearest: Option<&Reduced>) -
     )
 }
 
+/// The most host calls a mesh takes beyond a solid part: its solid made and measured, and if it has to be
+/// reduced, twice reducing and comparing, taking the first back, and the reduced one away.
+pub const MOST_CALLS: usize = 2 + 6;
+
 /// The part's copy made into a solid, and its triangles in world coordinates. The triangles are
 /// checked first: a conversion that fails ends the run with SolidCraft's own message.
 pub fn solid_copy(m: &MeshPart, name: &str) -> Result<(String, Mesh), PluginError> {
@@ -292,6 +296,71 @@ pub fn solid_copy(m: &MeshPart, name: &str) -> Result<(String, Mesh), PluginErro
     // `repair` turns inside-out sheets outward and joins corners a hair apart; it moves nothing.
     let reply = run("mesh.convert", json!({"body": copy, "repair": true, "tolerance": FACET_TOLERANCE}))?;
     Ok((host::created(&reply, "mesh.convert")?, mesh))
+}
+
+/// A picked part ready for a tool that cuts with a copy of it: a solid as it is, or a mesh with that
+/// copy already made into a solid.
+pub struct Ready {
+    part: String,
+    name: &'static str,
+    made: Option<String>,
+    picked: Option<MeshPart>,
+    /// The part's triangles in world coordinates; of a solid, only for a tool that asked for them.
+    pub mesh: Option<Mesh>,
+    /// What SolidCraft measures of the solid.
+    pub body: Value,
+    pub min: [f64; 3],
+    pub max: [f64; 3],
+    pub volume: f64,
+}
+
+impl Ready {
+    /// Reads the part. `name` is the copy's; `within` as for [`find_or_reduce`]. A solid's triangles are
+    /// read only if `triangles`.
+    pub fn read(part: &str, name: &'static str, within: f64, triangles: bool) -> Result<Ready, PluginError> {
+        let body = host::measured(part)?;
+        let picked = find_or_reduce(part, &body, within)?;
+        let (made, mesh, body) = match &picked {
+            Some(m) => {
+                let (copy, mesh) = solid_copy(m, name)?;
+                let body = host::measured(&copy)?;
+                (Some(copy), Some(mesh), body)
+            }
+            None => (None, None, body),
+        };
+        let (min, max, volume) = host::solid_box_of(part, &body)?;
+        let mesh = match mesh {
+            None if triangles => Some(host::part_mesh(part, min, max)?),
+            other => other,
+        };
+        Ok(Ready { part: part.into(), name, made, picked, mesh, body, min, max, volume })
+    }
+
+    pub fn is_mesh(&self) -> bool {
+        self.picked.is_some()
+    }
+
+    /// The solid copy to cut with, for the tool to use up. To be asked for once.
+    pub fn copy(&self) -> Result<String, PluginError> {
+        self.made.clone().map_or_else(|| host::copy(&self.part, self.name), Ok)
+    }
+
+    /// Says in the tool's reply that the part was a mesh ([`tell`]).
+    pub fn tell(&self, reply: &mut Value, beside: f64) {
+        tell(self.picked.as_slice(), reply, beside);
+    }
+}
+
+/// Puts [`report_for`] in a tool's reply: `meshes`, and the notes first among its own.
+pub fn tell(meshes: &[MeshPart], reply: &mut Value, beside: f64) {
+    if meshes.is_empty() {
+        return;
+    }
+    let (list, notes) = report_for(meshes, beside);
+    reply["meshes"] = list.into();
+    if let Some(own) = reply["notes"].as_array_mut() {
+        own.splice(0..0, notes.into_iter().map(Value::from));
+    }
 }
 
 /// Refuses a closed mesh with no thickness, such as a sheet with two sides in one place. Its volume
@@ -516,6 +585,16 @@ mod tests {
         assert_eq!(find_or_reduce("Figure", &measured(16380, 8192, true), 0.1).unwrap().unwrap().reduced, None);
         assert_eq!(find_or_reduce("Block", &json!({"name": "Block", "measured_by": "smlib", "faces": 20000}), 0.1).unwrap(), None);
         host::stand_in::clear();
+    }
+
+    #[test]
+    fn a_reply_says_first_that_the_part_was_a_mesh_and_nothing_for_a_solid() {
+        let mut reply = json!({"notes": ["its own"]});
+        tell(&[], &mut reply, 12.0);
+        assert_eq!(reply, json!({"notes": ["its own"]}));
+        tell(&[box_part([50.0, 40.0, 30.0])], &mut reply, 12.0);
+        assert_eq!(reply["meshes"], json!([{"part": "Figure", "triangles": 12, "size_mm": [50.0, 40.0, 30.0]}]));
+        assert!(reply["notes"][0].as_str().unwrap().starts_with("`Figure` is a mesh") && reply["notes"][1] == "its own");
     }
 
     #[test]

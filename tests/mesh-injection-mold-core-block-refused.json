@@ -1,0 +1,18 @@
+{
+  "entry": "injection-mold",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "core_block": true,
+    "core_region": [
+      "Block"
+    ],
+    "cooling": false
+  },
+  "expect": {
+    "error": "unsupported",
+    "message": "a changeable core needs a solid"
+  }
+}

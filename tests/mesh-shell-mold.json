@@ -1,0 +1,56 @@
+{
+  "entry": "shell-mold",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "bolts": false,
+    "keys": false,
+    "parting": "height",
+    "parting_height": 15
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "size_mm": [
+          82,
+          72,
+          38
+        ],
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 12,
+            "size_mm": [
+              50,
+              40,
+              30
+            ]
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 1000
+        },
+        {
+          "name": "Shell top",
+          "volume_mm3": 34484.908304169614
+        },
+        {
+          "name": "Shell bottom",
+          "volume_mm3": 34484.908304169614
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}

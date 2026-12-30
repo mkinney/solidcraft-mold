@@ -1,0 +1,9 @@
+{
+  "entry": "vacuum-form",
+  "design": "mesh-figure-open.sc",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "is not closed, so it has no inside to cast"
+  }
+}

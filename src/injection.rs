@@ -37,6 +37,7 @@ use crate::insert;
 use crate::host::{self, run, step};
 use crate::invalid;
 use crate::layout::{self, Layout, Run, Shot, Way};
+use crate::mesh_part;
 use crate::mesh::{Columns, Mesh, reach};
 use crate::parting::{Outline, Walls};
 use crate::plan::{self, Bounds, Frame, Parting};
@@ -135,6 +136,8 @@ pub struct PressFrame {
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     pub frame: Frame,
     /// None: follow the outline.
     pub flat: Option<(Parting, Option<(String, [f64; 3])>)>,
@@ -296,6 +299,7 @@ impl Options {
         plain(p, Options {
             two_blocks: None,
             body: host::picked_bodies(p, "body")?,
+            reduce_within: casting::reduce_within(p)?,
             holder_fits_press: flag(p, "holder", false) && match p.get("holder_size").and_then(Value::as_str).unwrap_or("inserts") {
                 "inserts" => false,
                 "press" => {
@@ -737,13 +741,22 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         }
     }
     step(0.0, if family { "Reading the parts" } else { "Reading the part" })?;
-    let (prepared, insert) = match &o.insert {
+    let (prepared, meshes, insert) = match &o.insert {
         Some(ins) => {
             let (p, i) = insert::molded_with(&names[0], ins, f, o.shrink, o.overmold)?;
-            (vec![p], Some(i))
+            (vec![p], Vec::new(), Some(i))
         }
-        None => (casting::prepare(&names, o.shrink)?, None),
+        None => {
+            let (prepared, meshes) = casting::prepare(&names, o.shrink, o.reduce_within)?;
+            (prepared, meshes, None)
+        }
     };
+    if let (Some(m), Some(_)) = (meshes.first(), &o.core_block) {
+        return Err(PluginError::Unsupported(format!(
+            "`{}` is a mesh, and a changeable core needs a solid, to compare it with its variants: run Convert Mesh (mesh.convert) on it first (copy it first to keep the mesh)",
+            m.part
+        )));
+    }
     let parts: Vec<Part> = prepared
         .iter()
         .map(|p| {
@@ -857,7 +870,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // comes from RESERVE: it changes no other count).
     let listed_threads: Vec<Value> = run("model.threads", json!({}))?["threads"].as_array().cloned().unwrap_or_default();
     let thread_calls = names.iter().filter(|n| listed_threads.iter().any(|t| t["body"].as_str() == Some(n.as_str()) && t["internal"] == true)).count();
-    let mut base_calls = 90 + thread_calls + if o.conformal.is_some() { CONFORMAL_CALLS } else { 0 } + if matches!(o.gate, Gate::Fan(_)) { 3 * n } else { 0 } + if insert.is_some() { insert::CALLS - 4 + 1 } else { 0 } + n * (7 + per_cavity_pins) + (np - 1) * 6 + host::placing_calls() + if o.base.is_some() { 26 + screw_calls } else { 0 } + if o.holder.is_some() { holder::CALLS + 4 + n * per_cavity_pins + 4 } else { 0 }
+    let mut base_calls = 90 + thread_calls + mesh_part::MOST_CALLS * meshes.len() + if o.conformal.is_some() { CONFORMAL_CALLS } else { 0 } + if matches!(o.gate, Gate::Fan(_)) { 3 * n } else { 0 } + if insert.is_some() { insert::CALLS - 4 + 1 } else { 0 } + n * (7 + per_cavity_pins) + (np - 1) * 6 + host::placing_calls() + if o.base.is_some() { 26 + screw_calls } else { 0 } + if o.holder.is_some() { holder::CALLS + 4 + n * per_cavity_pins + 4 } else { 0 }
         + o.core_block.as_ref().map_or(0, |(_, _, v)| core_block::CALLS + v.len() * (core_block::CALLS_PER_VARIANT + per_cavity_pins));
     let mut screws = o.base.is_some_and(|b| b.screw > 0.0);
     let least = if n > 1 { 16 } else { 20 };
@@ -1801,6 +1814,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         let (u, v) = parts[s.part].survey.grid.column(x.column);
         !layout::covered(&slid, s.to_mold(u, v), w0 + s.dw, w1 + s.dw)
     });
+    mesh_part::tell(&meshes, &mut reply, o.wall);
     first.tell(&mut reply, &|p, u, v, (w0, w1)| {
         slots.iter().enumerate().filter(|(_, s)| s.part == p).all(|(k, s)| {
             let grid = &parts[p].survey.grid;

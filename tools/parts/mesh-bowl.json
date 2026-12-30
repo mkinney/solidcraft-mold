@@ -1,0 +1,3 @@
+{"commands":[
+  {"command":"file.insert_mesh","params":{"path":"target/mesh-parts/mesh-bowl.obj"}}
+]}

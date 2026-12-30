@@ -1,0 +1,45 @@
+{
+  "entry": "vacuum-form",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "vents": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "male",
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 12,
+            "size_mm": [
+              50,
+              40,
+              30
+            ]
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 1000
+        },
+        {
+          "name": "Vacuum form plug",
+          "volume_mm3": 116180.0
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}

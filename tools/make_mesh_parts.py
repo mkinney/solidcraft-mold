@@ -131,6 +131,21 @@ def fine_block(n, x, y, z):
     return corners, triangles
 
 
+def bowl(n=48):
+    """An open bowl turned about Z, n-sided: 60 mm high, 100 mm wide at its mouth, with a 6 mm floor."""
+    outline = [(0.0, 0.0), (30.0, 0.0), (50.0, 60.0), (44.0, 60.0), (25.0, 6.0), (0.0, 6.0)]
+    corners, triangles, rows = [], [], []
+    for r, z in outline:
+        around = [2 * math.pi * k / n for k in range(n if r else 1)]
+        rows.append([len(corners) + k % len(around) for k in range(n)])
+        corners += [(r * math.cos(t), r * math.sin(t), z) for t in around]
+    for a, b in zip(rows, rows[1:]):
+        for k in range(n):
+            m = (k + 1) % n
+            triangles += [t for t in ((a[k], a[m], b[m]), (a[k], b[m], b[k])) if len(set(t)) == 3]
+    return corners, triangles
+
+
 def write(path, vertices, triangles):
     with open(path, "w") as f:
         f.write("o Figure\n")
@@ -172,6 +187,7 @@ def main():
         ("mesh-box-2-x-1-inches", block(2.0, 1.0, 0.5)),
         ("mesh-box-50-x-40", block(50.0, 40.0, 30.0)),
         # 16,896 triangles and 8,450 corners: a little over what a plugin can read.
+        ("mesh-bowl", bowl()),
         ("mesh-box-too-fine", fine_block(64, 50.0, 40.0, 30.0)),
     ):
         write(os.path.join(out, name + ".obj"), *mesh)

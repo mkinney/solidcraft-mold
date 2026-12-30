@@ -1,0 +1,38 @@
+{
+  "entry": "round-mold",
+  "design": "mesh-bowl.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 384
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Round mold jacket 1",
+          "volume_mm3": 276158.739
+        },
+        {
+          "name": "Round mold plate",
+          "volume_mm3": 492576.929
+        },
+        {
+          "name": "Round mold jacket 2",
+          "volume_mm3": 276158.739
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 100563.64374355429
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "entry": "modular-box",
+  "design": "mesh-box-too-fine.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "meshes": [
+          {
+            "triangles": 16896,
+            "reduced": {
+              "triangles": 8000,
+              "off_mm": 0
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Mold box",
+          "volume_mm3": 433534.82
+        },
+        {
+          "name": "Silicone",
+          "volume_mm3": 187934.98800000004
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}

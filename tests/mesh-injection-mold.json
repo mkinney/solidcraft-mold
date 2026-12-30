@@ -1,0 +1,58 @@
+{
+  "entry": "injection-mold",
+  "design": "mesh-box-and-block.sc",
+  "params": {
+    "body": [
+      "Figure"
+    ],
+    "parting": "middle",
+    "keys": false,
+    "ejectors": 0,
+    "cooling": false,
+    "gate": "direct",
+    "shrink": 0
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "block_mm": [
+          80,
+          70,
+          60
+        ],
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 12,
+            "size_mm": [
+              50,
+              40,
+              30
+            ]
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 4,
+      "bodies": [
+        {
+          "name": "Block",
+          "volume_mm3": 1000
+        },
+        {
+          "name": "Cavity insert",
+          "volume_mm3": 134967.654
+        },
+        {
+          "name": "Core insert",
+          "volume_mm3": 135149.005
+        },
+        {
+          "name": "Figure",
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}

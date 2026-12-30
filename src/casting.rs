@@ -193,21 +193,11 @@ pub fn local_bounds(prepared: &[Prepared], f: Frame) -> Bounds {
     Bounds { min: lo, max: hi }
 }
 
-/// Copies each part as its cavity, grown by the shrink allowance about the part's middle, with
-/// its mesh grown the same.
-pub fn prepare(parts: &[String], shrink: f64) -> Result<Vec<Prepared>, PluginError> {
-    // Every part measured first, so a mesh is refused before anything is made.
-    let bodies = parts.iter().map(|part| host::measured(part)).collect::<Result<Vec<_>, _>>()?;
-    for (part, body) in parts.iter().zip(&bodies) {
-        host::refuse_mesh(part, body)?;
-    }
-    parts.iter().zip(&bodies).map(|(part, body)| prepare_solid(part, body, shrink)).collect()
-}
-
-/// [`prepare`] for parts that can be meshes too: all of them ready to mold, and which are meshes.
+/// Copies each part as its cavity, grown by the shrink allowance about the part's middle, with its mesh
+/// grown the same; and says which parts are meshes, whose cavities are copies made into solids.
 /// Every part is measured first, so a mesh that is not closed is refused before anything is made. One
 /// over the limits is reduced, if that moves its surface no more than `reduce_within` mm.
-fn prepare_any(parts: &[String], shrink: f64, reduce_within: f64) -> Result<(Vec<Prepared>, Vec<MeshPart>), PluginError> {
+pub fn prepare(parts: &[String], shrink: f64, reduce_within: f64) -> Result<(Vec<Prepared>, Vec<MeshPart>), PluginError> {
     let bodies = parts.iter().map(|part| host::measured(part)).collect::<Result<Vec<_>, _>>()?;
     let found = parts.iter().zip(&bodies).map(|(part, body)| mesh_part::find_or_reduce(part, body, reduce_within)).collect::<Result<Vec<_>, _>>()?;
     let prepared = parts
@@ -428,7 +418,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
     let parts = host::parts(&o.bodies, true)?;
     step(0.0, "Reading the parts")?;
-    let (prepared, meshes) = prepare_any(&parts, o.shrink, o.reduce_within)?;
+    let (prepared, meshes) = prepare(&parts, o.shrink, o.reduce_within)?;
     let all = Mesh::merged(&prepared.iter().map(|p| p.mesh.clone()).collect::<Vec<_>>());
     let local = all.local(f);
     let bounds = local_bounds(&prepared, f);

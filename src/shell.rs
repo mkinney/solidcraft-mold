@@ -19,6 +19,7 @@ use crate::craft::plugin::types::PluginError;
 use crate::features;
 use crate::host::{self, run, step};
 use crate::invalid;
+use crate::mesh_part;
 use crate::mesh::{Columns, Mesh};
 use crate::plan::{self, Bounds, Frame, MIN_MATERIAL, Parting, Side};
 use crate::shell_charge::{self, MIN_WALL, Refusal, TOLERANCE, Thicker};
@@ -42,9 +43,15 @@ const NO_OPENING: f64 = 1e-8;
 const TOP_COLOUR: &str = "#5b8def";
 const BOTTOM_COLOUR: &str = "#e8a33d";
 
+/// The most faces a mesh may have as a solid. Measured with SolidCraft 0.68.0: a turned bottle of 146 was grown
+/// in about a minute; a figure of 382 was refused after 24 s, with round and with sharp edges.
+const MOST_MESH_FACES: u64 = 200;
+
 #[derive(Clone, Debug)]
 pub struct Options {
     pub body: Vec<String>,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     pub frame: Frame,
     pub parting: Parting,
     pub wall: f64,
@@ -74,6 +81,7 @@ impl Options {
         };
         Ok(Options {
             body: host::picked_bodies(p, "body")?,
+            reduce_within: casting::reduce_within(p)?,
             frame: casting::frame(p)?,
             parting,
             wall: positive(p, "wall", 4.0)?,
@@ -375,21 +383,30 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let part = &parts[0];
 
     step(0.0, "Reading the part")?;
-    let (min, max, _) = host::solid_part(part)?;
+    let ready = mesh_part::Ready::read(part, "Shell cavity", o.reduce_within, false)?;
+    let (min, max) = (ready.min, ready.max);
+    let faces = ready.body["faces"].as_u64().unwrap_or(0);
+    if ready.is_mesh() && faces > MOST_MESH_FACES {
+        return Err(PluginError::Unsupported(format!(
+            "`{part}` is a mesh, and as a solid it has {faces} faces: growing it by the wall takes {MOST_MESH_FACES} at most on a mesh, where SolidCraft gets slow or refuses. Reduce the mesh (Reduce Mesh, mesh.reduce) to about {} triangles if it can spare the detail, or use Casting Mold, which takes finer meshes",
+            2 * MOST_MESH_FACES
+        )));
+    }
     let bounds = Bounds {
         min: f.local(min),
         max: f.local(max),
     };
     let shell = bounds.grown(o.wall);
     check_keys_clear_bolts(&shell, o.flange, o.keys, o.bolts).map_err(|e| invalid("flange", e))?;
-    let hollow = surfaces(&parts)? > 1;
+    // (A mesh with a closed hollow has been refused: it is two surfaces.)
+    let hollow = !ready.is_mesh() && surfaces(&parts)? > 1;
     let cavity = if hollow {
         solid_of(part, part, 0.0, min, max, "Shell cavity")?.0
     } else {
-        host::copy(part, "Shell cavity")?
+        ready.copy()?
     };
     let (_, _, volume) = host::solid_box(&cavity)?;
-    let mesh = host::part_mesh(&cavity, min, max)?;
+    let mesh = ready.mesh.clone().map_or_else(|| host::part_mesh(&cavity, min, max), Ok)?;
     if open_share(&mesh, min, max) > OPEN_SHARE {
         return Err(PluginError::Unsupported(format!(
             "`{part}` is open: its inside reaches the outside, like a cup or a tube. Rotocasting forms only the outside of a closed part, so close the opening first, or fill the inside"
@@ -575,6 +592,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "host_calls": host::calls(),
         "notes": notes,
     });
+    ready.tell(&mut reply, o.wall + o.flange);
     first.tell(&mut reply, &check::none_taken);
     Ok(reply)
 }

@@ -55,8 +55,10 @@ pub fn molded_with(part: &str, insert: &str, f: Frame, shrink: f64, overmold: bo
         ));
     }
     let mi = host::measured(insert).map_err(|_| invalid("insert", format!("there is no body `{insert}`")))?;
+    host::refuse_mesh(insert, &mi)?;
     let (imin, imax, ivol) = host::solid_box_of(insert, &mi).map_err(|_| invalid("insert", format!("`{insert}` is not a closed solid: the insert must be one")))?;
     let mp = host::measured(part)?;
+    host::refuse_mesh(part, &mp)?;
     host::solid_box_of(part, &mp)?;
 
     // The working body: the part and a copy of the insert, joined. It becomes the cavity.
