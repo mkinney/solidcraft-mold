@@ -1,0 +1,31 @@
+{
+  "entry": "casting-mold",
+  "design": "grooved-post.sc",
+  "params": {
+    "pull": "Y",
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "opens_along": "Y",
+        "undercuts": [
+          {
+            "half": "bottom",
+            "columns": 176
+          },
+          {
+            "half": "top",
+            "columns": 176
+          }
+        ],
+        "notes": [
+          "the part has undercuts (bottom half near [-9.375,0.0,0.469]; top half near [-9.375,0.0,0.469]): a rigid casting would lock in the mold there. Cast in a flexible material, try another Opens along or parting, or split the part"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

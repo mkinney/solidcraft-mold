@@ -12,6 +12,7 @@ stays as it comes.
 | [Checkers piece](#checkers-piece-an-open-mold) | Casting mold | the simplest mold: one open piece |
 | [Chess pawn](#chess-pawn-a-mold-in-two-halves) | Casting mold | two halves with keys, a spout and vents |
 | [Board game pawn](#board-game-pawn-a-silicone-box) | Silicone box | a box to pour silicone in |
+| [Grooved post](#grooved-post-a-part-that-locks-and-traps-air) | Casting mold, Modular box, Silicone box | what the tools say about a part that locks, and about trapped air |
 | [Acorn](#acorn-a-thin-silicone-layer) | Silicone mold | a thin layer of silicone in a rigid shell |
 | [Sensor housing](#sensor-housing-an-injection-mold-with-a-slide) | Injection mold | core, cavity, and a slide for a side opening |
 | [Keychain tag](#keychain-tag-two-plain-blocks-for-a-hand-press) | Injection mold | two plain blocks for a hand press, and raised letters |
@@ -78,6 +79,63 @@ little more than that.
 **Watch for:** the head is 10 mm and the neck under it about 6.7 mm, so the silicone must stretch by
 about half to let the head go. The tool does not warn about this. You may have to cut the mold down
 one side.
+
+## Grooved post: a part that locks, and traps air
+
+Part: [grooved-post.sc](../tests/grooved-post.sc), 40 mm across and 30 mm high, 30.94 cm³. A groove 8 mm high runs round
+it, 32 mm across at its bottom. In its foot is a round pocket, 20 mm across and 10 mm deep, closed at the top.
+
+This part shows two problems, so that you know what they look like when your own part has them.
+
+### It locks in a rigid mold
+
+![The casting mold cut open: a ring of the upper half reaches into the groove, and a post of the lower half fills the pocket](examples/grooved-post-locks.png)
+
+**Casting mold**, with the settings as they come. The tool makes the mold, and warns: *the part has undercuts (top half near …): a
+rigid casting would lock in the mold there.* Try the other way too:
+
+| Opens along | Parting plane | What the tool reports | What holds the part |
+|---|---|---|---|
+| Z (top and bottom) | as it comes | an undercut in the top half | the ring in the groove |
+| Y (front and back) | Halfway up the part | an undercut in both halves | the post in the pocket |
+
+**Why:** a mold that opens up and down frees the pocket, but not the groove. One that opens front and back frees the groove, but
+not the pocket. So no rigid mold in two halves works for this part. **Make the mold of silicone**, which can stretch, or change the
+part.
+
+### It traps air when you pour silicone round it
+
+![The modular box cut open: silicone all round the post, and an empty hollow under it](examples/grooved-post-air.png)
+
+**Modular box**, with the settings as they come. The post stands on its pocket, so the air in there can't get out, and the silicone
+never fills it. The tool says so: *about 3.142 ml under the part stays empty: turn the part over, or plug the hollow
+with clay before you pour.*
+
+**Do this instead:** use **Silicone box**, with:
+
+| Setting | Value |
+|---|---|
+| Face down | Top (+Z) |
+
+Now the pocket looks up and the silicone runs into it.
+
+**Expect:**
+
+| What | Modular box, pocket down | Silicone box, pocket up |
+|---|---|---|
+| Inside | 76.2 × 76.2 mm, one layer | 60 × 60 × 40 mm |
+| Silicone | 213.9 ml, without the 3.14 ml in the pocket | 113.1 ml, with the pocket filled |
+
+**Watch for:**
+
+- **Silicone box does not warn about trapped air.** With *Face down* as it comes, Bottom (-Z), the pocket stays empty here too, but the
+  tool gives the same 113.1 ml and no warning. Look under your part yourself.
+- **Casting mold does not warn about it either.** Its vents start at the top of the part. In the mold in the first picture, air can also
+  stay under the ring, and no vent goes there.
+- **No tool says how far the silicone must stretch.** Here the 40 mm foot has to come out through a ring of 32 mm: 25 % more.
+  Look up what your silicone can take, or cut the mold down one side.
+
+These numbers come from SolidCraft 0.77.0.
 
 ## Acorn: a thin silicone layer
 

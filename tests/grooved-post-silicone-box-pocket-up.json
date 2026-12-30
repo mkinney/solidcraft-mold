@@ -1,0 +1,23 @@
+{
+  "entry": "silicone-box",
+  "design": "grooved-post.sc",
+  "params": {
+    "face_down": "+Z"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "face_down": "+Z",
+        "inside_mm": [
+          60,
+          60,
+          40
+        ],
+        "silicone_ml": 113.1
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}
