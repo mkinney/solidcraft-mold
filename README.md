@@ -286,12 +286,14 @@ The mesh can be in a component, turned or moved any way, and that component can 
   way only; two pry slots are at the other corners. The reply is the sheet to work from: the blocks
   to saw, in whole millimetres, and every hole and slot measured from one corner, the same in both
   blocks. It also names the widest cutter that gets into every place of each block's cavity and how
-  deep it must reach: never one wider than a tab or a narrow place, however short that is. It tries our
+  deep it must reach. For that it follows the cavity's walls: in a short tab or a narrow place, whichever
+  way its sides lean, the cutter may leave no more than one plain round corner. On a part with very many
+  holes that can be too much for one run: then it says "not sure", at how many depths, and to measure
+  there yourself, for the cutter it names can be too wide for a narrow place that it did not follow. It tries our
   own steps from 0.5 to 20 mm; on a bigger part the narrowest can't be judged (on 100 x 40 mm it begins
   at 2 mm), and the reply says where it began. Corners come out round, and sloped walls, curved floors
   and what sticks out less than 0.05 mm are not judged. If some flat floors were not looked at (under
-  0.5 mm², or too many for one run), the reply says how many, and it says so too when it could not follow
-  all the walls. It also gives the distance between the pin holes, for a test cut in scrap, and says what
+  0.5 mm², or too many for one run), the reply says how many. It also gives the distance between the pin holes, for a test cut in scrap, and says what
   to do with the first parts. With a press picked or typed in, blocks or a shot too big for it are refused with the
   numbers (a press known by our estimate only gives a hint). The LNS page and the Galomb data sheet
   don't say which way the vise closes on their largest mold, so blocks that go in one way only are

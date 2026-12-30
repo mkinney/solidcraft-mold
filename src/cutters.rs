@@ -11,7 +11,7 @@
 //! worked on. What is left when the work is used up ([`SQUARES`]) is counted, and the sheet says so.
 
 use crate::mesh::{Mesh, cross};
-use crate::walls::{Edge, FIT, Walls};
+use crate::walls::{Edge, FIT, Known, Walls};
 
 /// The cutters tried, mm: our own steps, not a maker's list.
 const TRIED: [f64; 14] = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0];
@@ -24,9 +24,10 @@ const ACROSS: f64 = 8.0;
 /// the tip of a curve in the mesh. They are counted.
 const LEVEL: f64 = 0.02;
 pub const FLOOR: f64 = 0.5;
-/// The most squares worked through for the floors, of both blocks together (a run's fuel is bounded: measured, this
-/// takes a sixth of it, and up to two fifths where hundreds of walls stand close together): some 40 floors as big as the part, and hundreds of small ones.
-const SQUARES: usize = 8_000_000;
+/// The most squares worked through for the floors, of both blocks together (a run's fuel is bounded: measured, a plate
+/// with 171 holes and 20 floors in each block takes 9.6 of the 20 billion for all of its mold): some 40 floors as big
+/// as the part, and hundreds of small ones.
+const SQUARES: usize = 9_000_000;
 /// A triangle looked at for an outline takes less than a square: this many are one.
 const TRIANGLES: usize = 8;
 
@@ -51,10 +52,10 @@ pub struct Need {
 
 /// The most boxes along each side of [`Near`], and the most edges measured in one block (a run's fuel is bounded):
 /// past that the squares alone decide, on the safe side.
-const BOXES: usize = 48;
+const BOXES: usize = 96;
 const WORK: usize = 100_000_000;
-/// The most that is worked on following the walls, of both blocks together (measured: a tenth of a run's fuel): past
-/// that they are not followed, and the sheet says so.
+/// The most that is worked on following the walls, of both blocks together: past that they are not followed, and the
+/// sheet says so. (Measured: 100 round holes take about one million at each depth where they are not the same as before.)
 const WALLS: usize = 12_000_000;
 
 /// A flat triangle of the cavity's floors: how deep, its area and its middle.
@@ -280,9 +281,22 @@ impl Grid {
     }
 }
 
-/// What the cavity of `local` (in the frame) needs in the block above the parting `h`, or the one below it.
+/// What both blocks have used of the work so far, and the walls they know.
+#[derive(Default)]
+struct Used {
+    squares: usize,
+    walked: usize,
+    known: Known,
+}
+
+/// What the cavity of `local` (in the frame) needs in the block above the parting `h`, and in the one below it.
 /// None: that block has no cavity.
-pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
+pub fn needs(local: &Mesh, h: f64) -> [Option<Need>; 2] {
+    let mut used = Used::default();
+    [true, false].map(|top| need(local, h, top, &mut used))
+}
+
+fn need(local: &Mesh, h: f64, top: bool, used: &mut Used) -> Option<Need> {
     let sign = if top { 1.0 } else { -1.0 };
     let (lo, hi) = local.bounds();
     let (wide, long) = (hi[0] - lo[0], hi[1] - lo[1]);
@@ -331,8 +345,9 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
             }
         }
     }
-    // With a cavity in the other block too, that one gets half of the work.
-    let share = if h - lo[2] > LEVEL && hi[2] - h > LEVEL { 2 } else { 1 };
+    // With a cavity in the other block too, that one gets half of the work, and what this one leaves.
+    let share = if top && h - lo[2] > LEVEL && hi[2] - h > LEVEL { 2 } else { 1 };
+    let Used { squares, walked, known } = used;
     let deep = [lo, hi].map(|p| sign * (p[2] - h)).into_iter().fold(0.0, f64::max);
     if deep <= LEVEL || !depth.iter().any(|&d| f64::from(d) > LEVEL) {
         return None;
@@ -361,15 +376,14 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
     let mut seen = vec![usize::MAX; depth.len()];
     // How many of the cutters, from the narrowest, still get everywhere.
     let mut good = judged.len();
-    let (mut work, mut squares, mut left_out) = (0, 0, 0);
-    let (mut walked, mut unfollowed) = (0, 0);
+    let (mut work, mut left_out, mut unfollowed) = (0, 0, 0);
     let mut depths = Vec::new();
     for (turn, floor) in std::iter::once(None).chain(floors.iter().map(Some)).enumerate() {
         if good == 0 {
             // Settled: no floor can make it narrower still.
             break;
         }
-        if squares > SQUARES / share {
+        if *squares > SQUARES / share {
             left_out += 1;
             continue;
         }
@@ -403,7 +417,7 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
                 }
             }
         }
-        squares += local.triangles.len() / TRIANGLES;
+        *squares += local.triangles.len() / TRIANGLES;
         if cells.is_empty() {
             // A ledge narrower than the squares, beside a deeper place: it can't be judged.
             left_out += 1;
@@ -413,23 +427,36 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
         let (part, room) = grid.round(&cells);
         let mut edges = outline(local, h + sign * just);
         let far = [part.nu, part.nv].map(|n| n as f64 * cell);
-        // Only for the cutters that are still good: that keeps it quick.
-        let walls = Walls::new(&edges, [part.first, [0, 1].map(|i| part.first[i] + far[i])], cell, judged[good - 1] / 2.0, &mut walked, WALLS / share);
-        unfollowed += usize::from(!walls.whole);
+        let window = [part.first, [0, 1].map(|i| part.first[i] + far[i])];
+        let all = edges.clone();
         edges.retain(|e| part.meets(e, reach));
         let outside: Vec<bool> = room.iter().map(|x| !x).collect();
         let outside = distance(&outside, part.nu, part.nv);
-        squares += room.len();
-        while good > 0 {
-            if !walls.take(judged[good - 1]) {
+        *squares += room.len();
+        let mut clear = |good: &mut usize| {
+            while *good > 0 {
+                *squares += room.len();
+                if part.clears(&room, &outside, &edges, judged[*good - 1], &mut work) {
+                    break;
+                }
+                *good -= 1;
+            }
+        };
+        // The squares first: the walls are followed only for the cutters that are still good, which keeps that quick.
+        clear(&mut good);
+        if good > 0 {
+            let walls = Walls::new(&all, window, cell, judged[good - 1] / 2.0, known, walked, WALLS / share);
+            unfollowed += usize::from(!walls.whole);
+            let before = good;
+            while good > 0 && !walls.take(judged[good - 1]) {
                 good -= 1;
-                continue;
             }
-            squares += room.len();
-            if part.clears(&room, &outside, &edges, judged[good - 1], &mut work) {
-                break;
+            if good < before {
+                clear(&mut good);
             }
-            good -= 1;
+            if good > 0 && walls.whole {
+                walls.keep(judged[good - 1], known, walked);
+            }
         }
     }
     if good == 0 {
@@ -440,11 +467,19 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
 }
 
 #[cfg(test)]
+mod judge;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::mesh::tests::cuboid;
 
-    fn widest(m: &Mesh, h: f64, top: bool) -> Option<f64> {
+    /// One block alone.
+    pub fn need(m: &Mesh, h: f64, top: bool) -> Option<Need> {
+        super::need(m, h, top, &mut Used::default())
+    }
+
+    pub fn widest(m: &Mesh, h: f64, top: bool) -> Option<f64> {
         let n = need(m, h, top).unwrap();
         assert_eq!(n.unfollowed, 0);
         n.widest
@@ -570,7 +605,7 @@ mod tests {
     type Loop = Vec<[f64; 2]>;
 
     /// A plate from the height `z[0]` to `z[1]` with these outlines, holes among them, whichever way round.
-    fn prism(loops: &[Loop], z: [f64; 2]) -> Mesh {
+    pub fn prism(loops: &[Loop], z: [f64; 2]) -> Mesh {
         let edges: Vec<Edge> = loops.iter().flat_map(|l| (0..l.len()).map(|k| [l[k], l[(k + 1) % l.len()]])).filter(|e| e[0] != e[1]).collect();
         let mut m = Mesh { points: Vec::new(), triangles: Vec::new(), shift: [0.0; 3] };
         let mut quad = |ps: [[f64; 3]; 4]| {
@@ -689,6 +724,15 @@ mod tests {
     }
 
     #[test]
+    fn a_tab_with_round_lips_counts() {
+        // 1 mm round at its foot, then 8 mm wide.
+        for (deep, want) in [(1.5, 8.0), (3.0, 8.0), (9.0, 8.0)] {
+            let l = [arc([25.0, 41.0], 1.0, 270.0, 180.0, 12), vec![[24.0, 40.0 + deep], [16.0, 40.0 + deep]], arc([15.0, 41.0], 1.0, 0.0, -90.0, 12)].concat();
+            assert_eq!(fits(&[plate(40.0, 40.0, &l)]), Some(want), "{deep}");
+        }
+    }
+
+    #[test]
     fn the_flats_of_a_round_end_are_no_narrow_place() {
         // A coarse mesh makes few flats of a round end: a 2.01 mm slot still takes 2 mm, and a 1.95 mm one doesn't.
         for (wide, want) in [(2.01, 2.0), (1.95, 1.5)] {
@@ -729,6 +773,37 @@ mod tests {
         assert!(narrower.len() <= 3, "{}", narrower.join("\n"));
     }
 
+    /// Stairs beside round holes of 3.2 mm with 3 mm between them, all through: the holes are the same at every depth.
+    fn holes(n: [usize; 2], steps: usize) -> Mesh {
+        let at = |k: usize| 5.6 + 6.2 * k as f64;
+        let mut loops: Vec<Loop> = (0..n[0] * n[1]).map(|k| arc([at(k % n[0]), at(k / n[0])], 1.6, 1.0, 1.0 + 360.0 * 31.0 / 32.0, 31)).collect();
+        loops.push(Vec::new());
+        let last = loops.len() - 1;
+        let (u, v) = (at(n[0] - 1) + 5.6, at(n[1] - 1) + 5.6);
+        let step = |k: usize| {
+            let end = u + 2.0 * (steps - 1 - k) as f64;
+            loops[last] = vec![[0.0, 0.0], [end, 0.0], [end, v], [0.0, v]];
+            prism(&loops, [0.5 * k as f64, 0.5 * (k + 1) as f64])
+        };
+        Mesh::merged(&(0..steps).map(step).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn many_holes_through_the_part_are_all_followed() {
+        for (n, steps) in [([5, 4], 1), ([10, 10], 11), ([19, 9], 20)] {
+            let n = need(&holes(n, steps), 0.0, true).unwrap();
+            assert_eq!((n.widest, n.unfollowed, n.left_out), (Some(3.0), 0, 0));
+        }
+        // The other block has the same holes, and does not follow them again.
+        let mut m = holes([10, 10], 6);
+        let mut low = m.clone();
+        low.points.iter_mut().for_each(|p| p[2] = -p[2]);
+        low.triangles.iter_mut().for_each(|t| t.swap(1, 2));
+        m = Mesh::merged(&[m, low]);
+        let [top, bottom] = needs(&m, 0.0).map(Option::unwrap);
+        assert_eq!((top.widest, top.unfollowed, bottom.widest, bottom.unfollowed), (Some(3.0), 0, Some(3.0), 0));
+    }
+
     #[test]
     fn walls_that_do_not_close_are_counted() {
         let mut m = cuboid([0.0; 3], [30.0, 20.0, 5.0]);
@@ -761,6 +836,10 @@ mod tests {
             ("round", vec![arc([0.0; 2], 20.0, 0.0, 357.0, 119)]),
             ("20 mm wide", vec![plate(20.0, 40.0, &[])]),
             ("a hole", vec![plate(60.0, 60.0, &[]), arc([30.0, 30.0], 5.0, 0.0, 350.0, 35)]),
+            ("a cut corner", vec![vec![[0.0, 0.0], [60.0, 0.0], [60.0, 40.0], [2.0, 40.0], [0.0, 38.0]]]),
+            ("a leaning step", vec![plate(60.0, 40.0, &[[30.0, 40.0], [29.5, 41.0], [0.0, 41.0]])]),
+            ("a step with a round lip", vec![plate(60.0, 40.0, &[arc([30.5, 40.5], 0.5, 270.0, 180.0, 9), vec![[30.0, 42.0], [0.0, 42.0]]].concat())]),
+            ("a step on a round", vec![[arc([0.0; 2], 20.0, 10.0, 190.0, 60), arc([0.0; 2], 21.0, 190.0, 370.0, 60)].concat()]),
         ] {
             assert_eq!(fits(&l), Some(20.0), "{what}");
         }

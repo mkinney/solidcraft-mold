@@ -401,8 +401,9 @@ impl Layout {
         let z = &self.sizes;
         let cavity: Vec<Value> = [true, false]
             .into_iter()
-            .filter_map(|top| {
-                let n = cutters::need(local, self.h, top)?;
+            .zip(cutters::needs(local, self.h))
+            .filter_map(|(top, n)| {
+                let n = n?;
                 let skipped = n.left_out + n.small;
                 let floors = n.depths.len() - 1;
                 let how = match n.widest {
@@ -415,9 +416,10 @@ impl Layout {
                                 open.push(not_looked_at(&n));
                             }
                             if n.unfollowed > 0 {
-                                open.push(format!("Not sure: at {} of the {} depths looked at, the walls could not all be followed, so a short tab or a short narrow place there may need a narrower cutter", n.unfollowed, floors + 1));
+                                open.push(format!("Not sure: at {} of the {} depths looked at, the walls could not all be followed, so a tab or a narrow place there may need a narrower cutter", n.unfollowed, floors + 1));
                             }
-                            format!("a cutter up to {d} mm wide gets into the places looked at: the parting and just above {floors} of the {} flat floors. {}. Measure those yourself before you buy a cutter", floors + skipped, open.join(". "))
+                            let gets = if n.unfollowed == 0 { "gets" } else { "seems to get" };
+                            format!("a cutter up to {d} mm wide {gets} into the places looked at: the parting and just above {floors} of the {} flat floors. {}. Measure those yourself before you buy a cutter", floors + skipped, open.join(". "))
                         };
                         format!("{gets}. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0))
                     }
@@ -660,7 +662,7 @@ mod tests {
         let mut open = cuboid([0.0, 0.0, 5.0], [30.0, 20.0, 8.0]);
         open.triangles.pop();
         let (n, open) = how(&open);
-        assert!(n == 0 && !open.contains("every place") && open.contains("just above 1 of the 1 flat floors. Not sure: at 2 of the 2 depths looked at"), "{open}");
+        assert!(n == 0 && !open.contains("every place") && open.contains("seems to get into") && open.contains("just above 1 of the 1 flat floors. Not sure: at 2 of the 2 depths looked at"), "{open}");
     }
 
     #[test]
