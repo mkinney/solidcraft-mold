@@ -112,6 +112,25 @@ def block(x, y, z):
     return [(x * a, y * b, z * c) for a, b, c in corners], triangles
 
 
+def fine_block(n, x, y, z):
+    """A box of x * y * z mm3 whose top and bottom are n x n squares of two triangles, and its sides n
+    strips: 4 n n + 8 n triangles that 12 could do."""
+    corners = [(x * i / n, y * j / n, h) for h in (0.0, z) for i in range(n + 1) for j in range(n + 1)]
+    top = (n + 1) ** 2
+
+    def at(i, j):
+        return i * (n + 1) + j
+
+    triangles = []
+    for i in range(n):
+        for j in range(n):
+            a, b, c, d = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)
+            triangles += [(a, c, b), (a, d, c), (top + a, top + b, top + c), (top + a, top + c, top + d)]
+        for a, b in ((at(i, 0), at(i + 1, 0)), (at(n, i), at(n, i + 1)), (at(i + 1, n), at(i, n)), (at(0, i + 1), at(0, i))):
+            triangles += [(a, b, top + b), (a, top + b, top + a)]
+    return corners, triangles
+
+
 def write(path, vertices, triangles):
     with open(path, "w") as f:
         f.write("o Figure\n")
@@ -152,6 +171,8 @@ def main():
         # A box of 2 x 1 x 0.5 inches, and one of 50 x 40 x 30 mm: read as mm and as inches.
         ("mesh-box-2-x-1-inches", block(2.0, 1.0, 0.5)),
         ("mesh-box-50-x-40", block(50.0, 40.0, 30.0)),
+        # 16,896 triangles and 8,450 corners: a little over what a plugin can read.
+        ("mesh-box-too-fine", fine_block(64, 50.0, 40.0, 30.0)),
     ):
         write(os.path.join(out, name + ".obj"), *mesh)
 

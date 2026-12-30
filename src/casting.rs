@@ -55,6 +55,8 @@ pub struct Options {
     pub parting_face: Option<(String, [f64; 3])>,
     pub wall: f64,
     pub shrink: f64,
+    /// How far a mesh too fine to read may be moved to reduce it, mm; 0 reduces none.
+    pub reduce_within: f64,
     pub keys: Option<(f64, f64)>,
     pub pour: Pour,
     pub spout: Option<f64>,
@@ -106,6 +108,11 @@ pub fn shrink(p: &Value, d: f64) -> Result<f64, PluginError> {
     let s = num(p, "shrink", d);
     if (0.0..=10.0).contains(&s) { Ok(s) } else { Err(invalid("shrink", "must be between 0 and 10 %")) }
 }
+/// How far a mesh too fine to read may be moved to reduce it.
+pub fn reduce_within(p: &Value) -> Result<f64, PluginError> {
+    let within = num(p, "reduce_within", mesh_part::REDUCE_WITHIN);
+    if (0.0..=2.0).contains(&within) { Ok(within) } else { Err(invalid("reduce_within", "must be between 0 and 2 mm")) }
+}
 /// The registration keys: their diameter and clearance, `None` when switched off. The defaults are
 /// the entry's own (the casting mold's keys are 6 mm with 0.2 mm clearance, the injection mold's
 /// 8 mm with 0.1 mm), the same as in plugin.json.
@@ -143,6 +150,7 @@ impl Options {
             parting_face,
             wall: positive(p, "wall", 12.0)?,
             shrink: shrink(p, 0.0)?,
+            reduce_within: reduce_within(p)?,
             keys: keys(p, true, 6.0, 0.2)?,
             pour,
             spout: if flag(p, "spout", true) { Some(positive(p, "spout_diameter", 8.0)?) } else { None },
@@ -197,11 +205,11 @@ pub fn prepare(parts: &[String], shrink: f64) -> Result<Vec<Prepared>, PluginErr
 }
 
 /// [`prepare`] for parts that can be meshes too: all of them ready to mold, and which are meshes.
-/// Every part is measured first, so a mesh over the limits or not closed is refused before
-/// anything is made.
-fn prepare_any(parts: &[String], shrink: f64) -> Result<(Vec<Prepared>, Vec<MeshPart>), PluginError> {
+/// Every part is measured first, so a mesh that is not closed is refused before anything is made. One
+/// over the limits is reduced, if that moves its surface no more than `reduce_within` mm.
+fn prepare_any(parts: &[String], shrink: f64, reduce_within: f64) -> Result<(Vec<Prepared>, Vec<MeshPart>), PluginError> {
     let bodies = parts.iter().map(|part| host::measured(part)).collect::<Result<Vec<_>, _>>()?;
-    let found = parts.iter().zip(&bodies).map(|(part, body)| mesh_part::find(part, body)).collect::<Result<Vec<_>, _>>()?;
+    let found = parts.iter().zip(&bodies).map(|(part, body)| mesh_part::find_or_reduce(part, body, reduce_within)).collect::<Result<Vec<_>, _>>()?;
     let prepared = parts
         .iter()
         .zip(&bodies)
@@ -420,7 +428,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
     let parts = host::parts(&o.bodies, true)?;
     step(0.0, "Reading the parts")?;
-    let (prepared, meshes) = prepare_any(&parts, o.shrink)?;
+    let (prepared, meshes) = prepare_any(&parts, o.shrink, o.reduce_within)?;
     let all = Mesh::merged(&prepared.iter().map(|p| p.mesh.clone()).collect::<Vec<_>>());
     let local = all.local(f);
     let bounds = local_bounds(&prepared, f);

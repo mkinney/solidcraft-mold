@@ -1,0 +1,29 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-figure-20000.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 20000,
+            "reduced": {
+              "triangles": 8000,
+              "off_mm": 0.027
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

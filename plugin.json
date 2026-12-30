@@ -22,11 +22,13 @@
       "component.list",
       "document.inspect",
       "inspect.classify_points",
+      "inspect.compare",
       "inspect.draft",
       "inspect.holes",
       "inspect.interference",
       "inspect.measure",
       "mesh.convert",
+      "mesh.reduce",
       "model.edges",
       "model.faces",
       "model.mesh",
@@ -284,7 +286,7 @@
             "body": {
               "type": "array",
               "title": "Parts",
-              "description": "The parts to cast; several go in one mold. A mesh is copied into a solid for the mold, up to 16,384 triangles. Left empty, the design's only body.",
+              "description": "The parts to cast; several go in one mold. A mesh is copied into a solid for the mold. Left empty, the design's only body.",
               "maxItems": 8,
               "x-solidcraft-selection": {
                 "version": 1,
@@ -293,6 +295,15 @@
                 ]
               },
               "x-solidcraft-section": "Part"
+            },
+            "reduce_within": {
+              "type": "number",
+              "title": "Reduce a fine mesh within",
+              "description": "A mesh over 16,384 triangles is cut with a reduced copy of it; refused if that is anywhere further off than this. 0 reduces none.",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 2,
+              "unit": "mm"
             },
             "pull": {
               "type": "string",

@@ -19,6 +19,14 @@ const POINT_LIMIT: u64 = 8192;
 /// more triangles than the mesh had, measured), and a run takes about 10 s.
 const REDUCE_TO: u64 = 8000;
 
+/// What a mesh is reduced to when [`REDUCE_TO`] moves it too far: a little under both limits (a closed
+/// mesh of 16,000 triangles in one piece with no hole through it has 8,002 corners).
+const REDUCE_TO_FINER: u64 = 16000;
+
+/// How far a reduced mesh may be from the picked one, mm, unless the user says otherwise. Our choice:
+/// twice the 0.05 mm that the tools read a simple solid's curved faces to (`host::mesh_tolerance`).
+pub const REDUCE_WITHIN: f64 = 0.1;
+
 /// How far Convert Mesh may move a face off the triangles (mm): the least it takes. At its own
 /// 0.05 mm a run of facets near enough to an arc becomes a cylinder, and the cavity is not the mesh
 /// any more (a 32-sided prism 20 mm across gained 40 mm³).
@@ -43,6 +51,21 @@ pub struct MeshPart {
     pub max: [f64; 3],
     /// What it holds, mm³ (0 where SolidCraft gives none).
     pub volume: f64,
+    /// The copy with fewer triangles that is used in its place, when it has too many.
+    pub reduced: Option<Reduced>,
+}
+
+/// A copy of a mesh with fewer triangles ([`find_or_reduce`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reduced {
+    body: String,
+    triangles: u64,
+    min: [f64; 3],
+    max: [f64; 3],
+    volume: f64,
+    /// The farthest the two surfaces are apart, mm, and where.
+    off: f64,
+    at: Option<[f64; 3]>,
 }
 
 impl MeshPart {
@@ -93,29 +116,41 @@ fn read(body: &Value) -> Result<Option<MeshPart>, String> {
         return Ok(None);
     }
     let part = body["name"].as_str().unwrap_or_default().to_string();
-    let (triangles, points) = (body["faces"].as_u64().unwrap_or(0), body["vertices"].as_u64().unwrap_or(0));
-    if triangles > MESH_LIMIT || points > POINT_LIMIT {
+    let (triangles, points) = size_of(body);
+    if too_fine(body) {
         return Err(format!(
             "`{part}` is a mesh of {triangles} triangles and {points} corners, and this tool can read at most {MESH_LIMIT} and {POINT_LIMIT}. Two commands fix it: 1. Reduce Mesh (mesh.reduce) on `{part}` with a triangle count of {REDUCE_TO}, which makes a new body, `{part} Reduced`; 2. Convert Mesh (mesh.convert) on `{part} Reduced`, which makes it a solid. Then pick `{part} Reduced`; `{part}` stays as it is"
         ));
     }
     if body["closed"] != true {
-        return Err(format!(
-            "`{part}` is a mesh of {triangles} triangles that is not closed, so it has no inside to cast. Convert Mesh (mesh.convert) with Repair on fills its holes and makes it a solid (copy `{part}` first to keep the mesh): then pick the solid. A sheet with no thickness has to be thickened in a mesh editor instead"
-        ));
+        return Err(not_closed(&part, triangles));
     }
     let corner = |k: &str| host::triple(&body["bbox"][k]).ok_or_else(|| format!("`{part}` has no size"));
     let volume = body["volume_mm3"].as_f64().unwrap_or(0.0).abs();
-    Ok(Some(MeshPart { triangles, min: corner("min")?, max: corner("max")?, volume, part }))
+    Ok(Some(MeshPart { triangles, min: corner("min")?, max: corner("max")?, volume, reduced: None, part }))
+}
+
+/// A measured mesh's triangles and corners.
+fn size_of(body: &Value) -> (u64, u64) {
+    (body["faces"].as_u64().unwrap_or(0), body["vertices"].as_u64().unwrap_or(0))
+}
+
+/// Whether a measured mesh has more than SolidCraft hands a plugin.
+fn too_fine(body: &Value) -> bool {
+    let (triangles, points) = size_of(body);
+    triangles > MESH_LIMIT || points > POINT_LIMIT
+}
+
+fn not_closed(part: &str, triangles: u64) -> String {
+    format!(
+        "`{part}` is a mesh of {triangles} triangles that is not closed, so it has no inside to cast. Convert Mesh (mesh.convert) with Repair on fills its holes and makes it a solid (copy `{part}` first to keep the mesh): then pick the solid. A sheet with no thickness has to be thickened in a mesh editor instead"
+    )
 }
 
 /// Whether a measured body is a mesh that [`read`] refuses only because it is not closed, so its
 /// triangles can be read to say why.
 fn open_mesh(body: &Value) -> bool {
-    body["measured_by"] == "mesh"
-        && body["closed"] != true
-        && body["faces"].as_u64().unwrap_or(0) <= MESH_LIMIT
-        && body["vertices"].as_u64().unwrap_or(0) <= POINT_LIMIT
+    body["measured_by"] == "mesh" && body["closed"] != true && !too_fine(body)
 }
 
 /// Refuses a mesh whose parts only touch along an edge. SolidCraft calls it not closed, but Convert
@@ -161,10 +196,96 @@ pub fn find(part: &str, body: &Value) -> Result<Option<MeshPart>, PluginError> {
     read(body).map_err(PluginError::Unsupported)
 }
 
+/// [`find`], but a closed mesh too fine to read is reduced (a copy of it: the picked one stays) to
+/// [`REDUCE_TO`] triangles, or to [`REDUCE_TO_FINER`] if that moves its surface further than `within`
+/// mm, and refused if both do. With `within` 0 none is reduced.
+pub fn find_or_reduce(part: &str, body: &Value, within: f64) -> Result<Option<MeshPart>, PluginError> {
+    if body["measured_by"] != "mesh" || !too_fine(body) || within <= 0.0 {
+        return find(part, body);
+    }
+    let (triangles, _) = size_of(body);
+    if body["closed"] != true {
+        return Err(PluginError::Unsupported(not_closed(part, triangles)));
+    }
+    let mut nearest: Option<Reduced> = None;
+    for to in [REDUCE_TO, REDUCE_TO_FINER] {
+        if to >= triangles {
+            break;
+        }
+        let reply = run("mesh.reduce", json!({"body": part, "triangle_count": to}))?;
+        let copy = host::created(&reply, "mesh.reduce")?;
+        // The two compared as SolidCraft measures it: points all over each surface, its corners among
+        // them, to the other. The picked mesh can't be handed to a plugin to do it here.
+        let seen = run("inspect.compare", json!({"a": part, "b": copy, "measure_regions": false, "max_regions": 1}))?;
+        match compared(copy, &seen) {
+            Some(r) if r.off <= within => {
+                let corner = |k: &str| host::triple(&body["bbox"][k]).ok_or_else(|| PluginError::Trap(format!("`{part}` has no size")));
+                let volume = body["volume_mm3"].as_f64().unwrap_or(0.0).abs();
+                return Ok(Some(MeshPart { part: part.into(), triangles, min: corner("min")?, max: corner("max")?, volume, reduced: Some(r) }));
+            }
+            Some(r) if nearest.as_ref().is_none_or(|n| r.off < n.off) => nearest = Some(r),
+            _ => {}
+        }
+        host::take_back(&[reply["feature"].as_u64().ok_or_else(|| PluginError::Trap("mesh.reduce did not say which step it made".into()))?])?;
+    }
+    Err(too_far(part, triangles, within, nearest.as_ref()))
+}
+
+/// The reduced copy from the reply that compares it with its mesh (`b` with `a`); `None` when it can't
+/// be used: not closed any more, still too fine, or not measured.
+fn compared(copy: String, seen: &Value) -> Option<Reduced> {
+    let b = &seen["b"];
+    if b["closed"] != true || too_fine(b) {
+        return None;
+    }
+    let way = |k: &str| Some((seen["deviation"][k]["max_mm"].as_f64()?, host::triple(&seen["deviation"][k]["at"])));
+    let (there, back) = (way("a_to_b")?, way("b_to_a")?);
+    let (off, at) = if there.0 >= back.0 { there } else { back };
+    Some(Reduced {
+        body: copy,
+        triangles: size_of(b).0,
+        min: host::triple(&b["bbox"]["min"])?,
+        max: host::triple(&b["bbox"]["max"])?,
+        volume: b["volume_mm3"].as_f64()?.abs(),
+        off,
+        at,
+    })
+}
+
+/// Refuses a mesh that no reduced copy is near enough to.
+fn too_far(part: &str, triangles: u64, within: f64, nearest: Option<&Reduced>) -> PluginError {
+    let has = format!("`{part}` is a mesh of {triangles} triangles, more than this tool can read ({MESH_LIMIT}, and {POINT_LIMIT} corners)");
+    let Some(n) = nearest else {
+        return PluginError::Unsupported(format!(
+            "{has}, and SolidCraft's Reduce Mesh gives no closed mesh small enough. Simplify it in a mesh editor, insert it again and pick that"
+        ));
+    };
+    let at = n.at.map(|p| p.map(plan::round)).map_or(String::new(), |p| format!(" near ({}, {}, {})", p[0], p[1], p[2]));
+    crate::invalid(
+        "reduce_within",
+        format!(
+            "{has}, and reduced to {} its surface is up to {:.3} mm off{at}. You allow {} mm: allow {:.2} mm if you can spare that detail, or simplify the mesh in a mesh editor where detail doesn't matter",
+            n.triangles,
+            n.off,
+            within,
+            ((n.off * 100.0).floor() + 1.0) / 100.0
+        ),
+    )
+}
+
 /// The part's copy made into a solid, and its triangles in world coordinates. The triangles are
 /// checked first: a conversion that fails ends the run with SolidCraft's own message.
 pub fn solid_copy(m: &MeshPart, name: &str) -> Result<(String, Mesh), PluginError> {
     let part = m.part.as_str();
+    if let Some(r) = &m.reduced {
+        let mesh = host::part_mesh(&r.body, r.min, r.max)?;
+        one_piece(part, &mesh).and_then(|()| some_inside(part, &mesh)).map_err(PluginError::Unsupported)?;
+        // Copied like any other, so that it is in the active component whatever the part's is.
+        let copy = host::copy(&r.body, name)?;
+        run("solid.remove", json!({"bodies": [r.body]}))?;
+        let reply = run("mesh.convert", json!({"body": copy, "repair": true, "tolerance": FACET_TOLERANCE}))?;
+        return Ok((host::created(&reply, "mesh.convert")?, mesh));
+    }
     let mesh = host::part_mesh(part, m.min, m.max)?;
     one_piece(part, &mesh).and_then(|()| some_inside(part, &mesh)).map_err(PluginError::Unsupported)?;
     let copy = host::copy(part, name)?;
@@ -239,6 +360,18 @@ pub fn report(meshes: &[MeshPart]) -> (Vec<Value>, Vec<String>) {
         .iter()
         .map(|m| {
             let size = m.size().map(plan::round);
+            if let Some(r) = &m.reduced {
+                let less = if m.volume > 0.0 { 100.0 * (r.volume - m.volume) / m.volume } else { 0.0 };
+                return (
+                    json!({"part": m.part, "triangles": m.triangles, "size_mm": size, "reduced": {
+                        "triangles": r.triangles, "off_mm": plan::round(r.off), "off_at": r.at.map(|p| p.map(plan::round)), "volume_percent": plan::round(less)
+                    }}),
+                    format!(
+                        "`{}` is a mesh ({} triangles, {} x {} x {} mm), more than a tool can read: the mold was cut with a copy reduced to {} triangles and made into a solid. Its surface is up to {:.3} mm off the mesh's, and its volume {:+.2}%. The mesh is unchanged",
+                        m.part, m.triangles, size[0], size[1], size[2], r.triangles, r.off, less
+                    ),
+                );
+            }
             (
                 json!({"part": m.part, "triangles": m.triangles, "size_mm": size}),
                 format!(
@@ -271,7 +404,7 @@ mod tests {
     #[test]
     fn a_closed_mesh_gives_its_triangles_and_size() {
         let m = read(&measured(5000, 2502, true)).unwrap().unwrap();
-        assert_eq!(m, MeshPart { part: "Figure".into(), triangles: 5000, min: [-15.0, -14.0, 0.0], max: [15.0, 14.0, 37.0], volume: 16000.0 });
+        assert_eq!(m, MeshPart { part: "Figure".into(), triangles: 5000, min: [-15.0, -14.0, 0.0], max: [15.0, 14.0, 37.0], volume: 16000.0, reduced: None });
         let (reply, notes) = report(&[m]);
         assert_eq!(reply, vec![json!({"part": "Figure", "triangles": 5000, "size_mm": [30.0, 28.0, 37.0]})]);
         assert!(notes[0].contains("is a mesh (5000 triangles, 30 x 28 x 37 mm)"), "{}", notes[0]);
@@ -279,7 +412,7 @@ mod tests {
 
     /// A box from the origin, as a mesh part.
     fn box_part(size: [f64; 3]) -> MeshPart {
-        MeshPart { part: "Figure".into(), triangles: 12, min: [0.0; 3], max: size, volume: size.iter().product() }
+        MeshPart { part: "Figure".into(), triangles: 12, min: [0.0; 3], max: size, volume: size.iter().product(), reduced: None }
     }
 
     #[test]
@@ -317,6 +450,72 @@ mod tests {
         // No unit helps a speck of 0.001 mm: it says so rather than offer one.
         let (reply, note) = box_part([0.001; 3]).unit_doubt(12.0).unwrap();
         assert!(reply["could_be"] == json!([]) && note.contains("not in cm, inches or meters"), "{note}");
+    }
+
+    /// SolidCraft's part in a reduction: a copy off by so much at each triangle count, closed or not.
+    fn reducing(off: fn(u64) -> f64, closed: bool) {
+        let mut to = 0;
+        host::stand_in::set(move |command, args| {
+            Ok(match command {
+                "mesh.reduce" => {
+                    to = args["triangle_count"].as_u64().unwrap();
+                    json!({"created_bodies": ["Figure Reduced"], "feature": 7})
+                }
+                "inspect.compare" => json!({
+                    "b": {"closed": closed, "faces": to, "vertices": to / 2 + 2, "volume_mm3": 15840.0, "bbox": {"min": [-15.0, -14.0, 0.0], "max": [15.0, 14.0, 36.9]}},
+                    "deviation": {"a_to_b": {"max_mm": off(to), "at": [0.0, 0.0, 37.0]}, "b_to_a": {"max_mm": 0.001, "at": [1.0, 0.0, 0.0]}}
+                }),
+                "timeline.delete" => {
+                    assert_eq!(args["features"], json!([7]));
+                    json!({})
+                }
+                other => panic!("{other} was not expected"),
+            })
+        });
+    }
+
+    #[test]
+    fn a_mesh_too_fine_is_reduced_only_as_far_as_allowed() {
+        host::start_run();
+        let fine = measured(20000, 10002, true);
+        // 0.09 mm off at 8,000 triangles and 0.02 mm at 16,000: the first will do within 0.1 mm and at its
+        // very limit, the second just under it, and none within 0.01 mm.
+        let off = |to| if to == REDUCE_TO { 0.09 } else { 0.02 };
+        for (within, to) in [(0.1, 8000), (0.09, 8000), (0.0899, 16000)] {
+            reducing(off, true);
+            let m = find_or_reduce("Figure", &fine, within).unwrap().unwrap();
+            assert_eq!((m.triangles, m.reduced.as_ref().unwrap().triangles), (20000, to), "within {within} mm");
+            if to == 8000 {
+                let (reply, notes) = report(&[m]);
+                // 15,840 mm³ of 16,000 is 1% less.
+                assert_eq!(reply[0]["reduced"], json!({"triangles": 8000, "off_mm": 0.09, "off_at": [0.0, 0.0, 37.0], "volume_percent": -1.0}));
+                assert!(notes[0].contains("up to 0.090 mm off") && notes[0].contains("-1.00%"), "{}", notes[0]);
+            }
+        }
+        reducing(off, true);
+        let refused = find_or_reduce("Figure", &fine, 0.01).unwrap_err();
+        let PluginError::InvalidInput(f) = refused else { panic!("{refused:?}") };
+        assert_eq!(f.field, "reduce_within");
+        for words in ["reduced to 16000 its surface is up to 0.020 mm off near (0, 0, 37)", "You allow 0.01 mm: allow 0.03 mm"] {
+            assert!(f.reason.contains(words), "{}", f.reason);
+        }
+        host::stand_in::clear();
+    }
+
+    #[test]
+    fn a_mesh_that_reduces_to_an_open_one_is_refused_and_0_reduces_none() {
+        host::start_run();
+        reducing(|_| 0.0, false);
+        let fine = measured(20000, 10002, true);
+        let refused = format!("{:?}", find_or_reduce("Figure", &fine, 0.1).unwrap_err());
+        assert!(refused.contains("gives no closed mesh small enough"), "{refused}");
+        host::stand_in::set(|command, _| panic!("{command} was not expected"));
+        assert!(format!("{:?}", find_or_reduce("Figure", &fine, 0.0).unwrap_err()).contains("mesh.reduce"));
+        assert!(format!("{:?}", find_or_reduce("Figure", &measured(20001, 10002, false), 0.1).unwrap_err()).contains("not closed"));
+        // One within the limits is not reduced, nor a solid looked at.
+        assert_eq!(find_or_reduce("Figure", &measured(16380, 8192, true), 0.1).unwrap().unwrap().reduced, None);
+        assert_eq!(find_or_reduce("Block", &json!({"name": "Block", "measured_by": "smlib", "faces": 20000}), 0.1).unwrap(), None);
+        host::stand_in::clear();
     }
 
     #[test]

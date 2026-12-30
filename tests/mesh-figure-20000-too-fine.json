@@ -1,7 +1,9 @@
 {
   "entry": "casting-mold",
   "design": "mesh-figure-20000.sc",
-  "params": {},
+  "params": {
+    "reduce_within": 0
+  },
   "expect": {
     "error": "unsupported",
     "message": "Two commands fix it: 1. Reduce Mesh (mesh.reduce) on `Figure`"

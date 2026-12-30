@@ -141,16 +141,25 @@ on a foot, 30 x 30 x 37 mm) and the default settings. A preview takes as long as
 | 5,000 | made in 6 s |
 | 9,800 | made in 13 s |
 | 16,380 | made in 34 s |
-| 20,000 | refused at once, nothing is changed |
 
 The limit is what SolidCraft hands a plugin of one body: 16,384 triangles and 8,192 corners. A closed
-mesh in one piece with no hole through it reaches the corners first, at 16,380 triangles. Over the
-limit, two commands get the mesh ready:
+mesh in one piece with no hole through it reaches the corners first, at 16,380 triangles. A finer mesh is
+cut with a **reduced copy** of it, to 8,000 triangles (our choice: about half the limit), and the picked
+mesh stays as it is. SolidCraft then measures the two surfaces against each other, both ways, and the result
+says how far apart they are at the most, where, and how much volume the reduction took. If that is more than
+**Reduce a fine mesh within** (0.1 mm, our choice), 16,000 triangles are tried, and if that is too far off as
+well, the mesh is refused with the distance that would do. 0 there reduces nothing: the message then gives
+the two commands to do it by hand, Reduce Mesh and Convert Mesh. The Silicone Mold reduces none: do it by hand there.
 
-1. **Reduce Mesh** (`mesh.reduce`), to 8,000 triangles (our choice: about half the limit, so a run
-   takes about 10 s). It makes a new body, `<name> Reduced`, and leaves the full mesh. Look the
-   reduced one over: fine detail can go.
-2. **Convert Mesh** (`mesh.convert`) on `<name> Reduced`, which makes it a solid. Pick that.
+Measured with the same test mesh made finer, reduced to 8,000 triangles, three runs at a time on one computer:
+
+| Triangles | Farthest off | Volume | Whole run |
+|---|---|---|---|
+| 49,928 | 0.032 mm | -0.13% | 24 s |
+| 199,712 | 0.031 mm | -0.15% | 28 s |
+| 999,698 | 0.033 mm | -0.16% | 41 s |
+
+A shape with finer detail loses more: read the distance in the result.
 
 Also refused: a mesh that is not closed (Convert Mesh with Repair on closes its holes), one whose
 parts only touch along an edge (repairing that one can lose volume: join the parts or move them apart

@@ -1,0 +1,59 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-box-too-fine.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false,
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "block_mm": [
+          74,
+          64,
+          54
+        ],
+        "meshes": [
+          {
+            "part": "Figure",
+            "triangles": 16896,
+            "size_mm": [
+              50,
+              40,
+              30
+            ],
+            "reduced": {
+              "triangles": 8000,
+              "off_mm": 0,
+              "volume_percent": 0
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 97872.0
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 97872.0
+        },
+        {
+          "name": "Figure",
+          "measured_by": "mesh",
+          "faces": 16896,
+          "volume_mm3": 60000
+        }
+      ]
+    }
+  }
+}
