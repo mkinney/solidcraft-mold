@@ -118,6 +118,13 @@ check, which can't change the design. Leave the permission off and everything bu
   where), and how much of the part has too little **draft**. *Show draft* colours the part.
   A parting that would leave a part's cavity closed inside one half is refused.
 - **Lay out for printing** turns the top half over beside the bottom one.
+- **Suggestions**, which change nothing. The reply gives, for X, Y and Z, how much of the part would lock if the
+  mold opened that way, parted flat where the part is widest (`directions`); when another way locks at least a tenth
+  less than the one you chose, the result says so. It looks at a grid of 32 x 32 columns and leaves out gaps
+  under 0.3 mm, so it is a guide: the undercut check of the mold itself decides. And it finds the largest **flat
+  base** the part could stand on, if it is at least as big as a square round the spout (`flat_bases`). When a mesh's
+  base does not face up, the result says so: pouring is from the top, and the spout's mark is best on the base.
+  Where there is no spout, none is told to turn.
 
 ### A mesh as the part
 

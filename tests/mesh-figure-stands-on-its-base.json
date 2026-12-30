@@ -1,0 +1,35 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "directions": {
+          "least": [
+            "X",
+            "Y"
+          ]
+        },
+        "flat_bases": [
+          {
+            "part": "Figure",
+            "area_mm2": 309.017,
+            "faces": "-Z",
+            "middle": [
+              0,
+              0,
+              0
+            ],
+            "faces_up": false
+          }
+        ]
+      }
+    }
+  }
+}

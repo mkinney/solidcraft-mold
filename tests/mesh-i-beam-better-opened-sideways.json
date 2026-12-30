@@ -1,0 +1,46 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-i-beam.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "opens_along": "Z",
+        "directions": {
+          "tried": [
+            {
+              "opens_along": "X",
+              "undercut_mm2": 0
+            },
+            {
+              "opens_along": "Y",
+              "undercut_mm2": 0
+            },
+            {
+              "opens_along": "Z",
+              "undercut_mm2": 1200,
+              "undercut_percent": 75
+            }
+          ],
+          "least": [
+            "X",
+            "Y"
+          ]
+        },
+        "flat_bases": [
+          {
+            "part": "Figure",
+            "area_mm2": 1600,
+            "faces": "+Z",
+            "faces_up": true
+          }
+        ]
+      }
+    }
+  }
+}

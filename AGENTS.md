@@ -16,6 +16,8 @@ No host calls, unit tested natively:
 - `src/look.rs`: a close look, in columns 0.05 mm apart, at the undercuts another plugin found: what holds a half
   there against the mold's own parting, and the width it could miss. Its work is bounded (`WORK`): the check must
   never use up a run's fuel or memory.
+- `src/direction.rs`: the casting mold's suggestions: the opening direction with the least undercut
+  (`Tried`, `suggest`) and the flat base to pour through (`Base`).
 - `src/parting.rs`: the parting surface that follows the outline (rays, sections, heights;
   rim steps smoothed so facet noise doesn't fold the loft; heights between rays curved like the
   loft).

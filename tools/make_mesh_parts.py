@@ -100,6 +100,20 @@ def flat_tetrahedron():
     return corners, [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)]
 
 
+def i_beam():
+    """An I-beam 40 mm long along Y: flanges 40 x 10 mm, a web 10 mm thick and 20 mm high; 40,000 mm3."""
+    outline = [(0, 0), (40, 0), (40, 10), (25, 10), (25, 30), (40, 30), (40, 40), (0, 40), (0, 30), (15, 30), (15, 10), (0, 10)]
+    # Its end as triangles: two for each flange (with the web's corners on its edge) and the web.
+    end = [(0, 1, 2), (0, 2, 3), (0, 3, 10), (0, 10, 11), (10, 3, 4), (10, 4, 9), (7, 8, 9), (7, 9, 4), (7, 4, 5), (7, 5, 6)]
+    n = len(outline)
+    corners = [(float(x), y, float(z)) for y in (0.0, 40.0) for x, z in outline]
+    triangles = end + [(a + n, c + n, b + n) for a, b, c in end]
+    for i in range(n):
+        j = (i + 1) % n
+        triangles += [(i, i + n, j + n), (i, j + n, j)]
+    return corners, triangles
+
+
 def pyramid():
     """A leaning pyramid, 20,000 mm3: half a turn about X, Y or Z keeps the size of its box."""
     corners = [(0.0, 0.0, 0.0), (40.0, 0.0, 0.0), (40.0, 30.0, 0.0), (0.0, 30.0, 0.0), (10.0, 8.0, 50.0)]
@@ -141,6 +155,7 @@ def main():
         ("mesh-edge-cubes", edge_cubes()),
         ("mesh-cube", cube(0.0, 20.0)),
         ("mesh-prism", prism()),
+        ("mesh-i-beam", i_beam()),
         ("mesh-flat", flat_tetrahedron()),
         ("mesh-pyramid", pyramid()),
     ):

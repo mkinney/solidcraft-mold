@@ -1,0 +1,21 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-figure-800.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false,
+    "pull": "X"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "undercuts": [],
+        "directions": {
+          "least": null
+        }
+      }
+    }
+  }
+}

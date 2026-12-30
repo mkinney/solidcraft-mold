@@ -20,6 +20,7 @@ use crate::features;
 use crate::host::{self, run, step};
 use crate::invalid;
 use crate::mesh::{Columns, Mesh};
+use crate::direction::{self, Base, Tried};
 use crate::mesh_part::{self, MeshPart};
 use crate::plan::{self, Bounds, Frame, Parting, Side};
 use crate::survey::Survey;
@@ -436,6 +437,11 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         return Err(closed_inside(&pieces, &alone, &survey, parting));
     }
     let undercuts = survey.undercuts(|_, _| parting);
+    // What each opening direction would lock, and a flat base wide enough for the spout: only said.
+    let tried: Vec<Tried> = (0..3).map(Frame::new).map(|g| Tried::new(g, &all.local(g), local_bounds(&prepared, g), HEIGHTS)).collect();
+    let (directions, direction_note) = direction::suggest(&tried, f);
+    let least = o.spout.unwrap_or(o.runner).powi(2);
+    let bases: Vec<(&str, Base)> = prepared.iter().filter_map(|p| Some((p.part.as_str(), Base::of(&p.mesh, least)?))).collect();
     // The parts themselves, with the plane where it is on each: a cavity is grown about its middle.
     let on = |p: &Prepared| check::on_part(parting, f.local(p.min)[2], f.local(p.max)[2], o.shrink);
     let asked = prepared.iter().map(|p| (p.part.clone(), on(p))).collect();
@@ -608,6 +614,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
 
     let (undercut_reply, undercut_note) = features::undercut_report(&survey.grid, f, &undercuts);
     notes.extend(undercut_note);
+    notes.extend(direction_note);
+    // A solid was drawn the way up it is; a mesh comes as it was printed, on its base.
+    notes.extend(bases.iter().filter(|(part, _)| o.spout.is_some() && meshes.iter().any(|m| m.part == *part)).filter_map(|(part, base)| base.note(part)));
     let r = plan::round;
     let mut reply = json!({
         "summary": format!(
@@ -627,6 +636,8 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "vents": vents,
         "bolt_holes": bolt_holes,
         "undercuts": undercut_reply,
+        "directions": directions,
+        "flat_bases": bases.iter().map(|(part, base)| base.json(part)).collect::<Vec<_>>(),
         "notes": notes,
     });
     if !mesh_reply.is_empty() {
