@@ -10,6 +10,7 @@ stays as it comes.
 | Part | Tool | What it shows |
 |---|---|---|
 | [Checkers piece](#checkers-piece-an-open-mold) | Casting mold | the simplest mold: one open piece |
+| [Eight checkers pieces](#eight-checkers-pieces-in-one-mold) | Casting mold | several pieces from one pour |
 | [Chess pawn](#chess-pawn-a-mold-in-two-halves) | Casting mold | two halves with keys, a spout and vents |
 | [Board game pawn](#board-game-pawn-a-silicone-box) | Silicone box | a box to pour silicone in |
 | [Acorn](#acorn-a-thin-silicone-layer) | Silicone mold | a thin layer of silicone in a rigid shell |
@@ -41,6 +42,50 @@ the open side, so it needs no spout, vents, keys or bolts.
 
 **Expect:** a block of 56 × 56 × 31 mm in two pieces, and no undercuts. *Mold top* is the mold.
 *Mold bottom* is only a flat plate: you can leave it out.
+
+## Eight checkers pieces in one mold
+
+![One open mold with eight hollows for checkers pieces, beside a plain plate](examples/eight-checkers-pieces.png)
+
+Part: [checkers-set.sc](../tests/checkers-set.sc), the piece above eight times, in two rows of four, 40 mm from middle
+to middle. That leaves 8 mm of mold between two pieces.
+
+**Casting mold**, with the settings of the single piece, and one more:
+
+| Setting | Value |
+|---|---|
+| Parts | **pick all eight pieces** |
+| Pour spout | off |
+| Air vents | 0 |
+| Registration keys | off |
+| Clamp bolt holes | off |
+| Lay out for printing | on |
+
+**Why:** a checkers game needs 24 pieces. With this mold you pour three times and not 24 times.
+
+**Expect:**
+
+| What | Value |
+|---|---|
+| Mold | 176 × 96 × 31 mm in two pieces, no undercuts. *Mold bottom* is a plain plate again: leave it out |
+| *Mold top*, the mold itself | 19 mm high, 283.5 cm³ if you print it solid |
+| Resin for 8 pieces | 41.2 cm³ with 10 % extra |
+| Resin for all 24 | 123.7 cm³ with 10 % extra |
+
+The tool does not say how much resin to mix. Run **Color amounts** on one piece for that, with *Pieces* on 8 or 24 and
+*Color* on *None*.
+
+**If you make your own set:**
+
+- **You place the pieces.** The casting mold has no field for a number: draw the copies (a pattern of the body does it), then pick
+  them. It takes 8 at most. With nothing picked, it stops and asks which part you mean.
+- **Silicone box** and **Modular box** take one part only.
+- **Injection mold** does place them. Take the [single piece](../tests/checkers-piece.sc) and set *Cavities* to 8, the
+  most it makes. You get a block of 107.3 × 207.6 × 37 mm with the channels for the plastic, and a shot of 43.04 cm³: 38.05
+  for the pieces and 4.99 for the channels. The plastic has to flow 95 mm to the four outer pieces and 50 mm to the four
+  inner ones, so these do not fill at the same time.
+
+These numbers come from SolidCraft 0.77.0.
 
 ## Chess pawn: a mold in two halves
 

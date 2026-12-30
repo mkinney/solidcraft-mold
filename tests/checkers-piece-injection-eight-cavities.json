@@ -1,0 +1,35 @@
+{
+  "entry": "injection-mold",
+  "design": "checkers-piece.sc",
+  "params": {
+    "cavities": 8
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "cavities": 8,
+        "layout": {
+          "columns": 2,
+          "rows": 4
+        },
+        "block_mm": [
+          107.32,
+          207.64,
+          37.035
+        ],
+        "undercuts": [],
+        "shot": {
+          "parts_cm3": 38.05,
+          "feed_cm3": 4.986,
+          "total_cm3": 43.036
+        },
+        "feed": {
+          "balanced": false
+        }
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

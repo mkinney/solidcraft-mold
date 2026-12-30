@@ -1,0 +1,19 @@
+{
+  "entry": "color-amounts",
+  "design": "checkers-piece.sc",
+  "params": {
+    "pieces": 24,
+    "color": "none"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "piece_cm3": 4.69,
+        "mix_cm3": 123.7
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

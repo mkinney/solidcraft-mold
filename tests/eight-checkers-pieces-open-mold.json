@@ -1,0 +1,50 @@
+{
+  "entry": "casting-mold",
+  "design": "checkers-set.sc",
+  "params": {
+    "body": [
+      "Checkers piece",
+      "Checkers piece (2)",
+      "Checkers piece (3)",
+      "Checkers piece (4)",
+      "Checkers piece (5)",
+      "Checkers piece (6)",
+      "Checkers piece (7)",
+      "Checkers piece (8)"
+    ],
+    "spout": false,
+    "vents": 0,
+    "keys": false,
+    "bolts": false,
+    "lay_out": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "block_mm": [
+          176,
+          96,
+          31
+        ],
+        "undercuts": [],
+        "vents": 0,
+        "parts": [
+          "Checkers piece",
+          "Checkers piece (2)",
+          "Checkers piece (3)",
+          "Checkers piece (4)",
+          "Checkers piece (5)",
+          "Checkers piece (6)",
+          "Checkers piece (7)",
+          "Checkers piece (8)"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 10,
+      "total": {
+        "volume_mm3": 523776
+      }
+    }
+  }
+}

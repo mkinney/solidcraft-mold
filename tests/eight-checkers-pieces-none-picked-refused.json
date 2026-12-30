@@ -1,0 +1,9 @@
+{
+  "entry": "casting-mold",
+  "design": "checkers-set.sc",
+  "params": {},
+  "expect": {
+    "error": "invalid_input",
+    "message": "the design has several bodies"
+  }
+}
