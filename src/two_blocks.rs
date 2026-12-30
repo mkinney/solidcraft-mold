@@ -50,6 +50,12 @@ const FIRST_PARTS: [&str; 4] = [
     "Write down what gave a good part: press, plastic, temperature, pressure and hold time. It does not carry over to another press",
 ];
 
+/// How many of the cavity's flat floors no cutter was tried in, and why.
+fn not_looked_at(n: &cutters::Need) -> String {
+    let why = [(n.left_out, "too many for one run, or too narrow a ledge to judge".to_string()), (n.small, format!("smaller than {} mm²", cutters::FLOOR))];
+    format!("Not looked at: {}", why.iter().filter(|x| x.0 > 0).map(|x| format!("{} ({})", x.0, x.1)).collect::<Vec<_>>().join(" and "))
+}
+
 /// What the dialog gives for the blocks alone; the wall, feed and gate are the injection mold's.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Choice {
@@ -397,12 +403,21 @@ impl Layout {
             .into_iter()
             .filter_map(|top| {
                 let n = cutters::need(local, self.h, top)?;
+                let skipped = n.left_out + n.small;
                 let how = match n.widest {
-                    Some(d) => format!("a cutter up to {d} mm wide gets into every place, at the parting and just above the flat floors. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0)),
+                    Some(d) => {
+                        let gets = if skipped == 0 {
+                            format!("a cutter up to {d} mm wide gets into every place, at the parting and just above the flat floors")
+                        } else {
+                            format!("a cutter up to {d} mm wide gets into the places looked at: the parting and just above {} of the {} flat floors. {}. Measure those yourself before you buy a cutter", n.depths.len() - 1, n.depths.len() - 1 + skipped, not_looked_at(&n))
+                        };
+                        format!("{gets}. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0))
+                    }
                     None => format!("a {} mm cutter, the narrowest tried, does not get into every place: a corner is too sharp for a round cutter, or a place is too narrow. Look at the letters and the thin ribs first", n.narrowest_tried),
                 };
                 Some(json!({
-                    "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest, "reach_mm": r(n.deep), "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "how": how
+                    "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest, "narrowest_tried_mm": n.narrowest_tried, "reach_mm": r(n.deep),
+                    "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "floors_not_looked_at": skipped, "how": how
                 }))
             })
             .collect();
@@ -616,6 +631,23 @@ mod tests {
         let l = planned(&Sizes { choice: Choice { pins: None, vent: None }, ..sizes() }).unwrap();
         let s = l.job(l.sheet(Frame::new(2)), &m);
         assert!(s["test_cut"].is_null() && s["cutters"]["vent_at_most_mm"].is_null());
+    }
+
+    #[test]
+    fn the_sheet_says_every_place_only_when_every_floor_was_looked_at() {
+        let l = planned(&sizes()).unwrap();
+        let plate = cuboid([0.0, 0.0, 5.0], [30.0, 20.0, 8.0]);
+        let how = |m: &Mesh| {
+            let s = l.job(l.sheet(Frame::new(2)), m);
+            let c = &s["cutters"]["cavity"][0];
+            (c["floors_not_looked_at"].as_u64().unwrap(), c["how"].as_str().unwrap().to_string())
+        };
+        let (n, all) = how(&plate);
+        assert!(n == 0 && all.contains("gets into every place"), "{all}");
+        // Two posts 0.6 mm square, under 0.5 mm² each.
+        let post = |u: f64, top: f64| cuboid([u, 9.0, 8.0], [u + 0.6, 9.6, top]);
+        let (n, some) = how(&Mesh::merged(&[plate, post(9.0, 9.0), post(15.0, 10.0)]));
+        assert!(n == 2 && !some.contains("every place") && some.contains("just above 1 of the 3 flat floors. Not looked at: 2 (smaller than 0.5 mm²)"), "{some}");
     }
 
     #[test]

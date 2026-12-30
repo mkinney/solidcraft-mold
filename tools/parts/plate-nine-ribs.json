@@ -1,0 +1,12 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":40,"height":3,"corner":[0,0,0],"body_name":"Plate"}},
+ {"command":"solid.box","params":{"length":1.1,"width":30,"height":7,"corner":[3,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":2.0,"corner":[10,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":2.5,"corner":[20,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":3.0,"corner":[30,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":3.5,"corner":[40,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":4.0,"corner":[50,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":4.5,"corner":[60,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":5.0,"corner":[70,5,2],"operation":"join","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":5,"width":30,"height":5.5,"corner":[80,5,2],"operation":"join","targets":["Plate"]}}
+]}

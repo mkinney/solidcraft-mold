@@ -1,0 +1,25 @@
+{
+  "entry": "injection-mold",
+  "design": "plate-nine-ribs.sc",
+  "params": {
+    "two_blocks": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "two_blocks": {
+          "cutters": {
+            "cavity": [
+              {
+                "in": "top",
+                "widest_mm": null,
+                "narrowest_tried_mm": 2,
+                "floors_not_looked_at": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
