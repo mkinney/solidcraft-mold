@@ -12,6 +12,7 @@
 //! it (both on the parting) and `w` along the opening.
 
 use crate::craft::plugin::types::PluginError;
+use crate::cutters;
 use crate::features;
 use crate::host::run;
 use crate::invalid;
@@ -39,6 +40,15 @@ const CORNER: f64 = 3.0;
 
 /// Said in every reply until somebody has made and used such a mold.
 const UNTRIED: &str = "Nobody has cut or used a mold from this tool yet: check every size before you cut metal.";
+
+/// What to do with the first parts, from the notes of people with small presses (#12). No numbers: those are the
+/// press maker's and the plastic maker's.
+const FIRST_PARTS: [&str; 4] = [
+    "Face the inside of both blocks and the end with the sprue, and leave no burrs: the nozzle needs a flat, clean face to press on, or plastic squeezes out round it",
+    "Set the press's end stop once, with the sprue under the nozzle, and push the blocks against it for every part",
+    "Warm the mold as your press's manual says, or throw the first parts away until it is warm",
+    "Write down what gave a good part: press, plastic, temperature, pressure and hold time. It does not carry over to another press",
+];
 
 /// What the dialog gives for the blocks alone; the wall, feed and gate are the injection mold's.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -378,6 +388,42 @@ impl Layout {
         })
     }
 
+    /// The sheet with what else the job needs: the cutters that fit, worked out from the part (`local`, in
+    /// the frame), a test cut for the pins, and the first parts.
+    pub fn job(&self, mut sheet: Value, local: &Mesh) -> Value {
+        let r = plan::round;
+        let z = &self.sizes;
+        let cavity: Vec<Value> = [true, false]
+            .into_iter()
+            .filter_map(|top| {
+                let n = cutters::need(local, self.h, top)?;
+                let how = match n.widest {
+                    Some(d) => format!("a cutter up to {d} mm wide gets into every place, at the parting and just above the flat floors. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0)),
+                    None => format!("a {} mm cutter, the narrowest tried, does not get into every place: a corner is too sharp for a round cutter, or a place is too narrow. Look at the letters and the thin ribs first", n.narrowest_tried),
+                };
+                Some(json!({
+                    "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest, "reach_mm": r(n.deep), "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "how": how
+                }))
+            })
+            .collect();
+        sheet["cutters"] = json!({
+            "cavity": cavity,
+            "runner_ball_end_mm": z.runner.0,
+            "gate_at_most_mm": z.gate[0],
+            "vent_at_most_mm": self.vent.map(|_| VENT_WIDTH),
+            "not_judged": "sloped walls and curved floors: they need a tapered or ball end cutter, or many thin steps"
+        });
+        if let [a, b] = self.pins[..] {
+            let apart = r((a.0 - b.0).hypot(a.1 - b.1));
+            sheet["test_cut"] = json!({
+                "pin_holes_apart_mm": apart,
+                "how": format!("not sure of your machine? Drill the two pin holes in scrap first, at the places above, and measure from middle to middle: {apart} mm. If yours is off, the cavity and the feed will be off in the same way")
+            });
+        }
+        sheet["first_parts"] = json!(FIRST_PARTS);
+        sheet
+    }
+
     /// The sheet's first lines, for the summary.
     pub fn summary(&self) -> String {
         let r = plan::round;
@@ -550,6 +596,26 @@ mod tests {
         // The feed by hand: 5 mm sprue 15 long, 4 mm runner 8 long, 3 x 1 x 1.5 mm gate.
         let pi = std::f64::consts::PI;
         assert!((l.feed().0 - (6.25 * 15.0 * pi + 4.0 * 8.0 * pi + 4.5)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_job_names_the_cutters_the_test_cut_and_the_first_parts() {
+        let m = cuboid([0.0; 3], [30.0, 20.0, 10.0]);
+        let l = planned(&sizes()).unwrap();
+        let s = l.job(l.sheet(Frame::new(2)), &m);
+        // Half of the 20 mm wide block is in each: a 20 mm cutter just fits, 5 mm deep.
+        for (k, side) in ["top", "bottom"].into_iter().enumerate() {
+            let c = &s["cutters"]["cavity"][k];
+            assert_eq!((&c["in"], &c["widest_mm"], &c["reach_mm"]), (&json!(side), &json!(20.0), &json!(5.0)));
+        }
+        assert_eq!((&s["cutters"]["runner_ball_end_mm"], &s["cutters"]["gate_at_most_mm"], &s["cutters"]["vent_at_most_mm"]), (&json!(4.0), &json!(3.0), &json!(1.27)));
+        // The holes at 62.5, 7.5 and 19.8, 42.5: 42.7 and 35 apart, so 55.211 by Pythagoras.
+        assert_eq!(s["test_cut"]["pin_holes_apart_mm"], json!(55.211));
+        assert!(s["first_parts"].as_array().is_some_and(|x| x.len() == 4) && s["saw_mm"]["top"][0] == 70.0);
+        // No pins, nothing to test; no vent, no cutter for it.
+        let l = planned(&Sizes { choice: Choice { pins: None, vent: None }, ..sizes() }).unwrap();
+        let s = l.job(l.sheet(Frame::new(2)), &m);
+        assert!(s["test_cut"].is_null() && s["cutters"]["vent_at_most_mm"].is_null());
     }
 
     #[test]

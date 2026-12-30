@@ -180,6 +180,8 @@ plastic. The letters look mirrored in the block. That is right: they read the ri
 | Gate | 3 mm, 1 mm deep, in the top block only |
 | Runner | 4 mm ball end, half in each block |
 
+The reply gives these too, under *cutters*, worked out from the part.
+
 The sloped walls need a tapered cutter of 3° a side, or many thin steps that you polish smooth afterwards.
 
 **What to do with the first parts** (from [notes of people with small presses](https://github.com/Cyber-Tec-3D/solidcraft-mold/issues/12)):

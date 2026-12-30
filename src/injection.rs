@@ -1757,7 +1757,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             names.join(", "), if n == 1 { "y" } else { "ies" }, r(wmax[0] - wmin[0]), r(wmax[1] - wmin[1]), r(wmax[2] - wmin[2]), f.axis_name(),
             if let Feeding::Blocks(l) = &feeding { l.summary() } else { String::new() }
         ),
-        "two_blocks": if let Feeding::Blocks(l) = &feeding { l.sheet(f) } else { Value::Null },
+        "two_blocks": if let Feeding::Blocks(l) = &feeding { l.job(l.sheet(f), &parts[0].local) } else { Value::Null },
         "part": if family { Value::Null } else { json!(names[0]) },
         "parts": if family { json!(names) } else { Value::Null },
         "turns_deg": if slots.iter().any(|s| s.turn != 0) { json!(slots.iter().map(|s| 90 * s.turn as u32).collect::<Vec<_>>()) } else { Value::Null },

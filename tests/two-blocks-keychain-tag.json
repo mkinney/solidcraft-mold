@@ -53,6 +53,21 @@
               "width": 1.27,
               "deep": 0.02
             }
+          },
+          "cutters": {
+            "cavity": [
+              {
+                "in": "top",
+                "widest_mm": 2,
+                "reach_mm": 4.02
+              }
+            ],
+            "runner_ball_end_mm": 4,
+            "gate_at_most_mm": 3,
+            "vent_at_most_mm": 1.27
+          },
+          "test_cut": {
+            "pin_holes_apart_mm": 82.5
           }
         },
         "shot": {
