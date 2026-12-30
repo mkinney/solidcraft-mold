@@ -1,0 +1,33 @@
+{
+  "entry": "round-mold",
+  "design": "round-planter.sc",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "summary": "Made a round mold for `Planter`: 4 jacket sectors and 4 plate pieces, for 0.812 L.",
+        "across_mm": 254.36,
+        "height_mm": 132,
+        "pour_volume_cm3": 812.448,
+        "bolts": {
+          "size": "M6",
+          "joints": {
+            "count": 8,
+            "length_mm": 30
+          },
+          "ring": {
+            "count": 8,
+            "length_mm": 30
+          }
+        },
+        "dowels": {
+          "count": 8,
+          "diameter_mm": 6
+        }
+      }
+    },
+    "model": {
+      "body_count": 9
+    }
+  }
+}

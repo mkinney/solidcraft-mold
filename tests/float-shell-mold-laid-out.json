@@ -1,0 +1,39 @@
+{
+  "entry": "shell-mold",
+  "design": "float.sc",
+  "params": {
+    "part_wall": 3,
+    "lay_out": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "size_mm": [
+          82,
+          82,
+          88
+        ],
+        "wall_mm": 4,
+        "keys": 3,
+        "bolt_holes": 4,
+        "undercuts": [],
+        "flange_mm": {
+          "width": 12,
+          "thickness_each_half": 4.7
+        },
+        "draft": {
+          "share_percent": 50.199
+        },
+        "charge": {
+          "volume_cm3": 37.5,
+          "weight_g": 39.4,
+          "wall_mm": 3,
+          "density_g_cm3": 1.05
+        }
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

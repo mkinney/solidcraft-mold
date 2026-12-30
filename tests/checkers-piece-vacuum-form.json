@@ -1,0 +1,34 @@
+{
+  "entry": "vacuum-form",
+  "design": "checkers-piece.sc",
+  "params": {
+    "vent_spacing": 6
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "male",
+        "size_mm": [
+          62,
+          62,
+          17
+        ],
+        "vents": {
+          "count": 28,
+          "diameter_mm": 1
+        },
+        "draft": {
+          "too_little_mm2": 0,
+          "undercut_mm2": 0
+        },
+        "webbing": []
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 47694.2074
+      }
+    }
+  }
+}
