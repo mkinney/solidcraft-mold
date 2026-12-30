@@ -58,6 +58,8 @@ No host calls, unit tested natively:
   screws (`make` cuts them and the variants' blocks).
 - `src/cutters.rs` (`need`): the widest cutter that gets into every place of a cavity in the two plain
   blocks, on a fine grid (`two_blocks::Layout::job` puts it on the sheet).
+- `src/walls.rs` (`Walls`): the cavity's walls at one depth, followed along the outline, to tell the round
+  corner that every cutter leaves from a short tab or neck that it can't get into (used by `src/cutters.rs`).
 - `src/vacuum.rs` (`surface`, `vent_places`, `webbing`, `breakers`, `draft`, `fits_bed`): the vacuum form's
   height map of the forming surface, its vents, webbing places and breakers, draft check and bed check (`make`
   builds the plug or mold and drills the vents).

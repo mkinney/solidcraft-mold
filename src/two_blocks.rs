@@ -404,12 +404,20 @@ impl Layout {
             .filter_map(|top| {
                 let n = cutters::need(local, self.h, top)?;
                 let skipped = n.left_out + n.small;
+                let floors = n.depths.len() - 1;
                 let how = match n.widest {
                     Some(d) => {
-                        let gets = if skipped == 0 {
+                        let gets = if skipped + n.unfollowed == 0 {
                             format!("a cutter up to {d} mm wide gets into every place, at the parting and just above the flat floors")
                         } else {
-                            format!("a cutter up to {d} mm wide gets into the places looked at: the parting and just above {} of the {} flat floors. {}. Measure those yourself before you buy a cutter", n.depths.len() - 1, n.depths.len() - 1 + skipped, not_looked_at(&n))
+                            let mut open = Vec::new();
+                            if skipped > 0 {
+                                open.push(not_looked_at(&n));
+                            }
+                            if n.unfollowed > 0 {
+                                open.push(format!("Not sure: at {} of the {} depths looked at, the walls could not all be followed, so a short tab or a short narrow place there may need a narrower cutter", n.unfollowed, floors + 1));
+                            }
+                            format!("a cutter up to {d} mm wide gets into the places looked at: the parting and just above {floors} of the {} flat floors. {}. Measure those yourself before you buy a cutter", floors + skipped, open.join(". "))
                         };
                         format!("{gets}. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0))
                     }
@@ -417,7 +425,7 @@ impl Layout {
                 };
                 Some(json!({
                     "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest, "narrowest_tried_mm": n.narrowest_tried, "reach_mm": r(n.deep),
-                    "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "floors_not_looked_at": skipped, "how": how
+                    "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "floors_not_looked_at": skipped, "depths_not_sure": n.unfollowed, "how": how
                 }))
             })
             .collect();
@@ -426,7 +434,7 @@ impl Layout {
             "runner_ball_end_mm": z.runner.0,
             "gate_at_most_mm": z.gate[0],
             "vent_at_most_mm": self.vent.map(|_| VENT_WIDTH),
-            "not_judged": "sloped walls and curved floors: they need a tapered or ball end cutter, or many thin steps"
+            "not_judged": format!("sloped walls and curved floors: they need a tapered or ball end cutter, or many thin steps. Nor what sticks out less than {} mm", crate::walls::SLIGHT)
         });
         if let [a, b] = self.pins[..] {
             let apart = r((a.0 - b.0).hypot(a.1 - b.1));
@@ -648,6 +656,11 @@ mod tests {
         let post = |u: f64, top: f64| cuboid([u, 9.0, 8.0], [u + 0.6, 9.6, top]);
         let (n, some) = how(&Mesh::merged(&[plate, post(9.0, 9.0), post(15.0, 10.0)]));
         assert!(n == 2 && !some.contains("every place") && some.contains("just above 1 of the 3 flat floors. Not looked at: 2 (smaller than 0.5 mm²)"), "{some}");
+        // Nor when its walls don't close: here half of one side is missing.
+        let mut open = cuboid([0.0, 0.0, 5.0], [30.0, 20.0, 8.0]);
+        open.triangles.pop();
+        let (n, open) = how(&open);
+        assert!(n == 0 && !open.contains("every place") && open.contains("just above 1 of the 1 flat floors. Not sure: at 2 of the 2 depths looked at"), "{open}");
     }
 
     #[test]

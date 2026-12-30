@@ -1,0 +1,31 @@
+{
+  "entry": "injection-mold",
+  "design": "plate-short-neck.sc",
+  "params": {
+    "two_blocks": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "two_blocks": {
+          "cutters": {
+            "cavity": [
+              {
+                "in": "top",
+                "widest_mm": 4,
+                "floors_not_looked_at": 0,
+                "depths_not_sure": 0
+              },
+              {
+                "in": "bottom",
+                "widest_mm": 4,
+                "floors_not_looked_at": 0,
+                "depths_not_sure": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

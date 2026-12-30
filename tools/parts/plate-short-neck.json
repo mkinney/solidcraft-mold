@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":30,"height":3,"corner":[0,0,0],"body_name":"Plate"}},
+ {"command":"solid.box","params":{"length":1,"width":15,"height":5,"corner":[29.5,-2,-1],"operation":"cut","targets":["Plate"]}},
+ {"command":"solid.box","params":{"length":1,"width":15,"height":5,"corner":[29.5,17,-1],"operation":"cut","targets":["Plate"]}}
+]}

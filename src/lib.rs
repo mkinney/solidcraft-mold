@@ -77,6 +77,7 @@ mod survey;
 mod threads;
 mod two_blocks;
 mod vacuum;
+mod walls;
 
 use craft::plugin::types::{FieldFailure, PluginError};
 use exports::craft::plugin::entry::Guest;

@@ -4,13 +4,14 @@
 //! A round cutter can stand where its whole circle is inside the cavity, and clears all that the circle
 //! covers from there. It is looked at on the parting (the outline) and just above each flat floor. A corner
 //! always comes out round, with the cutter's radius, so what a square corner keeps is allowed ([`CORNER`]);
-//! a place the cutter can't get into keeps more. Curved floors are not judged: they need a ball end and
-//! many steps.
+//! a place the cutter can't get into keeps more. A short tab or neck keeps no more than a corner does: those are told
+//! from the walls themselves ([`Walls`]). Curved floors are not judged: they need a ball end and many steps.
 //!
 //! Every flat floor counts, the smallest first: a narrow rib is a small floor, and only the squares round it are
 //! worked on. What is left when the work is used up ([`SQUARES`]) is counted, and the sheet says so.
 
 use crate::mesh::{Mesh, cross};
+use crate::walls::{Edge, FIT, Walls};
 
 /// The cutters tried, mm: our own steps, not a maker's list.
 const TRIED: [f64; 14] = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0];
@@ -23,8 +24,8 @@ const ACROSS: f64 = 8.0;
 /// the tip of a curve in the mesh. They are counted.
 const LEVEL: f64 = 0.02;
 pub const FLOOR: f64 = 0.5;
-/// The most squares worked through for one block's floors (a run's fuel is bounded: measured, this takes about
-/// a sixth of it): some 40 floors as big as the part, and hundreds of small ones.
+/// The most squares worked through for the floors, of both blocks together (a run's fuel is bounded: measured, this
+/// takes a sixth of it, and up to two fifths where hundreds of walls stand close together): some 40 floors as big as the part, and hundreds of small ones.
 const SQUARES: usize = 8_000_000;
 /// A triangle looked at for an outline takes less than a square: this many are one.
 const TRIANGLES: usize = 8;
@@ -44,15 +45,17 @@ pub struct Need {
     /// [`FLOOR`]. None where no cutter tried gets everywhere: more floors can't change that.
     pub left_out: usize,
     pub small: usize,
+    /// At how many of the depths the walls could not all be followed: a short tab or neck there may be missed.
+    pub unfollowed: usize,
 }
-
-/// How much too wide a cutter may be for a place, mm: a round wall's triangles fall a little short of it.
-const FIT: f64 = 0.01;
 
 /// The most boxes along each side of [`Near`], and the most edges measured in one block (a run's fuel is bounded):
 /// past that the squares alone decide, on the safe side.
 const BOXES: usize = 48;
 const WORK: usize = 100_000_000;
+/// The most that is worked on following the walls, of both blocks together (measured: a tenth of a run's fuel): past
+/// that they are not followed, and the sheet says so.
+const WALLS: usize = 12_000_000;
 
 /// A flat triangle of the cavity's floors: how deep, its area and its middle.
 struct Flat {
@@ -77,10 +80,7 @@ struct Grid {
     first: [f64; 2],
 }
 
-/// One edge of the cavity's outline at some depth.
-type Edge = [[f64; 2]; 2];
-
-/// The outline of the mesh at the height `w`.
+/// The outline of the mesh at the height `w`, each edge with the part on its left.
 fn outline(mesh: &Mesh, w: f64) -> Vec<Edge> {
     let mut out = Vec::new();
     for t in &mesh.triangles {
@@ -91,14 +91,20 @@ fn outline(mesh: &Mesh, w: f64) -> Vec<Edge> {
         }
         let mut ends = Vec::with_capacity(2);
         for k in 0..3 {
+            // The same way round in both triangles that share the side, so that they cross at the very same place.
             let (a, b) = (ps[k], ps[(k + 1) % 3]);
+            let (a, b) = if a < b { (a, b) } else { (b, a) };
             if (a[2] >= w) != (b[2] >= w) {
                 let x = (w - a[2]) / (b[2] - a[2]);
                 ends.push([a[0] + (b[0] - a[0]) * x, a[1] + (b[1] - a[1]) * x]);
             }
         }
-        if let [a, b] = ends[..] {
-            out.push([a, b]);
+        if let [a, b] = ends[..]
+            && a != b
+        {
+            let n = cross([0, 1, 2].map(|i| ps[1][i] - ps[0][i]), [0, 1, 2].map(|i| ps[2][i] - ps[0][i]));
+            let right = (b[1] - a[1]) * n[0] - (b[0] - a[0]) * n[1];
+            out.push(if right >= 0.0 { [a, b] } else { [b, a] });
         }
     }
     out
@@ -325,6 +331,8 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
             }
         }
     }
+    // With a cavity in the other block too, that one gets half of the work.
+    let share = if h - lo[2] > LEVEL && hi[2] - h > LEVEL { 2 } else { 1 };
     let deep = [lo, hi].map(|p| sign * (p[2] - h)).into_iter().fold(0.0, f64::max);
     if deep <= LEVEL || !depth.iter().any(|&d| f64::from(d) > LEVEL) {
         return None;
@@ -354,13 +362,14 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
     // How many of the cutters, from the narrowest, still get everywhere.
     let mut good = judged.len();
     let (mut work, mut squares, mut left_out) = (0, 0, 0);
+    let (mut walked, mut unfollowed) = (0, 0);
     let mut depths = Vec::new();
     for (turn, floor) in std::iter::once(None).chain(floors.iter().map(Some)).enumerate() {
         if good == 0 {
             // Settled: no floor can make it narrower still.
             break;
         }
-        if squares > SQUARES {
+        if squares > SQUARES / share {
             left_out += 1;
             continue;
         }
@@ -403,11 +412,19 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
         depths.push(level);
         let (part, room) = grid.round(&cells);
         let mut edges = outline(local, h + sign * just);
+        let far = [part.nu, part.nv].map(|n| n as f64 * cell);
+        // Only for the cutters that are still good: that keeps it quick.
+        let walls = Walls::new(&edges, [part.first, [0, 1].map(|i| part.first[i] + far[i])], cell, judged[good - 1] / 2.0, &mut walked, WALLS / share);
+        unfollowed += usize::from(!walls.whole);
         edges.retain(|e| part.meets(e, reach));
         let outside: Vec<bool> = room.iter().map(|x| !x).collect();
         let outside = distance(&outside, part.nu, part.nv);
         squares += room.len();
         while good > 0 {
+            if !walls.take(judged[good - 1]) {
+                good -= 1;
+                continue;
+            }
             squares += room.len();
             if part.clears(&room, &outside, &edges, judged[good - 1], &mut work) {
                 break;
@@ -416,10 +433,10 @@ pub fn need(local: &Mesh, h: f64, top: bool) -> Option<Need> {
         }
     }
     if good == 0 {
-        (left_out, small) = (0, 0);
+        (left_out, small, unfollowed) = (0, 0, 0);
     }
     depths.sort_by(f64::total_cmp);
-    Some(Need { widest: good.checked_sub(1).map(|k| judged[k]), narrowest_tried, deep, depths, left_out, small })
+    Some(Need { widest: good.checked_sub(1).map(|k| judged[k]), narrowest_tried, deep, depths, left_out, small, unfollowed })
 }
 
 #[cfg(test)]
@@ -428,7 +445,9 @@ mod tests {
     use crate::mesh::tests::cuboid;
 
     fn widest(m: &Mesh, h: f64, top: bool) -> Option<f64> {
-        need(m, h, top).unwrap().widest
+        let n = need(m, h, top).unwrap();
+        assert_eq!(n.unfollowed, 0);
+        n.widest
     }
 
     #[test]
@@ -546,6 +565,205 @@ mod tests {
     fn what_is_too_narrow_for_any_says_so() {
         let n = need(&cuboid([0.0; 3], [30.0, 0.3, 5.0]), 0.0, true).unwrap();
         assert_eq!((n.widest, n.narrowest_tried), (None, 0.5));
+    }
+
+    type Loop = Vec<[f64; 2]>;
+
+    /// A plate from the height `z[0]` to `z[1]` with these outlines, holes among them, whichever way round.
+    fn prism(loops: &[Loop], z: [f64; 2]) -> Mesh {
+        let edges: Vec<Edge> = loops.iter().flat_map(|l| (0..l.len()).map(|k| [l[k], l[(k + 1) % l.len()]])).filter(|e| e[0] != e[1]).collect();
+        let mut m = Mesh { points: Vec::new(), triangles: Vec::new(), shift: [0.0; 3] };
+        let mut quad = |ps: [[f64; 3]; 4]| {
+            let n = m.points.len();
+            m.points.extend(ps);
+            m.triangles.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]]);
+        };
+        let at = |e: &Edge, v: f64| e[0][0] + (e[1][0] - e[0][0]) * (v - e[0][1]) / (e[1][1] - e[0][1]);
+        let crossing = |v: f64| {
+            let mut c: Vec<&Edge> = edges.iter().filter(|e| (e[0][1] > v) != (e[1][1] > v)).collect();
+            c.sort_by(|x, y| at(x, v).total_cmp(&at(y, v)));
+            c
+        };
+        // The flat faces, in bands from corner to corner.
+        let mut vs: Vec<f64> = edges.iter().map(|e| e[0][1]).collect();
+        vs.sort_by(f64::total_cmp);
+        vs.dedup();
+        for w in vs.windows(2).filter(|w| w[1] - w[0] > 1e-9) {
+            for c in crossing((w[0] + w[1]) / 2.0).chunks(2) {
+                let ps = [(c[0], w[0]), (c[1], w[0]), (c[1], w[1]), (c[0], w[1])].map(|(e, v)| [at(e, v), v]);
+                quad(ps.map(|p| [p[0], p[1], z[1]]));
+                quad([ps[3], ps[2], ps[1], ps[0]].map(|p| [p[0], p[1], z[0]]));
+            }
+        }
+        // The walls, with the plate on the left as each one is walked along.
+        for &[a, b] in &edges {
+            let long = (b[0] - a[0]).hypot(b[1] - a[1]);
+            let left = [(a[0] + b[0]) / 2.0 - (b[1] - a[1]) / long * 1e-4, (a[1] + b[1]) / 2.0 + (b[0] - a[0]) / long * 1e-4];
+            let inside = crossing(left[1]).iter().filter(|e| at(e, left[1]) < left[0]).count() % 2 == 1;
+            let (a, b) = if inside { (a, b) } else { (b, a) };
+            quad([[a[0], a[1], z[0]], [b[0], b[1], z[0]], [b[0], b[1], z[1]], [a[0], a[1], z[1]]]);
+        }
+        m
+    }
+
+    fn turned(l: &[[f64; 2]], deg: f64) -> Loop {
+        let (s, c) = deg.to_radians().sin_cos();
+        l.iter().map(|p| [c * p[0] - s * p[1], s * p[0] + c * p[1]]).collect()
+    }
+
+    /// An arc about `at` from one angle to another, in `n` steps.
+    fn arc(at: [f64; 2], r: f64, from: f64, to: f64, n: usize) -> Loop {
+        (0..=n).map(|k| (from + (to - from) * k as f64 / n as f64).to_radians()).map(|a| [at[0] + r * a.cos(), at[1] + r * a.sin()]).collect()
+    }
+
+    /// A plate `wide` x `long` with these points along its far side, from the right to the left.
+    fn plate(wide: f64, long: f64, far: &[[f64; 2]]) -> Loop {
+        [&[[0.0, 0.0], [wide, 0.0], [wide, long]], far, &[[0.0, long]]].concat()
+    }
+
+    /// A tab from `u` on, `wide` and `deep`, on a side at `v`.
+    fn tab(u: f64, v: f64, wide: f64, deep: f64) -> Loop {
+        vec![[u + wide, v], [u + wide, v + deep], [u, v + deep], [u, v]]
+    }
+
+    /// The widest cutter in a 3 mm plate of these outlines, the same however it lies and in either block.
+    fn fits(loops: &[Loop]) -> Option<f64> {
+        let want = widest(&prism(loops, [0.0, 3.0]), 0.0, true);
+        for deg in [90.0, 33.0] {
+            let l: Vec<Loop> = loops.iter().map(|l| turned(l, deg)).collect();
+            assert_eq!(widest(&prism(&l, [0.0, 3.0]), 0.0, true), want, "turned {deg}");
+            assert_eq!(widest(&prism(&l, [-3.0, 0.0]), 0.0, false), want, "turned {deg}, in the bottom block");
+        }
+        want
+    }
+
+    #[test]
+    fn a_short_tab_is_no_corner() {
+        assert_eq!(fits(&[plate(40.0, 40.0, &tab(18.0, 40.0, 3.0, 3.0))]), Some(3.0));
+        assert_eq!(fits(&[plate(60.0, 60.0, &tab(28.0, 60.0, 4.0, 4.0))]), Some(4.0));
+        // However short, also at the plate's end, and in inches: 1/8 and 1/4.
+        for (wide, deep, want) in [(3.0, 1.0, 3.0), (3.0, 0.2, 3.0), (4.0, 1.0, 4.0), (15.0, 2.0, 12.0), (3.175, 3.175, 3.0), (6.35, 3.175, 6.0), (4.0, 12.0, 4.0)] {
+            assert_eq!(fits(&[plate(40.0, 40.0, &tab(18.0, 40.0, wide, deep))]), Some(want), "{wide} x {deep}");
+            assert_eq!(fits(&[plate(40.0, 40.0, &tab(0.0, 40.0, wide, deep)[..3])]), Some(want), "{wide} x {deep} at the end");
+        }
+    }
+
+    #[test]
+    fn a_short_neck_is_no_corner() {
+        let neck = |wide: f64, long: f64| {
+            let (a, b, v) = (30.0 - long / 2.0, 30.0 + long / 2.0, 15.0 - wide / 2.0);
+            let w = v + wide;
+            vec![[0.0, 0.0], [a, 0.0], [a, v], [b, v], [b, 0.0], [60.0, 0.0], [60.0, 30.0], [b, 30.0], [b, w], [a, w], [a, 30.0], [0.0, 30.0]]
+        };
+        for (wide, long, want) in [(4.0, 1.0, 4.0), (4.0, 0.1, 4.0), (2.2, 3.0, 2.0), (9.0, 1.0, 8.0)] {
+            assert_eq!(fits(&[neck(wide, long)]), Some(want), "{wide} x {long}");
+        }
+        // Between two points, and between a round post and the wall.
+        let points = vec![[0.0, 0.0], [27.0, 0.0], [30.0, 13.0], [33.0, 0.0], [60.0, 0.0], [60.0, 30.0], [33.0, 30.0], [30.0, 17.0], [27.0, 30.0], [0.0, 30.0]];
+        assert_eq!(fits(&[points]), Some(4.0));
+        assert_eq!(fits(&[plate(60.0, 40.0, &[]), arc([30.0, 28.0], 9.0, 0.0, 354.0, 59)]), Some(3.0));
+    }
+
+    #[test]
+    fn tabs_of_every_kind_count() {
+        // 4 mm wide, leaning 30 degrees: its sides meet the plate's side at 40 mm.
+        let (s, c) = 30f64.to_radians().sin_cos();
+        let side = |across: f64, v: f64| [20.0 + across / c + (v - 40.0) * s / c, v];
+        let lean = vec![side(2.0, 40.0), [20.0 + 2.0 * c + 6.0 * s, 40.0 - 2.0 * s + 6.0 * c], [20.0 - 2.0 * c + 6.0 * s, 40.0 + 2.0 * s + 6.0 * c], side(-2.0, 40.0)];
+        assert_eq!(fits(&[plate(40.0, 40.0, &lean)]), Some(4.0));
+        // On a round part 40 mm across.
+        let a = (1.5f64 / 20.0).asin().to_degrees();
+        assert_eq!(fits(&[[arc([0.0; 2], 20.0, 90.0 + a, 450.0 - a, 120), vec![[1.5, 23.0], [-1.5, 23.0]]].concat()]), Some(3.0));
+        // Two side by side: the narrower one counts, however near.
+        assert_eq!(fits(&[plate(40.0, 40.0, &[tab(22.0, 40.0, 5.0, 4.0), tab(17.0, 40.0, 4.0, 4.0)].concat())]), Some(4.0));
+        assert_eq!(fits(&[plate(40.0, 40.0, &[tab(21.5, 40.0, 4.0, 4.0), tab(17.0, 40.0, 4.0, 4.0)].concat())]), Some(4.0));
+        // In a post that stands in the cavity: a hole in the part.
+        let hole = vec![[20.0, 20.0], [40.0, 20.0], [40.0, 40.0], [31.0, 40.0], [31.0, 37.0], [28.0, 37.0], [28.0, 40.0], [20.0, 40.0]];
+        assert_eq!(fits(&[plate(60.0, 60.0, &[]), hole]), Some(3.0));
+        // With a round end; and half round, 4 mm across.
+        let end = [vec![[21.5, 40.0]], arc([20.0, 42.0], 1.5, 0.0, 180.0, 24), vec![[18.5, 40.0]]].concat();
+        assert_eq!(fits(&[plate(40.0, 40.0, &end)]), Some(3.0));
+        assert_eq!(fits(&[plate(40.0, 40.0, &arc([20.0, 40.0], 2.0, 0.0, 180.0, 24))]), Some(4.0));
+        // A square point: a cutter touches both its sides, 2.12 mm long, only up to that radius.
+        assert_eq!(fits(&[plate(40.0, 40.0, &[[21.5, 40.0], [20.0, 41.5], [18.5, 40.0]])]), Some(4.0));
+    }
+
+    #[test]
+    fn the_flats_of_a_round_end_are_no_narrow_place() {
+        // A coarse mesh makes few flats of a round end: a 2.01 mm slot still takes 2 mm, and a 1.95 mm one doesn't.
+        for (wide, want) in [(2.01, 2.0), (1.95, 1.5)] {
+            for n in 5..=9 {
+                let r = wide / 2.0;
+                let slot = [arc([20.0, 4.0], r, 0.0, 180.0, n), arc([20.0, -4.0], r, 180.0, 360.0, n)].concat();
+                assert_eq!(fits(&[slot]), Some(want), "{wide} in {n}");
+            }
+        }
+    }
+
+    #[test]
+    fn no_tab_gets_a_cutter_wider_than_itself() {
+        let mut narrower = Vec::new();
+        for k in 0..600usize {
+            // Spread evenly, and the same in every run.
+            let part = |by: f64| (k as f64 * by).fract();
+            let (wide, deep, lean) = (2.0 + 10.0 * part(0.618034), 0.1 + 8.0 * part(0.414214).powi(2), -40.0 + 80.0 * part(0.732051));
+            let (s, c) = f64::to_radians(lean).sin_cos();
+            let at = |across: f64, out: f64| [20.0 + across * c + out * s, 40.0 - across * s + out * c];
+            // Its sides begin on the plate's side, and it is `deep` where it is shallowest.
+            let foot = |across: f64| [20.0 + across / c, 40.0];
+            let (h, out) = (wide / 2.0, deep + wide / 2.0 * (s / c).abs());
+            let end = match k % 3 {
+                0 => vec![at(h, out), at(-h, out)],
+                1 => vec![at(h, out), at(h * 0.7, out + h * 0.3), at(-h * 0.7, out + h * 0.3), at(-h, out)],
+                _ => arc([0.0; 2], h, 0.0, 180.0, 40).iter().map(|p| at(p[0], out + p[1])).collect(),
+            };
+            let got = widest(&prism(&[plate(40.0, 40.0, &[vec![foot(h)], end, vec![foot(-h)]].concat())], [0.0, 3.0]), 0.0, true);
+            let want = TRIED.into_iter().rfind(|&d| d <= wide + 2.0 * FIT);
+            let what = format!("{k}: {wide:.3} x {deep:.3} leaning {lean:.1}, end {}: {got:?}, not {want:?}", k % 3);
+            assert!(got <= want, "{what}");
+            if got < want {
+                narrower.push(what);
+            }
+        }
+        // Where the width is a hair from a cutter's, the flats of a round end may make it the next one down.
+        assert!(narrower.len() <= 3, "{}", narrower.join("\n"));
+    }
+
+    #[test]
+    fn walls_that_do_not_close_are_counted() {
+        let mut m = cuboid([0.0; 3], [30.0, 20.0, 5.0]);
+        assert_eq!(need(&m, 0.0, true).unwrap().unfollowed, 0);
+        // Without one half of a side: open at both depths.
+        m.triangles.pop();
+        let n = need(&m, 0.0, true).unwrap();
+        assert!(n.widest.is_some() && n.unfollowed > 0, "{n:?}");
+    }
+
+    #[test]
+    fn a_tab_on_a_higher_floor_counts_in_its_own_block() {
+        // Up to the parting a plain plate, and above it one with a tab.
+        let m = Mesh::merged(&[prism(&[plate(40.0, 40.0, &[])], [-5.0, 0.0]), prism(&[plate(40.0, 30.0, &tab(18.0, 30.0, 3.0, 3.0))], [0.0, 4.0])]);
+        assert_eq!((widest(&m, 0.0, true), widest(&m, 0.0, false)), (Some(3.0), Some(20.0)));
+        // A raised pad with the tab: only the pad's own depth shows it.
+        let m = Mesh::merged(&[prism(&[plate(60.0, 60.0, &[])], [0.0, 3.0]), prism(&[plate(40.0, 30.0, &tab(18.0, 30.0, 3.0, 3.0))], [3.0, 5.0])]);
+        assert_eq!(widest(&m, 0.0, true), Some(3.0));
+    }
+
+    #[test]
+    fn a_real_corner_still_takes_the_widest() {
+        let rounded = [([37.0, 37.0], 0.0), ([3.0, 37.0], 90.0), ([3.0, 3.0], 180.0), ([37.0, 3.0], 270.0)].map(|(at, a)| arc(at, 3.0, a, a + 90.0, 8)).concat();
+        for (what, l) in [
+            ("square", vec![plate(40.0, 40.0, &[])]),
+            ("a step", vec![plate(60.0, 40.0, &[[30.0, 40.0], [30.0, 41.0], [0.0, 41.0]])]),
+            ("an L", vec![vec![[0.0, 0.0], [60.0, 0.0], [60.0, 25.0], [25.0, 25.0], [25.0, 60.0], [0.0, 60.0]]]),
+            ("rounded", vec![rounded]),
+            ("eight-sided", vec![arc([0.0; 2], 25.0, 0.0, 315.0, 7)]),
+            ("round", vec![arc([0.0; 2], 20.0, 0.0, 357.0, 119)]),
+            ("20 mm wide", vec![plate(20.0, 40.0, &[])]),
+            ("a hole", vec![plate(60.0, 60.0, &[]), arc([30.0, 30.0], 5.0, 0.0, 350.0, 35)]),
+        ] {
+            assert_eq!(fits(&l), Some(20.0), "{what}");
+        }
     }
 
     #[test]
