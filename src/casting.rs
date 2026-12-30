@@ -500,7 +500,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     step(0.55, "Cutting the spouts, vents, bolt holes and cavity")?;
     let pour = Frame::new(2);
     let top_z = wmax[2];
-    let (mesh_reply, mut notes) = mesh_part::report(&meshes);
+    let (mesh_reply, mut notes) = mesh_part::report_for(&meshes, o.wall);
     let mut spouts: Vec<Value> = Vec::new();
     let mut vents = 0;
     let hub = if o.pour == Pour::Runners { Some(sprue_hub(&all, &bounds, parting, o)?) } else { None };

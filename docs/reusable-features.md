@@ -46,7 +46,7 @@ makes plates without a part, so they aren't in this table.
 
 | Feature | Has it | Could use it | Code |
 |---|---|---|---|
-| **A mesh as the part** (STL, OBJ, 3MF), made into a solid, with clear refusals | Casting Mold, Silicone Mold | Every other tool that cuts a cavity: they say to run Convert Mesh first | `mesh_part::find`, `solid_copy`, `report` |
+| **A mesh as the part** (STL, OBJ, 3MF), made into a solid, with clear refusals | Casting Mold, Silicone Mold | Every other tool that cuts a cavity: they say to run Convert Mesh first | `mesh_part::find`, `solid_copy`, `report`; `report_for` also says when the size looks like a wrong unit |
 | **Several parts in one mold** | Casting Mold (any number), Injection Mold (up to 4) | Silicone Box, Shell Mold | `casting::prepare`, `slots::Slot` |
 | **A part inside a turned or moved component** | All that read the mesh | | `host::part_mesh` |
 | **Find a round hole** from its wall, and check it is straight and open | Sand Core. Bolts & Base finds all plain holes for rods | A core pin in Casting Mold, an ejector sleeve or core pin in Injection Mold | `sandcore::find_hole`, `check_ends`; `bolts_base::rods` |

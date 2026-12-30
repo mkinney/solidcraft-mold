@@ -106,6 +106,12 @@ def pyramid():
     return corners, [(0, 2, 1), (0, 3, 2), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
 
 
+def block(x, y, z):
+    """A box from the origin, x * y * z mm3."""
+    corners, triangles = cube(0.0, 1.0)
+    return [(x * a, y * b, z * c) for a, b, c in corners], triangles
+
+
 def write(path, vertices, triangles):
     with open(path, "w") as f:
         f.write("o Figure\n")
@@ -143,6 +149,9 @@ def main():
         ("mesh-prism", prism()),
         ("mesh-flat", flat_tetrahedron()),
         ("mesh-pyramid", pyramid()),
+        # A box of 2 x 1 x 0.5 inches, and one of 50 x 40 x 30 mm: read as mm and as inches.
+        ("mesh-box-2-x-1-inches", block(2.0, 1.0, 0.5)),
+        ("mesh-box-50-x-40", block(50.0, 40.0, 30.0)),
     ):
         write(os.path.join(out, name + ".obj"), *mesh)
 

@@ -1,0 +1,73 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-inches-read-as-mm.sc",
+  "params": {
+    "spout": false,
+    "vents": 0,
+    "bolts": false,
+    "keys": false,
+    "parting": "middle"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "block_mm": [
+          26,
+          25,
+          24.5
+        ],
+        "meshes": [
+          {
+            "part": "Figure",
+            "size_mm": [
+              2,
+              1,
+              0.5
+            ],
+            "unit_doubt": {
+              "too": "small",
+              "could_be": [
+                {
+                  "unit": "cm",
+                  "size_mm": [
+                    20,
+                    10,
+                    5
+                  ]
+                },
+                {
+                  "unit": "inches",
+                  "size_mm": [
+                    50.8,
+                    25.4,
+                    12.7
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "bodies": [
+        {
+          "name": "Mold top",
+          "closed": true,
+          "volume_mm3": 7962.0
+        },
+        {
+          "name": "Mold bottom",
+          "closed": true,
+          "volume_mm3": 7962.0
+        },
+        {
+          "name": "Figure",
+          "measured_by": "mesh",
+          "volume_mm3": 1.0
+        }
+      ]
+    }
+  }
+}
