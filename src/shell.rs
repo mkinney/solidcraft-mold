@@ -383,6 +383,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let part = &parts[0];
 
     step(0.0, "Reading the part")?;
+    mesh_part::watch(o.wall + o.flange);
     let ready = mesh_part::Ready::read(part, "Shell cavity", o.reduce_within, false)?;
     let (min, max) = (ready.min, ready.max);
     let faces = ready.body["faces"].as_u64().unwrap_or(0);
@@ -592,7 +593,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "host_calls": host::calls(),
         "notes": notes,
     });
-    ready.tell(&mut reply, o.wall + o.flange);
+    ready.tell(&mut reply, o.wall + o.flange, size.into_iter().fold(0.0, f64::max));
     first.tell(&mut reply, &check::none_taken);
     Ok(reply)
 }

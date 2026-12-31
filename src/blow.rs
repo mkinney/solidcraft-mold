@@ -143,6 +143,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let part = &names[0];
     let axis_name = ["X", "Y", "Z"][o.axis];
     step(0.0, "Reading the bottle")?;
+    mesh_part::watch(o.wall);
     let ready = mesh_part::Ready::read(part, "Blow cavity", o.reduce_within, true)?;
     let (min, max, volume) = (ready.min, ready.max, ready.volume);
     let mesh = ready.mesh.as_ref().ok_or_else(|| PluginError::Trap(format!("`{part}` has no triangles")))?;
@@ -365,7 +366,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "notes": notes,
         "host_calls": host::calls(),
     });
-    ready.tell(&mut reply, o.wall);
+    ready.tell(&mut reply, o.wall, (0..3).map(|i| b1[i] - b0[i]).fold(0.0, f64::max));
     Ok(reply)
 }
 

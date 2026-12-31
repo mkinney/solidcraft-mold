@@ -741,6 +741,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let names = host::parts(&o.body, false)?;
     let part = &names[0];
     step(0.0, "Reading the part")?;
+    mesh_part::watch(o.wall);
     let ready = mesh_part::Ready::read(part, "Round mold shape", o.reduce_within, true)?;
     let (min, max, volume, measured) = (ready.min, ready.max, ready.volume, &ready.body);
     let mesh = ready.mesh.clone().ok_or_else(|| PluginError::Trap(format!("`{part}` has no triangles")))?;
@@ -994,7 +995,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "notes": notes,
         "host_calls": host::calls(),
     });
-    ready.tell(&mut reply, o.wall);
+    ready.tell(&mut reply, o.wall, (2.0 * s.ro).max(s.back));
     Ok(reply)
 }
 

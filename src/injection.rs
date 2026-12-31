@@ -747,6 +747,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             (vec![p], Vec::new(), Some(i))
         }
         None => {
+            mesh_part::watch(o.wall);
             let (prepared, meshes) = casting::prepare(&names, o.shrink, o.reduce_within)?;
             (prepared, meshes, None)
         }
@@ -1814,7 +1815,9 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         let (u, v) = parts[s.part].survey.grid.column(x.column);
         !layout::covered(&slid, s.to_mold(u, v), w0 + s.dw, w1 + s.dw)
     });
-    mesh_part::tell(&meshes, &mut reply, o.wall);
+    // (Not the block: on a press, that is the plate the user has, however small the part.)
+    let needed = layout_bounds.grown(o.wall);
+    mesh_part::tell(&meshes, &mut reply, casting::around(&prepared, (needed.min, needed.max), o.wall));
     first.tell(&mut reply, &|p, u, v, (w0, w1)| {
         slots.iter().enumerate().filter(|(_, s)| s.part == p).all(|(k, s)| {
             let grid = &parts[p].survey.grid;

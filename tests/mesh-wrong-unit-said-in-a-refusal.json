@@ -1,0 +1,12 @@
+{
+  "entry": "casting-mold",
+  "design": "mesh-inches-read-as-mm.sc",
+  "params": {
+    "parting": "height",
+    "parting_height": 10
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Also check the unit of `Figure`: its longest side is 2 mm, less than the 12 mm of mold beside it"
+  }
+}

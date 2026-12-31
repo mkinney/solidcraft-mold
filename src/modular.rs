@@ -249,6 +249,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     let parts = host::parts(&o.body, false)?;
     let part = &parts[0];
     step(0.0, "Reading the part")?;
+    mesh_part::watch(o.gap);
     let ready = mesh_part::Ready::read(part, "Mold box part", o.reduce_within, false)?;
     let (min, max, part_volume) = (ready.min, ready.max, ready.volume);
 
@@ -457,7 +458,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
         "corner_ml": corners_ml.map(|w| (w * 10.0).round() / 10.0),
         "notes": notes,
     });
-    ready.tell(&mut reply, o.gap);
+    ready.tell(&mut reply, o.gap, (lay.inside_x.max(lay.inside_y) + 2.0 * kit.depth).max(lay.box_height));
     Ok(reply)
 }
 

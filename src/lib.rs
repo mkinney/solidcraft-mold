@@ -87,8 +87,9 @@ impl Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         host::start_run();
         check::start_run();
+        mesh_part::start_run();
         let params: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
-        let reply = make(&entry, &params)?;
+        let reply = make(&entry, &params).map_err(mesh_part::with_doubt)?;
         check::after()?;
         Ok(reply.to_string())
     }
