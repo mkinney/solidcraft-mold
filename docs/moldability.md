@@ -108,8 +108,8 @@ It is measured, not proven. If Moldability still fails on a part under the limit
 
 ## A part that is a mesh
 
-Moldability takes only solids; for a mesh body it answers `"checked": false`. The casting mold and the button pass that on in
-one line. The silicone mold asks about the solid copy of the mesh that it cuts with, and its note says so; a copy with over 500
+Moldability takes only solids; for a mesh body it answers `"checked": false`. The casting, injection and shell molds and
+the button pass that on in one line. The silicone mold asks about the solid copy of the mesh that it cuts with, and its note says so; a copy with over 500
 faces is not checked, like any other part so detailed. The copy is taken away only after the check
 (`Check::last_then_remove_copy`): SolidCraft ends a run that asks about a body that is gone.
 

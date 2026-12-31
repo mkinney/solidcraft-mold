@@ -123,7 +123,7 @@ Host calls (every command used must be in `plugin.json`'s `runtime.commands`):
   fuel limit is not asked about (`MOST_WORK`, measured: docs/moldability.md). An undercut Moldability finds on the bare
   part is held against the mold's own reply and a close look (`look::look`) before it is called a failure.
 - `src/host.rs` (helpers), `src/features.rs` (spout, keys, bolts, reports), `src/mesh_part.rs`
-  (mesh bodies as the casting mold's and silicone mold's parts: limits, making the copy a solid), `src/casting.rs`,
+  (mesh bodies as the parts of the tools that cut with a copy: limits, reducing, making the copy a solid, the unit), `src/casting.rs`,
   `src/injection.rs` (and `src/insert.rs`, its insert molding; `src/core_block.rs`, its changeable core), `src/silicone.rs`,
     `src/modular.rs`, `src/silicone_mold.rs`, `src/ports.rs` (the `mold-ports` entry), `src/blow.rs` (the blow mold), `src/vacuum.rs` (the vacuum form),
     `src/shell.rs`, `src/support_shell.rs` (the support shell): one entry each.

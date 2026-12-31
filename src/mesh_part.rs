@@ -362,6 +362,7 @@ pub fn solid_copy(m: &MeshPart, name: &str) -> Result<(String, Mesh), PluginErro
     let part = m.part.as_str();
     if let Some(r) = &m.reduced {
         let mesh = host::part_mesh(&r.body, r.min, r.max)?;
+        host::also_off(r.off);
         one_piece(part, &mesh).and_then(|()| some_inside(part, &mesh)).map_err(PluginError::Unsupported)?;
         // Copied like any other, so that it is in the active component whatever the part's is.
         let copy = host::copy(&r.body, name)?;
@@ -417,6 +418,12 @@ impl Ready {
 
     pub fn is_mesh(&self) -> bool {
         self.picked.is_some()
+    }
+
+    /// How far the triangles read can be off a picked mesh, mm: 0, or what reducing it moved. `None` for a
+    /// solid, whose curved faces are off its triangles by what [`host::mesh_tolerance`] says.
+    pub fn off(&self) -> Option<f64> {
+        self.picked.as_ref().map(|m| m.reduced.as_ref().map_or(0.0, |r| r.off))
     }
 
     /// The solid copy to cut with, for the tool to use up. To be asked for once.

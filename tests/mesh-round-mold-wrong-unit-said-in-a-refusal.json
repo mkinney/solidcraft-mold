@@ -1,0 +1,9 @@
+{
+  "entry": "round-mold",
+  "design": "mesh-inches-read-as-mm.sc",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "too flat for this mold. Also check the unit of `Figure`: its longest side is 2 mm"
+  }
+}

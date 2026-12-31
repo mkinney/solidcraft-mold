@@ -737,6 +737,17 @@ fn split(seat: &Seat, body: String, count: usize, from: f64, what: &str) -> Resu
     Ok(a)
 }
 
+/// How far the triangles can be off the part's true wall either way, mm. A mesh has no other wall than its
+/// triangles, however many it has: only one that was reduced is off, by what that moved ([`mesh_part::Ready::off`]).
+fn slack(mesh_off: Option<f64>, faces: u64, size: f64) -> f64 {
+    mesh_off.unwrap_or_else(|| host::mesh_tolerance(faces, size))
+}
+
+/// Whether a plug that the part closes in over by `tight` stays in, where the wall is known to within `slack`.
+fn locks(tight: f64, slack: f64) -> bool {
+    tight > PLUG_PLAY + slack
+}
+
 pub fn make(o: &Options) -> Result<Value, PluginError> {
     let names = host::parts(&o.body, false)?;
     let part = &names[0];
@@ -750,7 +761,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     // a round part's off its axis.
     let local = Mesh { points: mesh.points.iter().map(|&p| seat.local(sub(p, mesh.shift))).collect(), triangles: mesh.triangles, shift: [0.0; 3] };
     let height = max[o.open.0] - min[o.open.0];
-    let sag = host::mesh_tolerance(measured["faces"].as_u64().unwrap_or(host::MESH_LIMIT), [0, 1, 2].map(|i| max[i] - min[i]).into_iter().fold(0.0, f64::max));
+    let sag = slack(ready.off(), measured["faces"].as_u64().unwrap_or(host::MESH_LIMIT), [0, 1, 2].map(|i| max[i] - min[i]).into_iter().fold(0.0, f64::max));
     let reach = local.points.iter().map(|p| p[0].hypot(p[1])).fold(0.0, f64::max) + sag;
     if height < 4.0 * RIM + o.flange {
         return Err(PluginError::Unsupported(format!("`{part}` is only {} mm deep from its open face: too flat for this mold", round(height))));
@@ -771,9 +782,8 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
             place(&faces.plug)
         )));
     }
-    // The triangles may be `sag` off the true wall either way.
     let (tight, at) = closes_in(&rings, &bands, end);
-    if tight > PLUG_PLAY + sag {
+    if locks(tight, sag) {
         let at = seat.world(at).map(round);
         return Err(PluginError::Unsupported(format!(
             "the plate and its plug would not lift out: the hollow gets {} mm narrower on the plug's way out, near ({}, {}, {}), and what you pour sets round it. Make the hollow straight, or wider toward its open end, or check Pour side",
@@ -1127,6 +1137,29 @@ mod tests {
         // Half a degree over the whole depth is too much as well; straight and wider are fine.
         assert!(closing(&bowl(70.0, 69.4)).0 > 0.5);
         assert!(closing(&BOWL).0 < 1e-6 && closing(&bowl(64.0, 70.0)).0 < 1e-6);
+    }
+
+    #[test]
+    fn a_mesh_gets_no_slack_for_curved_faces_however_many_faces_it_has() {
+        // A bowl 160 across and 80 deep, its hollow 70 out at the floor: a solid of 5 faces is refused at each
+        // of these mouths, and so is the same shape as a mesh, that as a solid has this many faces.
+        for mouth in [69.4, 69.0, 68.0] {
+            let m = turned(&[(0.0, 0.0), (80.0, 0.0), (80.0, 80.0), (mouth, 80.0), (70.0, 10.0), (0.0, 10.0)], 96);
+            let r = rings(&m, 80.0, 160, 120);
+            let refused = |mesh_off: Option<f64>, faces: u64| {
+                let slack = slack(mesh_off, faces, 160.0);
+                locks(closes_in(&r, &bands(&profile(&r), 79.5, slack + 0.5).unwrap(), 79.5).0, slack)
+            };
+            assert!(refused(None, 5), "a solid, {mouth} mm at the mouth");
+            for faces in [147, 500, 1000] {
+                assert!(refused(Some(0.0), faces), "a mesh of {faces} faces, {mouth} mm at the mouth");
+            }
+            // One that was reduced by up to 0.1 mm: that much, and no more.
+            assert!(refused(Some(0.1), 1000), "a reduced mesh, {mouth} mm at the mouth");
+        }
+        assert_eq!(slack(Some(0.1), 1000, 160.0), 0.1);
+        // A solid's curved faces keep theirs.
+        assert_eq!(slack(None, 5, 160.0), 0.05 * 3.2);
     }
 
     #[test]

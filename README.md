@@ -125,8 +125,8 @@ A mesh body (an inserted STL, OBJ or 3MF) can be picked like any other part. The
 copy of it made into a solid with the same flat facets; the mesh stays as it is, and the result says
 it was a mesh, with its triangles and size.
 
-An STL or OBJ file doesn't say its unit. When the size makes no sense as a mold, the casting mold's result
-says so, with what the part would be in cm, inches or meters: a part shorter than the mold's wall is thick,
+An STL or OBJ file doesn't say its unit. When the size makes no sense as a mold, the tool's result
+says so, with what the part would be in cm, inches or meters: a part shorter than the mold beside it is thick,
 or a whole mold, with all its parts, over 1,000 mm long (both limits are our choice). A refusal says it too.
 A box of 2 x 1 x 0.5 inches read as mm has a volume of 0.001 ml, and 16.4 ml in inches. The size is never changed for you: insert the file again in its own unit
 (`units` of `file.insert_mesh`). An odd size inside these limits is not noticed, such as a part 30 cm
@@ -178,6 +178,9 @@ Vacuum Form, Shell Mold, Round Mold and Modular Box. What is different:
 - **Shell Mold**: a mesh of at most 200 faces as a solid (facets that lie flat with each other are one face).
   Growing a part by the wall is what SolidCraft does slowest: 146 faces took about a minute, and 382 were
   refused after 24 s.
+- **Round Mold**: a mesh's facets are its real shape, so its hollow gets none of the play that a solid's curved
+  faces get for how closely they are read; a reduced mesh gets as much as the reduction moved it. A mesh you made
+  into a solid yourself counts as a solid, and still gets it.
 - **Blow Mold**: SolidCraft could not split the mold round the 20,000-triangle figure; a bottle of 384 triangles
   came out the same as from a solid.
 - Sand Frames, Silicone Box and Color Amounts only measure the part, and take a mesh as it is.

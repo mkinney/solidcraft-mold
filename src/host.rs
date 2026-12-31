@@ -104,7 +104,12 @@ fn count_call() -> Result<(), PluginError> {
     Ok(())
 }
 
-/// How far this run's meshes can be off their parts' curved faces, mm.
+/// Says that a mesh of this run can be this far off its part, mm.
+pub fn also_off(mm: f64) {
+    SAG.with(|c| c.set(c.get().max(mm)));
+}
+
+/// How far this run's meshes can be off their parts, mm: off their curved faces, or a reduced one off the picked mesh.
 pub fn meshed_within() -> f64 {
     SAG.with(Cell::get)
 }
@@ -463,7 +468,10 @@ pub fn part_mesh(part: &str, min: [f64; 3], max: [f64; 3]) -> Result<Mesh, Plugi
     } else {
         tolerance
     };
-    SAG.with(|c| c.set(c.get().max(tolerance)));
+    // (A mesh has no curved faces to be off of.)
+    if !detail.mesh {
+        also_off(tolerance);
+    }
     let m = run("model.mesh", json!({"body": part, "tolerance": tolerance}))?;
     let mut mesh = Mesh::from_reply(&m).ok_or_else(|| PluginError::Trap(format!("model.mesh gave no triangles for `{part}`")))?;
     READ.with(|r| r.borrow_mut().push((part.to_string(), Detail { triangles: mesh.triangles.len() as u64, tolerance, ..detail })));
