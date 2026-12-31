@@ -28,6 +28,9 @@ const REDUCE_TO_FINER: u64 = 16000;
 /// twice the 0.05 mm that the tools read a simple solid's curved faces to (`host::mesh_tolerance`).
 pub const REDUCE_WITHIN: f64 = 0.1;
 
+/// The most the user can allow there, mm (the field's `maximum` in the manifest).
+pub const REDUCE_WITHIN_MOST: f64 = 2.0;
+
 /// How far Convert Mesh may move a face off the triangles (mm): the least it takes. At its own
 /// 0.05 mm a run of facets near enough to an arc becomes a cylinder, and the cavity is not the mesh
 /// any more (a 32-sided prism 20 mm across gained 40 mm³).
@@ -125,7 +128,8 @@ pub struct Reduced {
     min: [f64; 3],
     max: [f64; 3],
     volume: f64,
-    /// The farthest the two surfaces are apart, mm, and where.
+    /// The farthest the two surfaces are apart, mm, and where: as SolidCraft finds it, from points up to
+    /// 0.5 mm apart, so the true farthest can be a little more (0.0799 mm for 0.0794, measured apart).
     off: f64,
     at: Option<[f64; 3]>,
 }
@@ -340,15 +344,15 @@ fn too_far(part: &str, triangles: u64, within: f64, nearest: Option<&Reduced>) -
         ));
     };
     let at = n.at.map(|p| p.map(plan::round)).map_or(String::new(), |p| format!(" near ({}, {}, {})", p[0], p[1], p[2]));
+    let enough = ((n.off * 100.0).floor() + 1.0) / 100.0;
+    let way_out = if enough <= REDUCE_WITHIN_MOST {
+        format!("allow {enough:.2} mm if you can spare that detail, or simplify the mesh in a mesh editor where detail doesn't matter")
+    } else {
+        format!("this tool takes {REDUCE_WITHIN_MOST} mm at the most, so simplify the mesh in a mesh editor where detail doesn't matter, insert it again and pick that")
+    };
     crate::invalid(
         "reduce_within",
-        format!(
-            "{has}, and reduced to {} its surface is up to {:.3} mm off{at}. You allow {} mm: allow {:.2} mm if you can spare that detail, or simplify the mesh in a mesh editor where detail doesn't matter",
-            n.triangles,
-            n.off,
-            within,
-            ((n.off * 100.0).floor() + 1.0) / 100.0
-        ),
+        format!("{has}, and reduced to {} its surface is up to about {:.3} mm off{at}. You allow {within} mm: {way_out}", n.triangles, n.off),
     )
 }
 
@@ -524,7 +528,7 @@ pub fn report(meshes: &[MeshPart]) -> (Vec<Value>, Vec<String>) {
                         "triangles": r.triangles, "off_mm": plan::round(r.off), "off_at": r.at.map(|p| p.map(plan::round)), "volume_percent": plan::round(less)
                     }}),
                     format!(
-                        "`{}` is a mesh ({} triangles, {} x {} x {} mm), more than a tool can read: the mold was cut with a copy reduced to {} triangles and made into a solid. Its surface is up to {:.3} mm off the mesh's, and its volume {:+.2}%. The mesh is unchanged",
+                        "`{}` is a mesh ({} triangles, {} x {} x {} mm), more than a tool can read: the mold was cut with a copy reduced to {} triangles and made into a solid. Its surface is up to about {:.3} mm off the mesh's, and its volume {:+.2}%. The mesh is unchanged",
                         m.part, m.triangles, size[0], size[1], size[2], r.triangles, r.off, less
                     ),
                 );
@@ -699,17 +703,34 @@ mod tests {
                 let (reply, notes) = report(&[m]);
                 // 15,840 mm³ of 16,000 is 1% less.
                 assert_eq!(reply[0]["reduced"], json!({"triangles": 8000, "off_mm": 0.09, "off_at": [0.0, 0.0, 37.0], "volume_percent": -1.0}));
-                assert!(notes[0].contains("up to 0.090 mm off") && notes[0].contains("-1.00%"), "{}", notes[0]);
+                assert!(notes[0].contains("up to about 0.090 mm off") && notes[0].contains("-1.00%"), "{}", notes[0]);
             }
         }
         reducing(off, true);
         let refused = find_or_reduce("Figure", &fine, 0.01).unwrap_err();
         let PluginError::InvalidInput(f) = refused else { panic!("{refused:?}") };
         assert_eq!(f.field, "reduce_within");
-        for words in ["reduced to 16000 its surface is up to 0.020 mm off near (0, 0, 37)", "You allow 0.01 mm: allow 0.03 mm"] {
+        for words in ["reduced to 16000 its surface is up to about 0.020 mm off near (0, 0, 37)", "You allow 0.01 mm: allow 0.03 mm"] {
             assert!(f.reason.contains(words), "{}", f.reason);
         }
         host::stand_in::clear();
+    }
+
+    #[test]
+    fn no_distance_is_suggested_that_the_field_does_not_take() {
+        let refused = |off: fn(u64) -> f64| {
+            host::start_run();
+            reducing(off, true);
+            let PluginError::InvalidInput(f) = find_or_reduce("Figure", &measured(20000, 10002, true), 0.1).unwrap_err() else { panic!() };
+            host::stand_in::clear();
+            f.reason
+        };
+        // The field takes 2 mm at the most: 1.994 mm off does within 2.00 mm, and 2.4 mm within nothing.
+        assert!(refused(|_| 1.994).contains("You allow 0.1 mm: allow 2.00 mm"));
+        for off in [|_| 2.001, |_| 2.4] {
+            let why = refused(off);
+            assert!(!why.contains("allow 2.") && why.contains("2 mm at the most") && why.contains("simplify the mesh in a mesh editor"), "{why}");
+        }
     }
 
     #[test]
