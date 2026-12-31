@@ -127,8 +127,8 @@ it was a mesh, with its triangles and size.
 
 An STL or OBJ file doesn't say its unit. When the size makes no sense as a mold, the casting mold's result
 says so, with what the part would be in cm, inches or meters: a part shorter than the mold's wall is thick,
-or a mold over 1,000 mm long (both limits are our choice). A box of 2 x 1 x 0.5 inches read as mm takes
-0.001 ml to fill, and 16.4 ml in inches. The size is never changed for you: insert the file again in its own unit
+or a whole mold, with all its parts, over 1,000 mm long (both limits are our choice). A refusal says it too.
+A box of 2 x 1 x 0.5 inches read as mm has a volume of 0.001 ml, and 16.4 ml in inches. The size is never changed for you: insert the file again in its own unit
 (`units` of `file.insert_mesh`). An odd size inside these limits is not noticed, such as a part 30 cm
 long that comes in as 30 mm: look at the size.
 
