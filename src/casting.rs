@@ -201,8 +201,8 @@ pub fn prepare(parts: &[String], shrink: f64) -> Result<Vec<Prepared>, PluginErr
 /// anything is made.
 fn prepare_any(parts: &[String], shrink: f64) -> Result<(Vec<Prepared>, Vec<MeshPart>), PluginError> {
     let bodies = parts.iter().map(|part| host::measured(part)).collect::<Result<Vec<_>, _>>()?;
-    let found = parts.iter().zip(&bodies).map(|(part, body)| mesh_part::find(part, body)).collect::<Result<Vec<_>, _>>()?;
-    let prepared = parts
+    let mut found = parts.iter().zip(&bodies).map(|(part, body)| mesh_part::find(part, body)).collect::<Result<Vec<_>, _>>()?;
+    let prepared: Vec<Prepared> = parts
         .iter()
         .zip(&bodies)
         .zip(&found)
@@ -215,7 +215,17 @@ fn prepare_any(parts: &[String], shrink: f64) -> Result<(Vec<Prepared>, Vec<Mesh
             None => prepare_solid(part, body, shrink),
         })
         .collect::<Result<_, _>>()?;
+    // The solid's volume: the mesh's own is wrong when some of its triangles are turned.
+    for (m, p) in found.iter_mut().zip(&prepared).filter_map(|(m, p)| Some((m.as_mut()?, p))) {
+        m.volume = p.volume / (1.0 + shrink / 100.0).powi(3);
+    }
     Ok((prepared, found.into_iter().flatten().collect()))
+}
+
+/// The mold between two corners, for judging the size of the meshes in it.
+pub fn around(prepared: &[Prepared], (min, max): ([f64; 3], [f64; 3]), beside: f64) -> mesh_part::Around {
+    let long = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| b[i] - a[i]).fold(0.0, f64::max);
+    mesh_part::Around { beside, mold: long(min, max), part: prepared.iter().map(|p| long(p.min, p.max)).fold(0.0, f64::max) }
 }
 
 fn prepare_solid(part: &str, body: &Value, shrink: f64) -> Result<Prepared, PluginError> {
@@ -420,6 +430,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     }
     let parts = host::parts(&o.bodies, true)?;
     step(0.0, "Reading the parts")?;
+    mesh_part::watch(o.wall);
     let (prepared, meshes) = prepare_any(&parts, o.shrink)?;
     let all = Mesh::merged(&prepared.iter().map(|p| p.mesh.clone()).collect::<Vec<_>>());
     let local = all.local(f);
@@ -500,7 +511,7 @@ pub fn make(o: &Options) -> Result<Value, PluginError> {
     step(0.55, "Cutting the spouts, vents, bolt holes and cavity")?;
     let pour = Frame::new(2);
     let top_z = wmax[2];
-    let (mesh_reply, mut notes) = mesh_part::report_for(&meshes, o.wall);
+    let (mesh_reply, mut notes) = mesh_part::report_for(&meshes, around(&prepared, (wmin, wmax), o.wall));
     let mut spouts: Vec<Value> = Vec::new();
     let mut vents = 0;
     let hub = if o.pour == Pour::Runners { Some(sprue_hub(&all, &bounds, parting, o)?) } else { None };

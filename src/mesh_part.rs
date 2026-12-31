@@ -8,6 +8,7 @@ use crate::mesh::{Columns, Mesh, cross, dot, sub};
 use crate::plan;
 use crate::printbed::PRINTER;
 use serde_json::{Value, json};
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 /// The most corners SolidCraft's `model.mesh` gives a plugin (its documentation; [`MESH_LIMIT`]
@@ -34,6 +35,67 @@ const UNITS: [(&str, f64); 3] = [("cm", 10.0), ("inches", 25.4), ("meters", 1000
 /// start with. Our choice, as is doubting a part that is shorter than its mold's wall is thick.
 const LONG: f64 = 4.0 * PRINTER[2];
 
+thread_local! {
+    /// How much mold goes beside a part (mm), once the tool has said it ([`watch`]), and the meshes the run has
+    /// looked at since: what a refusal says of their size ([`with_doubt`]).
+    static WATCHED: RefCell<(Option<f64>, Vec<MeshPart>)> = const { RefCell::new((None, Vec::new())) };
+}
+
+/// Forgets the meshes of the run before.
+pub fn start_run() {
+    WATCHED.with(|w| w.replace((None, Vec::new())));
+}
+
+/// From here on a refusal says as well when a mesh's size makes no sense with `beside` mm of mold round it.
+pub fn watch(beside: f64) {
+    WATCHED.with(|w| w.replace((Some(beside), Vec::new())));
+}
+
+/// A refusal, and after it the unit that looks wrong, if one does: it may be all that is the matter.
+pub fn with_doubt(refusal: PluginError) -> PluginError {
+    let doubts: Vec<String> = WATCHED.with(|w| match &*w.borrow() {
+        (Some(beside), meshes) => {
+            let around = Around::meshes(meshes, *beside);
+            meshes.iter().filter_map(|m| m.unit_doubt(around)).map(|d| format!(". Also {}", d.1)).collect()
+        }
+        _ => Vec::new(),
+    });
+    match refusal {
+        PluginError::Unsupported(why) => PluginError::Unsupported(why + &doubts.concat()),
+        PluginError::InvalidInput(f) => crate::invalid(&f.field, f.reason.clone() + &doubts.concat()),
+        other => other,
+    }
+}
+
+/// Keeps a measured body for [`with_doubt`], if it is a mesh.
+fn seen(body: &Value) {
+    if body["measured_by"] == "mesh" {
+        WATCHED.with(|w| w.borrow_mut().1.extend(sized(body)));
+    }
+}
+
+/// The mold that a mesh is judged in, mm.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Around {
+    /// How much of it is beside a part.
+    pub beside: f64,
+    /// The longest side of the whole mold.
+    pub mold: f64,
+    /// The longest side of the longest part in it.
+    pub part: f64,
+}
+
+impl Around {
+    /// The least mold that holds the meshes where they are: before there is one.
+    pub fn meshes(meshes: &[MeshPart], beside: f64) -> Around {
+        let whole = |i: usize| {
+            let (a, b) = meshes.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |s, m| (s.0.min(m.min[i]), s.1.max(m.max[i])));
+            b - a
+        };
+        Around { beside, mold: (0..3).map(whole).fold(0.0, f64::max) + 2.0 * beside, part: meshes.iter().map(MeshPart::long).fold(0.0, f64::max) }
+    }
+}
+
 /// A picked part that is a mesh.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MeshPart {
@@ -50,36 +112,40 @@ impl MeshPart {
         [0, 1, 2].map(|i| self.max[i] - self.min[i])
     }
 
-    /// When a mold with so much beside the part (its wall, mm) would make no sense at the mesh's size, as when its file was read in
-    /// the wrong unit: what to put in the reply, and the note. The size itself is never changed: only
-    /// the user knows the unit.
-    pub fn unit_doubt(&self, beside: f64) -> Option<(Value, String)> {
-        let size = self.size();
-        let long = size.into_iter().fold(0.0, f64::max);
+    fn long(&self) -> f64 {
+        self.size().into_iter().fold(0.0, f64::max)
+    }
+
+    /// When the mesh's size makes no sense in the mold round it, as when its file was read in the wrong
+    /// unit: what to put in the reply, and the note. The size itself is never changed: only the user knows
+    /// the unit. A mold that is long for a part over twice as long as this one says nothing of this one.
+    pub fn unit_doubt(&self, around: Around) -> Option<(Value, String)> {
+        let Around { beside, mold, part: longest } = around;
+        let (size, long) = (self.size(), self.long());
         let small = long < beside;
-        let fits = |long: f64| long >= beside && long + 2.0 * beside <= LONG;
-        if !small && long + 2.0 * beside <= LONG {
+        if !small && (mold <= LONG || 2.0 * long < longest) {
             return None;
         }
         let r = plan::round;
+        // Parts so many times as large, and as far apart, with as much mold beside them.
+        let fits = |k: f64| long * k >= beside && (mold - 2.0 * beside) * k + 2.0 * beside <= LONG;
         // Too small: a file in a bigger unit, read as mm. Too large: a file in mm, read as the bigger one.
-        let read: Vec<(&str, f64)> =
-            UNITS.into_iter().map(|(unit, mm)| (unit, if small { mm } else { 1.0 / mm })).filter(|u| fits(long * u.1)).collect();
+        let read: Vec<(&str, f64)> = UNITS.into_iter().map(|(unit, mm)| (unit, if small { mm } else { 1.0 / mm })).filter(|u| fits(u.1)).collect();
         let sizes = read.iter().map(|&(unit, k)| {
             let s = size.map(|x| r(x * k));
             let as_read = if small { format!("made in {unit}") } else { format!("made in mm and read as {unit}") };
-            format!("if it was {as_read}, the part is {} x {} x {} mm and takes {} to fill", s[0], s[1], s[2], fill(self.volume * k.powi(3)))
+            format!("if it was {as_read}, the part is {} x {} x {} mm and its volume {}", s[0], s[1], s[2], amount(self.volume * k.powi(3)))
         });
         let sizes = sizes.collect::<Vec<_>>().join("; ");
         let why = if small {
             format!("its longest side is {} mm, less than the {} mm of mold beside it", r(long), r(beside))
         } else {
-            format!("its longest side is {} mm, so the mold is {} mm long, over {} mm", r(long), r(long + 2.0 * beside), r(LONG))
+            format!("its longest side is {} mm, and the whole mold is {} mm long, over {} mm", r(long), r(mold), r(LONG))
         };
         let part = &self.part;
         let note = format!(
-            "check the unit of `{part}`: {why}, and it takes {} to fill. A file can be read in the wrong unit: {}. The size was not changed. If it is wrong, insert the file again in its own unit (`units` of file.insert_mesh) and pick that; if it is right, leave this",
-            fill(self.volume),
+            "check the unit of `{part}`: {why}; its volume is {}. A file can be read in the wrong unit: {}. The size was not changed. If it is wrong, insert the file again in its own unit (`units` of file.insert_mesh) and pick that; if it is right, leave this",
+            amount(self.volume),
             if sizes.is_empty() { "but not in cm, inches or meters either would it be a usual size".into() } else { sizes }
         );
         let could_be = read.iter().map(|&(unit, k)| json!({"unit": unit, "size_mm": size.map(|x| r(x * k))})).collect::<Vec<_>>();
@@ -92,6 +158,7 @@ fn read(body: &Value) -> Result<Option<MeshPart>, String> {
     if body["measured_by"] != "mesh" {
         return Ok(None);
     }
+    let whole = sized(body);
     let part = body["name"].as_str().unwrap_or_default().to_string();
     let (triangles, points) = (body["faces"].as_u64().unwrap_or(0), body["vertices"].as_u64().unwrap_or(0));
     if triangles > MESH_LIMIT || points > POINT_LIMIT {
@@ -104,9 +171,19 @@ fn read(body: &Value) -> Result<Option<MeshPart>, String> {
             "`{part}` is a mesh of {triangles} triangles that is not closed, so it has no inside to cast. Convert Mesh (mesh.convert) with Repair on fills its holes and makes it a solid (copy `{part}` first to keep the mesh): then pick the solid. A sheet with no thickness has to be thickened in a mesh editor instead"
         ));
     }
-    let corner = |k: &str| host::triple(&body["bbox"][k]).ok_or_else(|| format!("`{part}` has no size"));
-    let volume = body["volume_mm3"].as_f64().unwrap_or(0.0).abs();
-    Ok(Some(MeshPart { triangles, min: corner("min")?, max: corner("max")?, volume, part }))
+    whole.map(Some).ok_or_else(|| format!("`{part}` has no size"))
+}
+
+/// A measured mesh, whether or not a tool can use it.
+fn sized(body: &Value) -> Option<MeshPart> {
+    let corner = |k: &str| host::triple(&body["bbox"][k]);
+    Some(MeshPart {
+        part: body["name"].as_str().unwrap_or_default().to_string(),
+        triangles: body["faces"].as_u64().unwrap_or(0),
+        min: corner("min")?,
+        max: corner("max")?,
+        volume: body["volume_mm3"].as_f64().unwrap_or(0.0).abs(),
+    })
 }
 
 /// Whether a measured body is a mesh that [`read`] refuses only because it is not closed, so its
@@ -151,6 +228,7 @@ fn crowded_edges(mesh: &Mesh) -> usize {
 
 /// A measured part as a mesh, `None` if it is a solid, refusing a mesh that can't be molded.
 pub fn find(part: &str, body: &Value) -> Result<Option<MeshPart>, PluginError> {
+    seen(body);
     if open_mesh(body) {
         // Only which triangles share an edge counts here, not where the body's component is.
         let reply = run("model.mesh", json!({"body": part, "tolerance": 0.05}))?;
@@ -212,8 +290,8 @@ pub fn one_piece(part: &str, mesh: &Mesh) -> Result<(), String> {
     }
 }
 
-/// How much to pour, from mm³, to three figures: a doubted part can take next to nothing.
-fn fill(mm3: f64) -> String {
+/// A volume, from mm³, to three figures: a doubted part's can be next to nothing.
+fn amount(mm3: f64) -> String {
     let (x, unit) = if mm3 < 1e6 { (mm3 / 1e3, "ml") } else { (mm3 / 1e6, "liters") };
     let digits = if x > 0.0 { (2 - x.log10().floor() as i32).clamp(0, 12) as usize } else { 0 };
     let text = format!("{x:.digits$}");
@@ -221,11 +299,11 @@ fn fill(mm3: f64) -> String {
     format!("{text} {unit}")
 }
 
-/// [`report`], and what looks like a wrong unit in a mold with so much beside each part (its wall, mm).
-pub fn report_for(meshes: &[MeshPart], beside: f64) -> (Vec<Value>, Vec<String>) {
+/// [`report`], and what looks like a wrong unit in the mold round them.
+pub fn report_for(meshes: &[MeshPart], around: Around) -> (Vec<Value>, Vec<String>) {
     let (mut reply, mut notes) = report(meshes);
     for (m, entry) in meshes.iter().zip(&mut reply) {
-        if let Some((doubt, note)) = m.unit_doubt(beside) {
+        if let Some((doubt, note)) = m.unit_doubt(around) {
             entry["unit_doubt"] = doubt;
             notes.push(note);
         }
@@ -282,29 +360,82 @@ mod tests {
         MeshPart { part: "Figure".into(), triangles: 12, min: [0.0; 3], max: size, volume: size.iter().product() }
     }
 
+    /// What is doubted of a part alone in a mold with a wall.
+    fn alone(size: [f64; 3], wall: f64) -> Option<(Value, String)> {
+        let part = box_part(size);
+        part.unit_doubt(Around::meshes(std::slice::from_ref(&part), wall))
+    }
+
+    #[test]
+    fn three_parts_in_a_row_are_doubted_for_the_mold_they_make_together() {
+        // Three 16 mm cubes read as inches, 1 inch apart: 406.4 mm each, and 3 x 406.4 + 2 x 25.4 = 1,270 mm
+        // in a row, so with 12 mm of wall a mold of 1,294 mm. One alone makes a mold of 430.4 mm: no doubt.
+        let cube = |k: usize| {
+            let x = k as f64 * 431.8;
+            MeshPart { min: [x, 0.0, 0.0], max: [x + 406.4, 406.4, 406.4], ..box_part([406.4; 3]) }
+        };
+        let row = [cube(0), cube(1), cube(2)];
+        assert_eq!(alone([406.4; 3], 12.0), None);
+        let around = Around::meshes(&row, 12.0);
+        assert!((around.mold - 1294.0).abs() < 1e-9 && (around.part - 406.4).abs() < 1e-9, "{around:?}");
+        let (reply, notes) = report_for(&row, around);
+        assert!(reply.iter().all(|r| r["unit_doubt"]["could_be"][1] == json!({"unit": "inches", "size_mm": [16.0, 16.0, 16.0]})), "{reply:?}");
+        assert!(notes.len() == 6 && notes[3].contains("the whole mold is 1294 mm long, over 1000 mm"), "{notes:?}");
+        // A small mesh beside a solid 990 mm long is not what makes the mold long.
+        assert_eq!(box_part([30.0; 3]).unit_doubt(Around { beside: 12.0, mold: 1014.0, part: 990.0 }), None);
+    }
+
+    #[test]
+    fn a_refusal_says_too_when_the_unit_looks_wrong() {
+        let refused = |body: &Value, beside: Option<f64>| {
+            start_run();
+            beside.into_iter().for_each(watch);
+            seen(body);
+            let PluginError::Unsupported(why) = with_doubt(PluginError::Unsupported("too flat".into())) else { panic!() };
+            why
+        };
+        // 30 x 28 x 37 mm is a usual size; with 40 mm of wall it is not, open or closed.
+        assert_eq!(refused(&measured(5000, 2502, true), Some(12.0)), "too flat");
+        for closed in [true, false] {
+            let why = refused(&measured(5000, 2502, closed), Some(40.0));
+            assert!(why.starts_with("too flat. Also check the unit of `Figure`: its longest side is 37 mm, less than the 40 mm"), "{why}");
+        }
+        // A tool that doesn't look at the size, and a solid.
+        assert_eq!(refused(&measured(5000, 2502, true), None), "too flat");
+        assert_eq!(refused(&json!({"name": "Block", "measured_by": "smlib"}), Some(40.0)), "too flat");
+        // A field's refusal keeps its field, and a run the user stopped is not refused.
+        start_run();
+        watch(40.0);
+        seen(&measured(5000, 2502, true));
+        let PluginError::InvalidInput(f) = with_doubt(crate::invalid("wall", "too thin")) else { panic!() };
+        assert!(f.field == "wall" && f.reason.starts_with("too thin. Also check the unit"), "{}", f.reason);
+        assert!(matches!(with_doubt(PluginError::Cancelled), PluginError::Cancelled));
+        start_run();
+    }
+
     #[test]
     fn a_size_that_makes_no_sense_as_a_mold_is_doubted_with_the_numbers() {
         // 2 x 1 x 0.5 inches read as mm. 25.4 times each side: 50.8 x 25.4 x 12.7 mm, and 1 mm³ becomes
         // 25.4³ = 16,387.064 mm³ = 16.4 ml. As cm it is 20 x 10 x 5 mm, 1 ml; as meters 2 m, a mold over 1 m.
-        let (reply, note) = box_part([2.0, 1.0, 0.5]).unit_doubt(12.0).unwrap();
+        let (reply, note) = alone([2.0, 1.0, 0.5], 12.0).unwrap();
         assert_eq!(reply, json!({"too": "small", "could_be": [{"unit": "cm", "size_mm": [20.0, 10.0, 5.0]}, {"unit": "inches", "size_mm": [50.8, 25.4, 12.7]}]}));
-        for words in ["longest side is 2 mm, less than the 12 mm of mold beside it", "takes 0.001 ml", "made in inches, the part is 50.8 x 25.4 x 12.7 mm and takes 16.4 ml", "was not changed"] {
+        for words in ["longest side is 2 mm, less than the 12 mm of mold beside it", "its volume is 0.001 ml", "made in inches, the part is 50.8 x 25.4 x 12.7 mm and its volume 16.4 ml", "was not changed"] {
             assert!(note.contains(words), "{note}");
         }
         assert!(!note.contains("meters"), "{note}");
         // 0.05 x 0.04 x 0.03 m read as mm: only meters make it a part, of 60 ml.
-        let (reply, note) = box_part([0.05, 0.04, 0.03]).unit_doubt(12.0).unwrap();
+        let (reply, note) = alone([0.05, 0.04, 0.03], 12.0).unwrap();
         assert_eq!(reply["could_be"], json!([{"unit": "meters", "size_mm": [50.0, 40.0, 30.0]}]));
-        assert!(note.contains("takes 60 ml"), "{note}");
+        assert!(note.contains("its volume 60 ml"), "{note}");
     }
 
     #[test]
     fn a_part_in_mm_read_as_inches_is_doubted_as_too_large() {
         // 50 x 40 x 30 mm read as inches: 1,270 mm long, 60 ml x 16,387.064 = 983 liters, a mold of 1,294 mm.
-        let (reply, note) = box_part([1270.0, 1016.0, 762.0]).unit_doubt(12.0).unwrap();
+        let (reply, note) = alone([1270.0, 1016.0, 762.0], 12.0).unwrap();
         assert_eq!(reply["too"], "large");
         assert_eq!(reply["could_be"], json!([{"unit": "cm", "size_mm": [127.0, 101.6, 76.2]}, {"unit": "inches", "size_mm": [50.0, 40.0, 30.0]}]));
-        for words in ["the mold is 1294 mm long, over 1000 mm", "takes 983 liters", "read as inches, the part is 50 x 40 x 30 mm and takes 60 ml"] {
+        for words in ["the whole mold is 1294 mm long, over 1000 mm", "its volume is 983 liters", "read as inches, the part is 50 x 40 x 30 mm and its volume 60 ml"] {
             assert!(note.contains(words), "{note}");
         }
     }
@@ -312,16 +443,16 @@ mod tests {
     #[test]
     fn a_size_is_doubted_just_past_each_limit_and_not_at_it() {
         for (long, wall, doubted) in [(12.0, 12.0, false), (11.99, 12.0, true), (976.0, 12.0, false), (976.1, 12.0, true), (5.0, 4.0, false)] {
-            assert_eq!(box_part([long, 3.0, 3.0]).unit_doubt(wall).is_some(), doubted, "{long} mm with {wall} mm beside it");
+            assert_eq!(alone([long, 3.0, 3.0], wall).is_some(), doubted, "{long} mm with {wall} mm beside it");
         }
         // No unit helps a speck of 0.001 mm: it says so rather than offer one.
-        let (reply, note) = box_part([0.001; 3]).unit_doubt(12.0).unwrap();
+        let (reply, note) = alone([0.001; 3], 12.0).unwrap();
         assert!(reply["could_be"] == json!([]) && note.contains("not in cm, inches or meters"), "{note}");
     }
 
     #[test]
-    fn a_fill_is_said_to_three_figures() {
-        let said = [1.0, 16387.064, 60000.0, 983_223_840.0, 1.5e9, 0.00006, 0.0].map(fill);
+    fn a_volume_is_said_to_three_figures() {
+        let said = [1.0, 16387.064, 60000.0, 983_223_840.0, 1.5e9, 0.00006, 0.0].map(amount);
         assert_eq!(said, ["0.001 ml", "16.4 ml", "60 ml", "983 liters", "1500 liters", "0.00000006 ml", "0 ml"]);
     }
 
