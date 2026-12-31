@@ -3,15 +3,13 @@
 //!
 //! A cutter leaves something in every corner: that alone doesn't tell a corner from a tab it can't get into. So for
 //! places all along the walls the biggest circle is found that touches the wall there and no other wall. Where it is
-//! smaller than the cutter, the cutter can't touch the wall. What it leaves on that stretch must be what it leaves in
-//! one plain corner, whatever way the walls lean:
-//! - the cutter touches both ends of the stretch from one standing (else it can't get through: a neck);
-//! - the wall between turns one way only, and by no more than a square corner (else there is a place inside it);
-//! - the cutter runs along the wall at one end at least. Where the wall goes on past the cutter at both ends, it is a
-//!   tooth or a bump that the cutter passes by;
-//! - where it goes on past the cutter at one end, that end is a lip. The cutter may reach over it and leave the corner
-//!   behind it (a step), but not where another lip is less than the cutter's width away: that is a place with a mouth
-//!   too narrow for the cutter (a tab), even if the cutter dips in as far as its end.
+//! smaller than the cutter, the cutter can't touch the wall, and something is left standing there. What is left counts,
+//! not the shape of the walls: all of it must lie in one plain corner, between two straight lines and the cutter, with the
+//! cutter standing free where it touches both ([`Loop::corner`]). If there is no such standing, the cutter is too wide.
+//!
+//! One side of a corner may be too short for the cutter to touch it: a low step, or a shallow tab. What is left there is
+//! the same for both, so the leftover can't tell a tab too narrow for the cutter from a step. For those the sides are
+//! taken to go on as far as the cutter needs, and it must still fit between them ([`Edges::wide_enough`]).
 //!
 //! The walls are measured from the mesh itself, not on squares, so a tab counts however small it is, down to
 //! [`SLIGHT`].
@@ -27,17 +25,27 @@ pub type Edge = [Point; 2];
 pub const FIT: f64 = 0.01;
 /// What sticks out less than this, mm, is taken for the mesh's own unevenness.
 pub const SLIGHT: f64 = 0.05;
-/// How far a lip stands in from the walls on both its sides at least, mm: half of that, for next to it a step as high
-/// as [`SLIGHT`] shows only in part.
-const LIP: f64 = SLIGHT / 2.0;
 /// Points this near the line between their neighbours, mm, are left out.
 const STRAIGHT: f64 = 0.002;
 /// The most a corner turns, degrees: square, and some room for uneven walls. (Sharper ones leave too much: `cutters`
-/// looks at how far the cutter stays from the tip.)
+/// looks at how far the cutter stays from the tip.) And the least: a cutter leaves next to nothing in a flatter one.
 const TURN: f64 = 105.0;
-/// How far a wall is followed past the cutter's width from a lip, and past the place it touches, mm: enough to see
-/// that it bends there.
-const BEYOND: f64 = 1.0;
+const LEAST: f64 = 5.0;
+/// How often the cutter is moved off a wall in its way in a corner.
+const TRIES: usize = 12;
+/// A wall is across a place from a side if it is less than about 70 degrees from square to the way across, and turned
+/// more than 100 degrees from that side: the cosines of those. (Turned less, the two make one corner.)
+const FACING: f64 = 0.34;
+const OPPOSITE: f64 = 0.17;
+/// The turn between a side and a wall that the cutter doesn't touch, along which the place's width is measured, degrees:
+/// less is the same side, and more is another corner.
+const ACROSS: std::ops::RangeInclusive<f64> = 25.0..=93.0;
+/// How far a wall goes on past where the cutter touches it at least, over the cutter's radius: else it touches its lip.
+const GOES_ON: f64 = 0.15;
+/// How far behind a round lip the width is measured at most, mm: the last flat of the round may pass for the side.
+const BEHIND: f64 = 0.3;
+/// Just beside a lip, mm.
+const HAIR: f64 = 0.01;
 /// A circle that touches two walls this far apart round it, degrees, is held between them.
 const HELD: f64 = 100.0;
 /// A wall that bends less than this at both its ends, degrees, and is hardly longer than the radius of its biggest
@@ -84,8 +92,28 @@ struct Place {
     /// Whether it is on a flat of a round wall ([`FLAT`]), or between two. Those lie a little inside the true round, so
     /// there `wide` counts only if the cutter leaves something. All other places count in [`Walls::narrow`].
     flat: bool,
-    /// Whether the cutter rolls round an outer corner here.
-    outer: bool,
+}
+
+/// A straight line along a wall, and the way into the cavity.
+#[derive(Clone, Copy)]
+struct Line {
+    at: Point,
+    into: Point,
+}
+
+/// A side of a corner, as it would go on past its end.
+struct Side {
+    /// The lip where it ends, or where the cutter touches it if there is none near.
+    at: Point,
+    /// How far behind the lip the width is measured; None: no lip.
+    behind: Option<f64>,
+    /// Whether it is too short for the cutter to touch it.
+    short: bool,
+    /// The way into the cavity from it, and the way it would go on.
+    into: Point,
+    away: Point,
+    /// The ways straight across the place, along the corner's other walls, and whether the cutter touches that wall.
+    over: Vec<(Point, bool)>,
 }
 
 /// One closed line of the outline: its places, and how far it turns in all.
@@ -94,6 +122,8 @@ struct Loop {
     turn: f64,
     /// Its box, from one corner to the other.
     span: [Point; 2],
+    /// Whether the last cutter looked at leaves corners here.
+    sides: Cell<bool>,
 }
 
 /// The walls that a cutter gets along, each with all that stands near it: a hole through the part is the same at every
@@ -199,9 +229,70 @@ impl Edges {
         best
     }
 
-    /// A number for all that circles up to `most` in radius can touch from a wall in this box.
-    fn round(&self, [lo, hi]: [Point; 2], most: f64, work: &mut usize) -> u64 {
-        let reach = [2.0 * most, 2.0 * most];
+    /// The nearest point of the walls to `c`, if it is less than `r` away.
+    fn within(&self, c: Point, r: f64, work: &mut usize) -> Option<Point> {
+        let mut best = (r, None);
+        self.each(sub(c, [r, r]), along(c, [r, r], 1.0), work, |_, &[a, b]| {
+            let (d, v) = (sub(b, a), sub(c, a));
+            let q = along(a, d, (dot(v, d) / dot(d, d)).clamp(0.0, 1.0));
+            let gap = far(q, c);
+            if gap < best.0 {
+                best = (gap, Some(q));
+            }
+        });
+        best.1
+    }
+
+    /// The first wall on the way from `a` to `b`: how much of the way it is, and the way into the cavity there.
+    fn crossed(&self, a: Point, b: Point, work: &mut usize) -> Option<(f64, Point)> {
+        let mut first: Option<(f64, Point)> = None;
+        self.each(a, b, work, |_, e| {
+            if let Some(x) = meet(a, b, *e)
+                && first.is_none_or(|f| x < f.0)
+            {
+                let way = unit(sub(e[1], e[0]));
+                first = Some((x, [-way[1], way[0]]));
+            }
+        });
+        first
+    }
+
+    /// Whether each place with a short side is as wide as the cutter. Such a side doesn't hold the cutter back, however
+    /// narrow the place is, so every side is taken to go on for as long as the cutter's radius.
+    fn wide_enough(&self, sides: &[Side], r: f64, work: &mut usize, limit: usize) -> bool {
+        // The lips in order along x, to find those near one.
+        let mut order: Vec<usize> = (0..sides.len()).collect();
+        order.sort_by(|&x, &y| sides[x].at[0].total_cmp(&sides[y].at[0]));
+        let reach = 4.0 * r;
+        order.iter().enumerate().all(|(n, &k)| {
+            let s = &sides[k];
+            let Some(behind) = s.behind.filter(|_| *work <= limit) else { return true };
+            let near = |x: &&usize| (sides[**x].at[0] - s.at[0]).abs() <= reach;
+            let beside: Vec<&Side> = order[..n].iter().rev().take_while(near).chain(order[n + 1..].iter().take_while(near)).map(|&x| &sides[x]).collect();
+            *work += 4 * beside.len();
+            let opposite = |into: Point| dot(into, s.into) < -OPPOSITE;
+            // The cutter touches both sides: then it is known to fit between them.
+            if !s.short && !beside.iter().any(|o| o.short && opposite(o.into)) {
+                return true;
+            }
+            s.over.iter().all(|&(over, touched)| {
+                // Past a wall that the cutter touches comes the place's other side, or nothing. Past one that it doesn't
+                // (a corner's cut off tip) that wall comes too.
+                let across = |into: Point| (touched || opposite(into)) && dot(into, over) < -FACING;
+                // Behind the lip, and just past it, for the lip on the other side may be as high as this one.
+                [-behind, HAIR].iter().all(|&x| {
+                    let a = along(along(s.at, s.away, x), over, HAIR);
+                    let b = along(a, over, 2.0 * r + FIT / 10.0 - HAIR);
+                    !self.crossed(a, b, work).is_some_and(|x| across(x.1)) && !beside.iter().any(|o| across(o.into) && meet(a, b, [o.at, along(o.at, o.away, r)]).is_some())
+                })
+            })
+        })
+    }
+
+    /// A number for all that is looked at for circles up to `most` in radius from a wall in this box: what they can touch,
+    /// and with corners in it (`sides`) also the sides across a place, as they would go on.
+    fn round(&self, [lo, hi]: [Point; 2], most: f64, sides: bool, work: &mut usize) -> u64 {
+        let reach = [if sides { 3.0 * most } else { 2.0 * most }; 2];
         let (lo, hi) = (sub(lo, reach), along(hi, reach, 1.0));
         let search = self.searches.get() + 1;
         self.searches.set(search);
@@ -355,11 +446,11 @@ impl Walls {
                 break;
             }
             let span = [[span[0].0, span[1].0], [span[0].1, span[1].1]];
-            if !known.0.is_empty() && known.0.contains(&edges.round(span, most, work)) {
+            if !known.0.is_empty() && [false, true].into_iter().any(|x| known.0.contains(&edges.round(span, most, x, work))) {
                 continue;
             }
             let (places, turn) = out.walk(l, &edges, step, work, limit);
-            out.loops.push(Loop { places, turn, span });
+            out.loops.push(Loop { places, turn, span, sides: Cell::new(true) });
         }
         out.edges = Some(edges);
         out.whole = whole && *work <= limit;
@@ -387,15 +478,13 @@ impl Walls {
             if bend < 0.0 {
                 // Round an outer corner the circle rolls.
                 let n = (-bend.to_degrees() / ROLL).ceil() as usize;
-                let after = places.len();
                 stretch(&mut places, edges, n, (work, limit), |x| {
                     let (s, c) = (bend * x).sin_cos();
                     (b, [c * into[0] - s * into[1], s * into[0] + c * into[1]], turn + bend * x)
                 });
-                places[after..].iter_mut().for_each(|p| p.outer = true);
             } else {
                 // Nothing round touches the tip of an inner one.
-                places.push(Place { at: b, into, turn: turn + bend / 2.0, radius: 0.0, wide: f64::INFINITY, flat: bend < FLAT.to_radians(), outer: false });
+                places.push(Place { at: b, into, turn: turn + bend / 2.0, radius: 0.0, wide: f64::INFINITY, flat: bend < FLAT.to_radians() });
             }
             turn += bend;
         }
@@ -408,14 +497,17 @@ impl Walls {
     /// Keeps the walls, which this cutter gets along, for the next depths.
     pub fn keep(&self, cutter: f64, known: &mut Known, work: &mut usize) {
         if let Some(edges) = &self.edges {
-            known.0.extend(self.loops.iter().map(|l| edges.round(l.span, cutter / 2.0, work)));
+            known.0.extend(self.loops.iter().map(|l| edges.round(l.span, cutter / 2.0, l.sides.get(), work)));
         }
     }
 
-    /// Whether a cutter leaves nothing at these walls but round corners.
-    pub fn take(&self, cutter: f64) -> bool {
-        let r = cutter / 2.0;
-        r <= self.narrow / 2.0 + FIT && self.loops.iter().all(|l| l.takes(r))
+    /// The second look: whether this cutter leaves nothing at these walls but plain corners. Past the `limit` of the work
+    /// a yes counts for nothing.
+    pub fn take(&self, cutter: f64, work: &mut usize, limit: usize) -> bool {
+        let r = cutter / 2.0 - FIT;
+        let Some(edges) = &self.edges else { return true };
+        let mut sides = Vec::new();
+        2.0 * r <= self.narrow && self.loops.iter().all(|l| l.takes(r, edges, &mut sides, work)) && edges.wide_enough(&sides, r, work, limit)
     }
 }
 
@@ -449,7 +541,7 @@ fn place(edges: &Edges, (at, into, turn): (Point, Point, f64), work: &mut usize)
     let (radius, other) = edges.circle(at, into, work);
     let held = other.map(|v| v[0].hypot(v[1])).is_some_and(|far| far > SLIGHT && far > 2.0 * radius * (HELD / 2.0).to_radians().sin());
     let wide = if held { 2.0 * radius } else { f64::INFINITY };
-    (Place { at, into, turn, radius, wide, flat: false, outer: false }, other.map_or(0.0, |v| ahead(v, into)))
+    (Place { at, into, turn, radius, wide, flat: false }, other.map_or(0.0, |v| ahead(v, into)))
 }
 
 /// How far `v` goes along the wall, the way it is walked, with the cavity on the left.
@@ -458,119 +550,176 @@ fn ahead(v: Point, into: Point) -> f64 {
 }
 
 impl Loop {
-    /// The place `k`, counted on past the line's end, or back past its beginning.
-    fn place(&self, k: isize) -> Place {
-        let n = self.places.len() as isize;
-        let p = self.places[k.rem_euclid(n) as usize];
-        Place { turn: p.turn + self.turn * k.div_euclid(n) as f64, ..p }
+    /// The place `k`, counted on past the line's end.
+    fn place(&self, k: usize) -> Place {
+        let n = self.places.len();
+        let p = self.places[k % n];
+        Place { turn: p.turn + self.turn * (k / n) as f64, ..p }
     }
 
-    fn takes(&self, r: f64) -> bool {
+    /// Whether a cutter with this radius leaves nothing along this line but plain corners. The corners' sides that it
+    /// finds on the way go to `sides`.
+    fn takes(&self, r: f64, edges: &Edges, sides: &mut Vec<Side>, work: &mut usize) -> bool {
         let n = self.places.len();
-        let touched = |k: usize| self.places[k % n].radius >= r - FIT;
+        *work += n;
+        let touched = |k: usize| self.places[k % n].radius >= r;
         let Some(first) = (0..n).find(|&k| touched(k)) else { return n == 0 };
-        let mut a = first;
+        let (mut a, before) = (first, sides.len());
         for b in first + 1..=first + n {
             if !touched(b) {
                 continue;
             }
-            if b > a + 1 && !self.corner(a as isize, b as isize, r) {
+            if b > a + 1 && !self.corner(a, b, r, edges, sides, work) {
                 return false;
             }
             a = b;
         }
+        self.sides.set(sides.len() > before);
         true
     }
 
-    /// Whether the cutter leaves no more than one plain corner between two places that it touches, or hardly anything.
-    fn corner(&self, from: isize, to: isize, r: f64) -> bool {
-        let all: Vec<Place> = (from..=to).map(|k| self.place(k)).collect();
-        let (a, b, between) = (all[0], all[all.len() - 1], &all[1..all.len() - 1]);
-        // How far the wall goes out past the line of the wall at either end.
-        let past = |e: Place| between.iter().map(|p| -dot(sub(p.at, e.at), e.into)).fold(0.0, f64::max);
-        let mut lips = [(a, from), (b, to)].map(|(e, k)| (past(e) > SLIGHT).then_some(k));
-        if lips.iter().all(Option::is_some) {
+    /// Whether what the cutter leaves between two places that it touches is hardly anything, or lies in one plain corner:
+    /// the one between two straight lines and the cutter, standing free where it touches both.
+    fn corner(&self, from: usize, to: usize, r: f64, edges: &Edges, sides: &mut Vec<Side>, work: &mut usize) -> bool {
+        let between: Vec<Place> = (from + 1..to).map(|k| self.place(k)).collect();
+        let ends = [self.place(from), self.place(to)];
+        *work += 8 * between.len();
+        let stand = ends.map(|e| along(e.at, e.into, r));
+        let left = |p: &Place| far(p.at, stand[0]).min(far(p.at, stand[1])) - r > if p.flat { ROUND * r.min(1.0) } else { SLIGHT };
+        if !between.iter().any(left) {
+            return true;
+        }
+        if between.iter().any(|p| p.wide < 2.0 * r && left(p)) {
             return false;
         }
-        // What is left behind the cutter, standing at one end or the other.
-        let stand = |e: Place| along(e.at, e.into, r);
-        let off = |p: Point, c: Point| (p[0] - c[0]).hypot(p[1] - c[1]) - r;
-        let left = |p: &Place| off(p.at, stand(a)).min(off(p.at, stand(b))) > if p.flat { ROUND * r.min(1.0) } else { SLIGHT };
-        if between.iter().any(left) {
-            if between.iter().any(|p| p.wide < 2.0 * (r - FIT) && left(p)) {
+        // The corner's two lines: the walls where the cutter touches them. Where the wall goes out past one of them, the
+        // cutter only touches a lip there: then it is the steepest wall behind the lip, as far out as any of it is up to
+        // there. From that wall on to the lip the wall only turns away, or there would be another place in between.
+        let past = |l: &Line| between.iter().map(|p| -dot(sub(p.at, l.at), l.into)).fold(0.0, f64::max);
+        let mut lines = ends.map(|e| Line { at: e.at, into: e.into });
+        let mut lip = None;
+        for e in 0..2 {
+            if past(&lines[e]) <= FIT {
+                continue;
+            }
+            // The cutter touches no wall of the place at all, only its lips.
+            if lip.is_some() {
                 return false;
             }
-            // The cutter stops touching somewhere between the last place that it touches and the next one.
-            let next = |e: Place, p: Place| if p.radius > 0.0 { far(stand(e), stand(p)) } else { far(e.at, p.at) };
-            if far(stand(a), stand(b)) > next(a, between[0]) + next(b, between[between.len() - 1]) + SLIGHT {
-                return false;
-            }
-            // It turns the other way only round a lip: before the least turn, and after the most.
-            let (mut least, mut most) = (0, all.len() - 1);
-            for (k, p) in all.iter().enumerate() {
-                if p.turn < all[least].turn - 1e-9 {
-                    least = k;
+            // How far the wall has turned, seen from the corner.
+            let side = if e == 0 { -1.0 } else { 1.0 };
+            let turn = |k: usize| side * between[k].turn;
+            let steep = (0..between.len()).filter(|&k| between[k].radius > 0.0).max_by(|&x, &y| (turn(x), side * x as f64).partial_cmp(&(turn(y), side * y as f64)).unwrap_or(std::cmp::Ordering::Equal));
+            let Some(steep) = steep else { return false };
+            let on: Vec<usize> = if e == 0 { (0..=steep).rev().collect() } else { (steep..between.len()).collect() };
+            let mut least = f64::INFINITY;
+            for &k in &on {
+                if turn(k) > least + LEAST.to_radians() {
+                    return false;
                 }
-                if p.turn >= all[most].turn - 1e-9 {
-                    most = k;
-                }
+                least = least.min(turn(k));
             }
-            // How far it turns where something is left: a round wall bends a little more before the cutter touches it.
-            let (lo, hi) = between.iter().filter(|p| left(p)).fold((f64::INFINITY, f64::NEG_INFINITY), |x, p| (x.0.min(p.turn), x.1.max(p.turn)));
-            if least > most || hi - lo > TURN.to_radians() {
-                return false;
-            }
-            let at: Vec<Point> = all.iter().map(|p| p.at).collect();
-            let uneven = |some: &[Point], way: f64| hull(some, way).iter().any(|x| x.1 > SLIGHT);
-            if uneven(&at[least..=most], 1.0) || uneven(&at[..=least], -1.0) || uneven(&at[most..], -1.0) {
-                return false;
-            }
-            // The lip itself can lie beside the place that the cutter touches, and be low: seen from a little along the
-            // cutter's own line there, it stands in.
-            let on = |e: Place, by: f64| along(e.at, [e.into[1], -e.into[0]], by);
-            let longer = [&[on(a, -BEYOND)], &at[..], &[on(b, BEYOND)]].concat();
-            let mut seen = [lips[0].is_some() && a.outer, lips[1].is_some() && b.outer];
-            for (k, deep) in hull(&longer, 1.0) {
-                let k = k - 1;
-                if k >= all.len() {
-                    continue;
-                }
-                let end = usize::from(k >= most);
-                if deep > LIP && all[k].outer && (k <= least || k >= most) && !seen[end] {
-                    (lips[end], seen[end]) = (Some(from + k as isize), true);
-                }
-            }
+            // The next place is on the lip itself, where that wall ends.
+            let end = on.get(1).copied().unwrap_or(steep);
+            let part = if e == 0 { &between[end..] } else { &between[..=end] };
+            let into = between[steep].into;
+            let out = part.iter().map(|p| dot(p.at, into)).fold(f64::INFINITY, f64::min);
+            lines[e] = Line { at: along(between[end].at, into, out - dot(between[end].at, into)), into };
+            lip = Some((e, steep));
         }
-        !(lips[0].is_some_and(|k| self.mouth(k, 1, r)) || lips[1].is_some_and(|k| self.mouth(k, -1, r)))
+        let turn = |a: Point, b: Point| cross(a, b).atan2(dot(a, b)).to_degrees();
+        if let Some((e, steep)) = lip {
+            // One standing must touch both, the lip and the other side: else something across the place holds it off. And the
+            // two may not turn further than one corner, but on a round wall: else a whole wall is left between them.
+            let own = lines[e].into;
+            let off = |p: &Place| if e == 0 { turn(own, p.into) } else { turn(p.into, own) };
+            if off(&ends[1 - e]) > TURN && !ends[1 - e].flat || !self.stands(lines[1 - e], ends[e].at, ends[1 - e], r, edges, work) {
+                return false;
+            }
+            // And is the place as wide as the cutter?
+            let inner = if e == 0 { &between[steep + 1..] } else { &between[..steep] };
+            let walls = inner.iter().filter(|p| p.radius > 0.0 && ACROSS.contains(&off(p)));
+            let mut across: Vec<(Point, bool)> = walls.map(|p| (p.into, false)).collect();
+            across.dedup_by(|a, b| dot(a.0, b.0) > 1.0 - 1e-9);
+            if (LEAST..=TURN).contains(&off(&ends[1 - e])) {
+                across.push((ends[1 - e].into, true));
+            }
+            // The wall that it does touch must go on from there, or that is a lip as well.
+            let other = self.side(lines[1 - e], 1 - e, false, Vec::new(), [from, to][1 - e], r, work);
+            let some = !across.is_empty() && !(other.behind.is_some() && far(other.at, ends[1 - e].at) < r * GOES_ON);
+            sides.push(self.side(lines[e], e, true, across, from + 1 + steep, r, work));
+            return some;
+        }
+        // Where the cutter touches both lines. On a round wall that is beside the place it was seen to touch: then the wall
+        // in its way there is the line.
+        for _ in 0..TRIES {
+            let [a, b] = lines;
+            if !(LEAST..=TURN).contains(&turn(a.into, b.into)) || lines.iter().any(|l| past(l) > FIT) {
+                return false;
+            }
+            let (x, y, det) = (dot(a.at, a.into) + r, dot(b.at, b.into) + r, cross(a.into, b.into));
+            let c = [(x * b.into[1] - y * a.into[1]) / det, (y * a.into[0] - x * b.into[0]) / det];
+            let Some(q) = edges.within(c, r - 1e-6, work) else {
+                for (e, k) in [from, to].into_iter().enumerate() {
+                    let touched = Line { at: along(c, lines[e].into, -r), ..lines[e] };
+                    sides.push(self.side(touched, e, false, vec![(lines[1 - e].into, true)], k, r, work));
+                }
+                // And it gets there from where it was seen to stand.
+                return edges.crossed(stand[0], c, work).is_none();
+            };
+            let into = unit(sub(c, q));
+            lines[usize::from(dot(b.into, into) > dot(a.into, into))] = Line { at: q, into };
+        }
+        false
     }
 
-    /// Whether there is another lip less than the cutter's width from the one at the place `from`, along the wall
-    /// that goes on behind it (`way`: 1 onward, -1 back).
-    fn mouth(&self, from: isize, way: isize, r: f64) -> bool {
-        let lip = self.place(from).at;
-        let wide = 2.0 * (r - FIT);
-        let mut wall = vec![lip];
-        let mut most = 0.0;
-        for k in 1..=self.places.len() as isize {
-            let p = self.place(from + way * k).at;
-            wall.push(p);
-            let long = far(p, lip);
-            if long < wide && long < most - 1e-5 {
-                // The wall comes nearer again: it passes the lip on the other side.
-                return true;
+    /// Whether a cutter that touches this line and the lip near `lip` stands free there. `seen`: where it touches the line.
+    fn stands(&self, line: Line, mut lip: Point, seen: Place, r: f64, edges: &Edges, work: &mut usize) -> bool {
+        let way = [-line.into[1], line.into[0]];
+        for _ in 0..TRIES {
+            let v = sub(lip, line.at);
+            let h = dot(v, line.into) - r;
+            if h.abs() > r {
+                return false;
             }
-            most = f64::max(most, long);
-            if long > wide + BEYOND {
+            // On the same side of the lip as it was seen.
+            let side = if dot(sub(seen.at, lip), way) < 0.0 { -1.0 } else { 1.0 };
+            let c = along(along(line.at, line.into, r), way, dot(v, way) + side * (r * r - h * h).sqrt());
+            let Some(q) = edges.within(c, r - FIT, work) else { return true };
+            // A round lip: it touches another of its flats first.
+            if far(q, lip) > r / 2.0 {
+                return false;
+            }
+            lip = q;
+        }
+        false
+    }
+
+    /// A corner's side `e` on this line, which the place `k` is on, with the walls to measure across along (the ways into
+    /// the cavity from them). It ends in a lip if the wall turns away within `r`.
+    fn side(&self, line: Line, e: usize, short: bool, across: Vec<(Point, bool)>, k: usize, r: f64, work: &mut usize) -> Side {
+        let (n, sign) = (self.places.len(), if e == 0 { 1.0 } else { -1.0 });
+        let here = self.place(k + n);
+        // Away from the corner: how far the wall has turned away, and where.
+        let mut lip: Option<(Point, f64)> = None;
+        for i in 1..n {
+            let p = self.place(if e == 0 { k + n - i } else { k + n + i });
+            *work += 1;
+            let away = sign * (p.turn - here.turn);
+            if lip.is_some_and(|l| l.0 != p.at) || far(p.at, here.at) > r || away < -1e-9 {
                 break;
             }
+            if away > 1e-9 {
+                lip = Some((p.at, away.to_degrees()));
+            }
         }
-        let side = way as f64;
-        hull(&wall, side).into_iter().any(|(k, deep)| {
-            let d = sub(wall[k], lip);
-            let long = d[0].hypot(d[1]);
-            // Behind the line from lip to lip there is some of the cavity.
-            deep > LIP && self.place(from + way * k as isize).outer && long < wide && long > 0.0 && wall[1..k].iter().any(|&p| side * cross(d, sub(p, lip)) / long < -SLIGHT)
-        })
+        let away = [-sign * line.into[1], sign * line.into[0]];
+        let at = lip.map_or(line.at, |l| l.0);
+        // Not further behind it than the side is long. (A round lip turns little at a time.)
+        let long = (1..n).map(|i| self.place(if e == 0 { k + n + i } else { k + n - i })).take_while(|p| (p.turn - here.turn).abs() < 1e-9 && far(p.at, at) < 2.0 * BEHIND);
+        let long = far(long.last().unwrap_or(here).at, at);
+        let behind = lip.map(|l| if l.1 < FLAT / 2.0 { BEHIND } else { SLIGHT });
+        Side { at, behind: behind.or(short.then_some(SLIGHT)).map(|x| x.min(long)), short, into: line.into, away, over: across.iter().map(|&(x, touched)| ([sign * x[1], -sign * x[0]], touched)).collect() }
     }
 }
 
@@ -578,26 +727,13 @@ fn far(a: Point, b: Point) -> f64 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
 
-/// The points of a wall that stand in from the shortest band round its outside, and how far. `way`: 1 where the wall
-/// is followed with the cavity on its left, -1 where on its right.
-fn hull(wall: &[Point], way: f64) -> Vec<(usize, f64)> {
-    let mut band: Vec<usize> = Vec::new();
-    for (k, &p) in wall.iter().enumerate() {
-        while let [.., a, b] = band[..]
-            && way * cross(sub(wall[b], wall[a]), sub(p, wall[b])) <= 0.0
-        {
-            band.pop();
-        }
-        band.push(k);
+/// How much of the way from `a` to `b` it is to this edge, if it is on the way.
+fn meet(a: Point, b: Point, [p, q]: Edge) -> Option<f64> {
+    let (d, e, v) = (sub(b, a), sub(q, p), sub(p, a));
+    let det = cross(d, e);
+    if det == 0.0 {
+        return None;
     }
-    let mut out = Vec::new();
-    for w in band.windows(2) {
-        let (a, d) = (wall[w[0]], sub(wall[w[1]], wall[w[0]]));
-        let long = dot(d, d);
-        for (k, &p) in wall.iter().enumerate().take(w[1]).skip(w[0] + 1) {
-            let x = if long > 0.0 { (dot(sub(p, a), d) / long).clamp(0.0, 1.0) } else { 0.0 };
-            out.push((k, far(p, along(a, d, x))));
-        }
-    }
-    out
+    let (x, y) = (cross(v, e) / det, cross(v, d) / det);
+    ((0.0..=1.0).contains(&x) && (0.0..=1.0).contains(&y)).then_some(x)
 }

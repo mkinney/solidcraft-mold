@@ -50,12 +50,6 @@ const FIRST_PARTS: [&str; 4] = [
     "Write down what gave a good part: press, plastic, temperature, pressure and hold time. It does not carry over to another press",
 ];
 
-/// How many of the cavity's flat floors no cutter was tried in, and why.
-fn not_looked_at(n: &cutters::Need) -> String {
-    let why = [(n.left_out, "too many for one run, or too narrow a ledge to judge".to_string()), (n.small, format!("smaller than {} mm²", cutters::FLOOR))];
-    format!("Not looked at: {}", why.iter().filter(|x| x.0 > 0).map(|x| format!("{} ({})", x.0, x.1)).collect::<Vec<_>>().join(" and "))
-}
-
 /// What the dialog gives for the blocks alone; the wall, feed and gate are the injection mold's.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Choice {
@@ -406,27 +400,35 @@ impl Layout {
                 let n = n?;
                 let skipped = n.left_out + n.small;
                 let floors = n.depths.len() - 1;
+                let small = format!("Not looked at: {} smaller than {} mm²", n.small, cutters::FLOOR);
+                let reach = format!("It must reach {} mm down", r(n.deep));
                 let how = match n.widest {
-                    Some(d) => {
-                        let gets = if skipped + n.unfollowed == 0 {
-                            format!("a cutter up to {d} mm wide gets into every place, at the parting and just above the flat floors")
-                        } else {
-                            let mut open = Vec::new();
-                            if skipped > 0 {
-                                open.push(not_looked_at(&n));
-                            }
-                            if n.unfollowed > 0 {
-                                open.push(format!("Not sure: at {} of the {} depths looked at, the walls could not all be followed, so a tab or a narrow place there may need a narrower cutter", n.unfollowed, floors + 1));
-                            }
-                            let gets = if n.unfollowed == 0 { "gets" } else { "seems to get" };
-                            format!("a cutter up to {d} mm wide {gets} into the places looked at: the parting and just above {floors} of the {} flat floors. {}. Measure those yourself before you buy a cutter", floors + skipped, open.join(". "))
-                        };
-                        format!("{gets}. It must reach {} mm down, and leaves corners round, {} mm in radius", r(n.deep), r(d / 2.0))
-                    }
                     None => format!("a {} mm cutter, the narrowest tried, does not get into every place: a corner is too sharp for a round cutter, or a place is too narrow. Look at the letters and the thin ribs first", n.narrowest_tried),
+                    // No size is named that was not looked at everywhere.
+                    Some(d) if !n.sure() => {
+                        let mut why = Vec::new();
+                        if n.unfollowed > 0 {
+                            why.push(format!("At {} of the {} depths looked at, the walls could not all be followed", n.unfollowed, floors + 1));
+                        }
+                        if n.left_out > 0 {
+                            why.push(format!("Not looked at: {} of the {} flat floors, too many for one run, or too narrow a ledge to judge", n.left_out, floors + skipped));
+                        }
+                        if n.small > 0 {
+                            why.push(small);
+                        }
+                        format!("not sure which cutter gets into every place, so none is named. {}. Measure the narrowest place yourself before you buy a cutter, and take none wider than {d} mm. {reach}", why.join(". "))
+                    }
+                    Some(d) => {
+                        let gets = if skipped == 0 {
+                            "gets into every place, at the parting and just above the flat floors".to_string()
+                        } else {
+                            format!("gets into the places looked at: the parting and just above {floors} of the {} flat floors. {small}. Measure those yourself before you buy a cutter", floors + skipped)
+                        };
+                        format!("a cutter up to {d} mm wide {gets}. {reach}, and leaves corners round, {} mm in radius", r(d / 2.0))
+                    }
                 };
                 Some(json!({
-                    "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest, "narrowest_tried_mm": n.narrowest_tried, "reach_mm": r(n.deep),
+                    "in": if top { "top" } else { "bottom" }, "widest_mm": n.widest.filter(|_| n.sure()), "narrowest_tried_mm": n.narrowest_tried, "reach_mm": r(n.deep),
                     "looked_at_depths_mm": n.depths.iter().map(|&x| r(x)).collect::<Vec<_>>(), "floors_not_looked_at": skipped, "depths_not_sure": n.unfollowed, "how": how
                 }))
             })
@@ -650,6 +652,7 @@ mod tests {
         let how = |m: &Mesh| {
             let s = l.job(l.sheet(Frame::new(2)), m);
             let c = &s["cutters"]["cavity"][0];
+            assert_eq!(c["widest_mm"].is_null(), c["how"].as_str().unwrap().starts_with("not sure"));
             (c["floors_not_looked_at"].as_u64().unwrap(), c["how"].as_str().unwrap().to_string())
         };
         let (n, all) = how(&plate);
@@ -657,12 +660,16 @@ mod tests {
         // Two posts 0.6 mm square, under 0.5 mm² each.
         let post = |u: f64, top: f64| cuboid([u, 9.0, 8.0], [u + 0.6, 9.6, top]);
         let (n, some) = how(&Mesh::merged(&[plate, post(9.0, 9.0), post(15.0, 10.0)]));
-        assert!(n == 2 && !some.contains("every place") && some.contains("just above 1 of the 3 flat floors. Not looked at: 2 (smaller than 0.5 mm²)"), "{some}");
+        assert!(n == 2 && !some.contains("every place") && some.contains("just above 1 of the 3 flat floors. Not looked at: 2 smaller than 0.5 mm²"), "{some}");
         // Nor when its walls don't close: here half of one side is missing.
         let mut open = cuboid([0.0, 0.0, 5.0], [30.0, 20.0, 8.0]);
         open.triangles.pop();
         let (n, open) = how(&open);
-        assert!(n == 0 && !open.contains("every place") && open.contains("seems to get into") && open.contains("just above 1 of the 1 flat floors. Not sure: at 2 of the 2 depths looked at"), "{open}");
+        assert!(n == 0 && open.contains("so none is named. At 2 of the 2 depths looked at, the walls could not all be followed. Measure"), "{open}");
+        // Nor when there are too many floors for one run: stairs with 300 steps.
+        let stairs: Vec<Mesh> = (0..300).map(|k| (0.75 * k as f64, 5.0 + 0.1 * k as f64)).map(|(u, w)| cuboid([u, 0.0, w], [260.0, 200.0, w + 0.1])).collect();
+        let (n, many) = how(&Mesh::merged(&stairs));
+        assert!(n > 50 && many.contains("so none is named. Not looked at: "), "{many}");
     }
 
     #[test]

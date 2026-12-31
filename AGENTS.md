@@ -56,10 +56,10 @@ No host calls, unit tested natively:
   its distance from the part (`injection::conformal_cooling` pipes it and checks the cut).
 - `src/core_block.rs` (`plan`, `screw_places`): the changeable core's block, flange, pocket and
   screws (`make` cuts them and the variants' blocks).
-- `src/cutters.rs` (`need`): the widest cutter that gets into every place of a cavity in the two plain
-  blocks, on a fine grid (`two_blocks::Layout::job` puts it on the sheet).
-- `src/walls.rs` (`Walls`): the cavity's walls at one depth, followed along the outline, to tell the one plain
-  corner that every cutter leaves from a short tab or neck that it can't get into (used by `src/cutters.rs`).
+- `src/cutters.rs` (`needs`): the widest cutter that gets into every place of a cavity in the two plain
+  blocks. A fine grid only proposes it (`two_blocks::Layout::job` puts it on the sheet, or "not sure" and no size).
+- `src/walls.rs` (`Walls::take`): the second look, which decides: what a cutter leaves standing along the cavity's
+  walls at one depth, and whether each place left is one plain corner (used by `src/cutters.rs`).
   `src/cutters/judge.rs` tests both on thousands of tabs, necks and slots, by what is left standing, and shares no
   code with them: keep it so. When you change either, run `cargo test judge -- --include-ignored` too (minutes).
 - `src/vacuum.rs` (`surface`, `vent_places`, `webbing`, `breakers`, `draft`, `fits_bed`): the vacuum form's

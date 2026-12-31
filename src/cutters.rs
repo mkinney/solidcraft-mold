@@ -4,8 +4,9 @@
 //! A round cutter can stand where its whole circle is inside the cavity, and clears all that the circle
 //! covers from there. It is looked at on the parting (the outline) and just above each flat floor. A corner
 //! always comes out round, with the cutter's radius, so what a square corner keeps is allowed ([`CORNER`]);
-//! a place the cutter can't get into keeps more. A short tab or neck keeps no more than a corner does: those are told
-//! from the walls themselves ([`Walls`]). Curved floors are not judged: they need a ball end and many steps.
+//! a place the cutter can't get into keeps more. That only proposes a cutter. A second look, at the walls themselves and
+//! not on squares, decides ([`Walls::take`]): what this cutter leaves standing must be plain corners, or the next narrower
+//! one is looked at. Curved floors are not judged: they need a ball end and many steps.
 //!
 //! Every flat floor counts, the smallest first: a narrow rib is a small floor, and only the squares round it are
 //! worked on. What is left when the work is used up ([`SQUARES`]) is counted, and the sheet says so.
@@ -25,7 +26,7 @@ const ACROSS: f64 = 8.0;
 const LEVEL: f64 = 0.02;
 pub const FLOOR: f64 = 0.5;
 /// The most squares worked through for the floors, of both blocks together (a run's fuel is bounded: measured, a plate
-/// with 171 holes and 20 floors in each block takes 9.6 of the 20 billion for all of its mold): some 40 floors as big
+/// with 171 holes and 20 floors in each block takes 9.5 of the 20 billion for all of its mold): some 40 floors as big
 /// as the part, and hundreds of small ones.
 const SQUARES: usize = 9_000_000;
 /// A triangle looked at for an outline takes less than a square: this many are one.
@@ -34,7 +35,8 @@ const TRIANGLES: usize = 8;
 /// What one block's cavity needs.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Need {
-    /// The widest of the cutters tried that gets everywhere; None: not even the narrowest did.
+    /// The widest of the cutters tried that gets everywhere; None: not even the narrowest did. Not to be named where it is
+    /// not [`Need::sure`].
     pub widest: Option<f64>,
     /// The narrowest that the grid could judge.
     pub narrowest_tried: f64,
@@ -48,6 +50,13 @@ pub struct Need {
     pub small: usize,
     /// At how many of the depths the walls could not all be followed: a short tab or neck there may be missed.
     pub unfollowed: usize,
+}
+
+impl Need {
+    /// Whether every depth was looked at, twice.
+    pub fn sure(&self) -> bool {
+        self.widest.is_none() || self.left_out + self.unfollowed == 0
+    }
 }
 
 /// The most boxes along each side of [`Near`], and the most edges measured in one block (a run's fuel is bounded):
@@ -445,16 +454,19 @@ fn need(local: &Mesh, h: f64, top: bool, used: &mut Used) -> Option<Need> {
         // The squares first: the walls are followed only for the cutters that are still good, which keeps that quick.
         clear(&mut good);
         if good > 0 {
-            let walls = Walls::new(&all, window, cell, judged[good - 1] / 2.0, known, walked, WALLS / share);
-            unfollowed += usize::from(!walls.whole);
+            let limit = WALLS / share;
+            let walls = Walls::new(&all, window, cell, judged[good - 1] / 2.0, known, walked, limit);
             let before = good;
-            while good > 0 && !walls.take(judged[good - 1]) {
+            // Walls that were not all followed can't refuse a cutter either.
+            while good > 0 && walls.whole && *walked <= limit && !walls.take(judged[good - 1], walked, limit) {
                 good -= 1;
             }
+            let whole = walls.whole && *walked <= limit;
+            unfollowed += usize::from(!whole);
             if good < before {
                 clear(&mut good);
             }
-            if good > 0 && walls.whole {
+            if good > 0 && whole {
                 walls.keep(judged[good - 1], known, walked);
             }
         }
@@ -770,7 +782,7 @@ mod tests {
             }
         }
         // Where the width is a hair from a cutter's, the flats of a round end may make it the next one down.
-        assert!(narrower.len() <= 3, "{}", narrower.join("\n"));
+        assert!(narrower.len() <= 3, "{}: {}", narrower.len(), narrower[..narrower.len().min(12)].join("\n"));
     }
 
     /// Stairs beside round holes of 3.2 mm with 3 mm between them, all through: the holes are the same at every depth.
@@ -802,6 +814,24 @@ mod tests {
         m = Mesh::merged(&[m, low]);
         let [top, bottom] = needs(&m, 0.0).map(Option::unwrap);
         assert_eq!((top.widest, top.unfollowed, bottom.widest, bottom.unfollowed), (Some(3.0), 0, Some(3.0), 0));
+    }
+
+    #[test]
+    fn a_thousand_teeth_too_low_to_count_are_too_much_work_and_no_refusal() {
+        // 250 on each side, 0.2 mm wide and 0.008 mm high: any cutter gets along them, but there are too many to follow.
+        let (h, mut l) = (37.0, Vec::new());
+        for (c, s) in [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)] {
+            let mut put = |x: f64, y: f64| l.push([c * x - s * y, s * x + c * y]);
+            put(-h, -h);
+            for i in 0..250 {
+                let x = 12.0 - h + 0.2 * f64::from(i);
+                put(x, -h);
+                put(x + 0.1, -h - 0.008);
+            }
+        }
+        for n in needs(&prism(&[l], [-3.0, 3.0]), 0.0).map(Option::unwrap) {
+            assert!(!n.sure() && n.unfollowed > 0, "{n:?}");
+        }
     }
 
     #[test]

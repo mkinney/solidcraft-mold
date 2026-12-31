@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"sketch.create","params":{"name":"Outline","plane":"XY"}},
+ {"command":"sketch.line","params":{"points":[[-0.629,-12],[2,-30],[45,-30],[45,0],[12,0],[12,0.3],[0.016,0.3],[-0.629,-12]]}},
+ {"command":"sketch.finish"},
+ {"command":"solid.extrude","params":{"distance":3,"operation":"new","body_name":"Plate"}}
+]}

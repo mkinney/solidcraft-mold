@@ -286,16 +286,19 @@ The mesh can be in a component, turned or moved any way, and that component can 
   way only; two pry slots are at the other corners. The reply is the sheet to work from: the blocks
   to saw, in whole millimetres, and every hole and slot measured from one corner, the same in both
   blocks. It also names the widest cutter that gets into every place of each block's cavity and how
-  deep it must reach. For that it follows the cavity's walls: in a short tab or a narrow place, whichever
-  way its sides lean, the cutter may leave no more than one plain round corner. On a part with very many
-  holes that can be too much for one run: then it says "not sure", at how many depths, and to measure
-  there yourself, for the cutter it names can be too wide for a narrow place that it did not follow. It tries our
-  own steps from 0.5 to 20 mm; on a bigger part the narrowest can't be judged (on 100 x 40 mm it begins
-  at 2 mm), and the reply says where it began. Corners come out round, and sloped walls, curved floors
-  and what sticks out less than 0.05 mm are not judged. If some flat floors were not looked at (under
-  0.5 mm², or too many for one run), the reply says how many. It also gives the distance between the pin holes, for a test cut in scrap, and says what
-  to do with the first parts. With a press picked or typed in, blocks or a shot too big for it are refused with the
-  numbers (a press known by our estimate only gives a hint). The LNS page and the Galomb data sheet
+  deep it must reach. A first look, on a fine grid, only proposes a cutter. A second one, at the
+  walls themselves, works out what that cutter leaves standing: more than one plain round corner in
+  any place, and it takes the next smaller size and looks again. On a part with very many holes that
+  can be too much for one run, and some flat floors may not get their turn: then the reply says "not
+  sure", at how many depths, and names no cutter, only the width that none may pass. It tries our own
+  steps from 0.5 to 20 mm; on a bigger part the narrowest can't be judged (on 100 x 40 mm it begins
+  at 2 mm), and the reply says where it began. The size can be smaller than it need be, most of all
+  where a corner is a little sharper than square. Corners come out round, and sloped walls, curved
+  floors and what sticks out less than 0.05 mm are not judged. Flat floors under 0.5 mm² are not
+  looked at, and counted. It also gives the distance between the pin holes, for a test cut in scrap,
+  and says what to do with the first parts. With a press picked or typed in, blocks or a shot too big
+  for it are refused with the numbers (a press known by our estimate only gives a hint). The LNS page
+  and the Galomb data sheet
   don't say which way the vise closes on their largest mold, so blocks that go in one way only are
   made, but called "may fit", with what to measure. On the Galomb the packing that brings the parting
   under the nozzle counts too. For the LNS and the EMCO the distance from the backing plate to the
