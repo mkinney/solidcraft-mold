@@ -146,9 +146,12 @@ The limit is what SolidCraft hands a plugin of one body: 16,384 triangles and 8,
 mesh in one piece with no hole through it reaches the corners first, at 16,380 triangles. A finer mesh is
 cut with a **reduced copy** of it, to 8,000 triangles (our choice: about half the limit), and the picked
 mesh stays as it is. SolidCraft then measures the two surfaces against each other, both ways, and the result
-says how far apart they are at the most, where, and how much volume the reduction took. If that is more than
+says about how far apart they are at the most, where, and how much volume the reduction took. (It measures from
+points up to 0.5 mm apart, so the true farthest can be a little more: on one test mesh it said 0.0794 mm, where
+measuring closer found 0.0799 mm.) If that is more than
 **Reduce a fine mesh within** (0.1 mm, our choice), 16,000 triangles are tried, and if that is too far off as
-well, the mesh is refused with the distance that would do. 0 there reduces nothing: the message then gives
+well, the mesh is refused with the distance that would do, or, where that is over the 2 mm the field takes,
+with the advice to simplify it in a mesh editor. 0 there reduces nothing: the message then gives
 the two commands to do it by hand, Reduce Mesh and Convert Mesh. The Silicone Mold reduces none: do it by hand there.
 
 Measured with the same test mesh made finer, reduced to 8,000 triangles, three runs at a time on one computer:

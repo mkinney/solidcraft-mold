@@ -111,7 +111,8 @@ pub fn shrink(p: &Value, d: f64) -> Result<f64, PluginError> {
 /// How far a mesh too fine to read may be moved to reduce it.
 pub fn reduce_within(p: &Value) -> Result<f64, PluginError> {
     let within = num(p, "reduce_within", mesh_part::REDUCE_WITHIN);
-    if (0.0..=2.0).contains(&within) { Ok(within) } else { Err(invalid("reduce_within", "must be between 0 and 2 mm")) }
+    let most = mesh_part::REDUCE_WITHIN_MOST;
+    if (0.0..=most).contains(&within) { Ok(within) } else { Err(invalid("reduce_within", format!("must be between 0 and {most} mm"))) }
 }
 /// The registration keys: their diameter and clearance, `None` when switched off. The defaults are
 /// the entry's own (the casting mold's keys are 6 mm with 0.2 mm clearance, the injection mold's
